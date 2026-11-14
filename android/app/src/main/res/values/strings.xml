@@ -1,6 +1,22 @@
 <resources>
-    <string name="app_name">Locket Chat</string>
-    <string name="login_title">Đăng Nhập Locket</string>
+    <string name="app_name">Orbit</string>
+    <string name="login_title">Đăng nhập Orbit</string>
+    <string name="orbit_auth_eyebrow">KẾT NỐI · CHIA SẺ · ĐỒNG HÀNH</string>
+    <string name="orbit_login_heading">Kết nối với\nđiều bạn yêu thích.</string>
+    <string name="orbit_login_subtitle">Trò chuyện cùng bạn bè và chia sẻ câu chuyện của bạn trên Orbit.</string>
+    <string name="orbit_register_heading">Bắt đầu một\nkết nối mới.</string>
+    <string name="orbit_register_subtitle">Tạo tài khoản Orbit để cùng bạn bè trò chuyện và chia sẻ mỗi ngày.</string>
+    <string name="orbit_phone_label">Số điện thoại</string>
+    <string name="orbit_switch_register">Chưa có tài khoản? Đăng ký</string>
+    <string name="orbit_switch_login">Đã có tài khoản? Đăng nhập</string>
+    <string name="orbit_auth_footer">Không gian của bạn. Kết nối theo cách của bạn.</string>
+    <string name="orbit_loading">Đang xử lý…</string>
+    <string name="orbit_error_full_name">Vui lòng nhập họ và tên.</string>
+    <string name="orbit_error_password">Mật khẩu cần ít nhất 6 ký tự.</string>
+    <string name="orbit_error_login">Không thể đăng nhập. Kiểm tra số điện thoại và mật khẩu.</string>
+    <string name="orbit_error_register">Không thể tạo tài khoản. Số điện thoại có thể đã được sử dụng.</string>
+    <string name="orbit_error_connection">Chưa kết nối được máy chủ. Vui lòng thử lại.</string>
+    <string name="orbit_error_server">Máy chủ đang gặp sự cố. Vui lòng thử lại sau.</string>
     <string name="phone_number_hint">Số điện thoại (VD: 0901234567)</string>
     <string name="password_hint">Mật khẩu</string>
     <string name="full_name_hint">Họ và tên</string>

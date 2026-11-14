@@ -1,6 +1,22 @@
 <resources>
-    <string name="app_name">Locket Chat</string>
-    <string name="login_title">Locket Login</string>
+    <string name="app_name">Orbit</string>
+    <string name="login_title">Sign in to Orbit</string>
+    <string name="orbit_auth_eyebrow">CONNECT · SHARE · BELONG</string>
+    <string name="orbit_login_heading">Find your people.\nShare your world.</string>
+    <string name="orbit_login_subtitle">Catch up with friends and share your everyday stories on Orbit.</string>
+    <string name="orbit_register_heading">Good things start\nwith a connection.</string>
+    <string name="orbit_register_subtitle">Create your Orbit account to chat and share your day with friends.</string>
+    <string name="orbit_phone_label">Phone number</string>
+    <string name="orbit_switch_register">New to Orbit? Create an account</string>
+    <string name="orbit_switch_login">Already a member? Sign in</string>
+    <string name="orbit_auth_footer">Your space. Your way to connect.</string>
+    <string name="orbit_loading">Working…</string>
+    <string name="orbit_error_full_name">Please enter your full name.</string>
+    <string name="orbit_error_password">Use at least 6 characters for your password.</string>
+    <string name="orbit_error_login">Unable to sign in. Check your phone number and password.</string>
+    <string name="orbit_error_register">Unable to create an account. This phone number may already be registered.</string>
+    <string name="orbit_error_connection">Unable to reach the server. Please try again.</string>
+    <string name="orbit_error_server">The server is having trouble. Please try again later.</string>
     <string name="phone_number_hint">Phone Number (e.g. 0901234567)</string>
     <string name="password_hint">Password</string>
     <string name="full_name_hint">Full Name</string>

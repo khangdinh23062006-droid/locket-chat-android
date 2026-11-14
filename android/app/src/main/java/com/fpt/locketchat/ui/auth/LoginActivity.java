@@ -4,16 +4,20 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
 import com.fpt.locketchat.R;
 import com.fpt.locketchat.data.api.ApiClient;
 import com.fpt.locketchat.ui.main.MainActivity;
 import com.fpt.locketchat.utils.ValidationUtils;
 import com.google.gson.JsonObject;
+import com.google.android.material.textfield.TextInputLayout;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -23,7 +27,10 @@ public class LoginActivity extends AppCompatActivity {
     private EditText etFullName, etPhone, etPassword;
     private Button btnLogin, btnToggleRegister;
     private ProgressBar progressBar;
+    private TextInputLayout tilFullName, tilPhone, tilPassword;
+    private TextView tvAuthTitle, tvAuthSubtitle, tvAuthError;
     private boolean isRegisterMode = false;
+    private boolean isLoading = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +49,8 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_login);
 
         initViews();
+        isRegisterMode = savedInstanceState != null && savedInstanceState.getBoolean("register_mode");
+        updateAuthMode();
         setupListeners();
     }
 
@@ -52,42 +61,80 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin = findViewById(R.id.btnLogin);
         btnToggleRegister = findViewById(R.id.btnToggleRegister);
         progressBar = findViewById(R.id.progressBar);
+        tilFullName = findViewById(R.id.tilFullName);
+        tilPhone = findViewById(R.id.tilPhone);
+        tilPassword = findViewById(R.id.tilPassword);
+        tvAuthTitle = findViewById(R.id.tvAuthTitle);
+        ViewCompat.setAccessibilityHeading(tvAuthTitle, true);
+        tvAuthSubtitle = findViewById(R.id.tvAuthSubtitle);
+        tvAuthError = findViewById(R.id.tvAuthError);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean("register_mode", isRegisterMode);
+    }
+
+    private void updateAuthMode() {
+        tilFullName.setVisibility(isRegisterMode ? View.VISIBLE : View.GONE);
+        tvAuthTitle.setText(isRegisterMode ? R.string.orbit_register_heading : R.string.orbit_login_heading);
+        tvAuthSubtitle.setText(isRegisterMode ? R.string.orbit_register_subtitle : R.string.orbit_login_subtitle);
+        btnLogin.setText(isRegisterMode ? R.string.btn_register : R.string.btn_login);
+        btnToggleRegister.setText(isRegisterMode ? R.string.orbit_switch_login : R.string.orbit_switch_register);
+        clearErrors();
+    }
+
+    private void clearErrors() {
+        tilFullName.setError(null);
+        tilPhone.setError(null);
+        tilPassword.setError(null);
+        tvAuthError.setVisibility(View.GONE);
+    }
+
+    private void showAuthError(int message) {
+        tvAuthError.setText(message);
+        tvAuthError.setVisibility(View.VISIBLE);
     }
 
     private void setupListeners() {
         btnToggleRegister.setOnClickListener(v -> {
             isRegisterMode = !isRegisterMode;
-            if (isRegisterMode) {
-                etFullName.setVisibility(View.VISIBLE);
-                btnLogin.setText(getString(R.string.btn_register));
-                btnToggleRegister.setText(getString(R.string.btn_login));
-            } else {
-                etFullName.setVisibility(View.GONE);
-                btnLogin.setText(getString(R.string.btn_login));
-                btnToggleRegister.setText(getString(R.string.btn_register));
-            }
+            updateAuthMode();
         });
 
         btnLogin.setOnClickListener(v -> handleAuthAction());
+        etPassword.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                handleAuthAction();
+                return true;
+            }
+            return false;
+        });
     }
 
     private void handleAuthAction() {
+        if (isLoading) return;
+        clearErrors();
         String phone = etPhone.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
         String fullName = etFullName.getText().toString().trim();
 
         if (isRegisterMode && !ValidationUtils.isNotEmpty(fullName)) {
-            Toast.makeText(this, getString(R.string.error_empty_fields), Toast.LENGTH_SHORT).show();
+            tilFullName.setError(getString(R.string.orbit_error_full_name));
+            etFullName.requestFocus();
             return;
         }
 
         if (!ValidationUtils.isValidPhoneNumber(phone)) {
-            Toast.makeText(this, getString(R.string.error_invalid_phone), Toast.LENGTH_SHORT).show();
+            tilPhone.setError(getString(R.string.error_invalid_phone));
+            etPhone.requestFocus();
             return;
         }
 
         if (!ValidationUtils.isValidPassword(password)) {
-            Toast.makeText(this, "Mật khẩu tối thiểu 6 ký tự!", Toast.LENGTH_SHORT).show();
+            tilPassword.setError(getString(R.string.orbit_error_password));
+            etPassword.requestFocus();
             return;
         }
 
@@ -129,24 +176,29 @@ public class LoginActivity extends AppCompatActivity {
                         startActivity(new Intent(LoginActivity.this, MainActivity.class));
                         finish();
                     } else {
-                        Toast.makeText(LoginActivity.this, resBody.get("message").getAsString(), Toast.LENGTH_LONG).show();
+                        showAuthError(isRegisterMode ? R.string.orbit_error_register : R.string.orbit_error_login);
                     }
                 } else {
-                    Toast.makeText(LoginActivity.this, "Đăng nhập thất bại. Kiểm tra lại tài khoản hoặc kết nối server!", Toast.LENGTH_LONG).show();
+                    showAuthError(response.code() >= 500 ? R.string.orbit_error_server
+                            : (isRegisterMode ? R.string.orbit_error_register : R.string.orbit_error_login));
                 }
             }
 
             @Override
             public void onFailure(Call<JsonObject> call, Throwable t) {
                 setLoading(false);
-                Toast.makeText(LoginActivity.this, "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                showAuthError(R.string.orbit_error_connection);
             }
         });
     }
 
     private void setLoading(boolean isLoading) {
+        this.isLoading = isLoading;
         progressBar.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         btnLogin.setEnabled(!isLoading);
         btnToggleRegister.setEnabled(!isLoading);
+        tilFullName.setEnabled(!isLoading);
+        tilPhone.setEnabled(!isLoading);
+        tilPassword.setEnabled(!isLoading);
     }
 }
