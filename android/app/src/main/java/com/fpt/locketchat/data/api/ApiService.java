@@ -83,6 +83,9 @@ public interface ApiService {
     @GET("locket/widget-latest")
     Call<JsonObject> getLatestWidgetMoment();
 
+    @GET("locket/widget-latest?friendsOnly=true")
+    Call<JsonObject> getFriendWidgetMoment(@Header("Authorization") String authorization);
+
     @GET("locket/feed")
     Call<JsonObject> getFeedMoments();
 

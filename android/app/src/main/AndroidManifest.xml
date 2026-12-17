@@ -57,6 +57,9 @@
             android:exported="false"
             android:configChanges="orientation|screenSize" />
 
+        <activity android:name=".widget.WidgetPhotoActivity" android:exported="false" />
+        <service android:name=".widget.WidgetPhotoJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
+
         <!-- Locket Home Screen Widget Receiver (Rubric 5 Points Creative Feature) -->
         <receiver
             android:name=".widget.LocketWidgetProvider"

@@ -45,7 +45,7 @@ public class ApiClient {
             httpClient.addInterceptor(chain -> {
                 Request original = chain.request();
                 Request.Builder requestBuilder = original.newBuilder();
-                if (authToken != null && !authToken.isEmpty()) {
+                if (original.header("Authorization") == null && authToken != null && !authToken.isEmpty()) {
                     requestBuilder.header("Authorization", "Bearer " + authToken);
                 }
                 Request request = requestBuilder.build();

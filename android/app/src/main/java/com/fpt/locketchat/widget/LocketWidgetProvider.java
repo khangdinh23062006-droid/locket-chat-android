@@ -3,65 +3,72 @@ package com.fpt.locketchat.widget;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.net.Uri;
 import android.widget.RemoteViews;
 import com.fpt.locketchat.R;
-import com.fpt.locketchat.data.api.ApiClient;
-import com.fpt.locketchat.ui.main.MainActivity;
+import com.fpt.locketchat.ui.auth.LoginActivity;
 import com.google.gson.JsonObject;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
-/**
- * LocketWidgetProvider - Chức năng sáng tạo (5 điểm Rubric)
- * Hiển thị ảnh khoảnh khắc Locket mới nhất của bạn bè ra ngoài màn hình chính Android.
- */
 public class LocketWidgetProvider extends AppWidgetProvider {
-
-    @Override
-    public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
-        for (int appWidgetId : appWidgetIds) {
-            updateAppWidget(context, appWidgetManager, appWidgetId);
-        }
+    private static final String REFRESH = "com.fpt.locketchat.widget.REFRESH";
+    static final String CACHE = "widget_moment";
+    static SharedPreferences session(Context context) {
+        return context.getSharedPreferences("locket_prefs", Context.MODE_PRIVATE);
     }
 
-    static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        if (REFRESH.equals(intent.getAction())) refresh(context);
+        else super.onReceive(context, intent);
+    }
+
+    @Override
+    public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
+        refresh(context);
+    }
+
+    public static void refresh(Context context) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        ComponentName provider = new ComponentName(context, LocketWidgetProvider.class);
+        if (manager.getAppWidgetIds(provider).length == 0) return;
+        if (!session(context).contains(CACHE)) render(context, null, null);
+        if (session(context).contains("token")) WidgetPhotoJob.enqueue(context);
+    }
+
+    static void render(Context context, JsonObject moment, Bitmap bitmap) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_locket_layout);
+        Intent open = new Intent(context, LoginActivity.class);
+        if (moment != null) {
+            int owner = session(context).getInt("user_id", -1);
+            int id = moment.get("id").getAsInt();
+            open = new Intent(context, WidgetPhotoActivity.class)
+                    .setData(Uri.parse("orbit://moment/" + owner + "/" + id))
+                    .putExtra("owner", owner).putExtra("moment", moment.toString());
+            views.setImageViewBitmap(R.id.widget_image, bitmap);
+            views.setTextViewText(R.id.widget_sender_name, field(moment, "sender_name"));
+            views.setTextViewText(R.id.widget_caption, field(moment, "caption"));
+            String date = field(moment, "created_at");
+            try {
+                date = android.text.format.DateUtils.formatDateTime(context,
+                        java.time.Instant.parse(date).toEpochMilli(),
+                        android.text.format.DateUtils.FORMAT_SHOW_DATE | android.text.format.DateUtils.FORMAT_SHOW_TIME);
+            } catch (java.time.DateTimeException ignored) { }
+            views.setTextViewText(R.id.widget_time, date);
+        }
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, 0, open, flags));
+        Intent refresh = new Intent(context, LocketWidgetProvider.class).setAction(REFRESH);
+        views.setOnClickPendingIntent(R.id.widget_refresh, PendingIntent.getBroadcast(context, 1, refresh, flags));
+        AppWidgetManager.getInstance(context).updateAppWidget(
+                new ComponentName(context, LocketWidgetProvider.class), views);
+    }
 
-        // Khi người dùng bấm vào Widget trên màn hình chính -> Mở ứng dụng Locket Chat
-        Intent intent = new Intent(context, MainActivity.class);
-        PendingIntent pendingIntent = PendingIntent.getActivity(
-                context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
-        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent);
-
-        // Gọi API lấy khoảnh khắc mới nhất để hiển thị ra Widget
-        ApiClient.getService().getLatestWidgetMoment().enqueue(new Callback<JsonObject>() {
-            @Override
-            public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    JsonObject json = response.body();
-                    if (json.has("data") && !json.get("data").isJsonNull()) {
-                        JsonObject data = json.getAsJsonObject("data");
-                        String sender = data.has("sender_name") ? data.get("sender_name").getAsString() : "Locket";
-                        String caption = data.has("caption") && !data.get("caption").isJsonNull() ? data.get("caption").getAsString() : "";
-
-                        views.setTextViewText(R.id.widget_sender_name, sender);
-                        views.setTextViewText(R.id.widget_caption, caption);
-                        appWidgetManager.updateAppWidget(appWidgetId, views);
-                    }
-                }
-            }
-
-            @Override
-            public void onFailure(Call<JsonObject> call, Throwable t) {
-                // Giữ nguyên layout mặc định nếu mất mạng
-                appWidgetManager.updateAppWidget(appWidgetId, views);
-            }
-        });
-
-        appWidgetManager.updateAppWidget(appWidgetId, views);
+    static String field(JsonObject json, String name) {
+        return json.has(name) && !json.get(name).isJsonNull() ? json.get(name).getAsString() : "";
     }
 }

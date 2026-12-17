@@ -33,7 +33,8 @@
     <string name="chat_input_hint">Type a message...</string>
     <string name="caption_hint">Add a moment caption...</string>
     <string name="btn_capture">Snap Photo</string>
-    <string name="widget_title">Locket Best Friends Moments</string>
+    <string name="widget_title">Orbit · Friends’ photos</string>
+    <string name="widget_refresh">Refresh photo</string>
     <string name="widget_empty_text">No new moments yet</string>
     <string name="error_empty_fields">Please enter all required fields!</string>
     <string name="error_invalid_phone">Invalid phone number (must be 10 digits)!</string>

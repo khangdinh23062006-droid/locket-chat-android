@@ -33,7 +33,8 @@
     <string name="chat_input_hint">Nhập tin nhắn...</string>
     <string name="caption_hint">Thêm ghi chú khoảnh khắc...</string>
     <string name="btn_capture">Chụp Ảnh</string>
-    <string name="widget_title">Locket Khoảnh Khắc Bạn Thân</string>
+    <string name="widget_title">Orbit · Ảnh bạn bè</string>
+    <string name="widget_refresh">Làm mới ảnh</string>
     <string name="widget_empty_text">Chưa có khoảnh khắc mới</string>
     <string name="error_empty_fields">Vui lòng nhập đầy đủ thông tin!</string>
     <string name="error_invalid_phone">Số điện thoại không hợp lệ (10 chữ số)!</string>

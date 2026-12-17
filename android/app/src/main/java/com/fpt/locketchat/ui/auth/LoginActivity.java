@@ -13,6 +13,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 import com.fpt.locketchat.R;
+import com.fpt.locketchat.widget.LocketWidgetProvider;
 import com.fpt.locketchat.data.api.ApiClient;
 import com.fpt.locketchat.ui.main.MainActivity;
 import com.fpt.locketchat.utils.ValidationUtils;
@@ -171,6 +172,7 @@ public class LoginActivity extends AppCompatActivity {
                         editor.apply();
 
                         ApiClient.setAuthToken(token);
+                        LocketWidgetProvider.refresh(getApplicationContext());
 
                         Toast.makeText(LoginActivity.this, getString(R.string.login_success), Toast.LENGTH_SHORT).show();
                         startActivity(new Intent(LoginActivity.this, MainActivity.class));
