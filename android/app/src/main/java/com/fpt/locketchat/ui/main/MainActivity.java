@@ -308,38 +308,147 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showFriendsDialog() {
-        ApiClient.getService().getFriends().enqueue(new Callback<JsonObject>() {
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.friends_title)
+                .setMessage(R.string.friends_loading)
+                .setPositiveButton(R.string.friend_find, (d, which) -> showFriendSearch())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        Call<JsonObject> request = ApiClient.getService().getFriends();
+        dialog.setOnDismissListener(d -> request.cancel());
+        request.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    JsonArray friends = response.body().getAsJsonArray("data");
-                    if (friends == null || friends.size() == 0) {
-                        new AlertDialog.Builder(MainActivity.this)
-                                .setTitle("Danh sách bạn bè")
-                                .setMessage("Bạn chưa có bạn bè nào. Hãy tìm kiếm bạn bằng số điện thoại ở mục Tin nhắn!")
-                                .setPositiveButton("Đóng", null)
-                                .show();
-                        return;
-                    }
-
-                    String[] names = new String[friends.size()];
-                    for (int i = 0; i < friends.size(); i++) {
-                        JsonObject f = friends.get(i).getAsJsonObject();
-                        String name = f.has("full_name") ? f.get("full_name").getAsString() : "Bạn bè";
-                        String phone = f.has("phone") ? f.get("phone").getAsString() : "";
-                        names[i] = "👤 " + name + " (" + phone + ")";
-                    }
-
-                    new AlertDialog.Builder(MainActivity.this)
-                            .setTitle("Bạn bè (" + friends.size() + ")")
-                            .setItems(names, null)
-                            .setPositiveButton("Đóng", null)
-                            .show();
+                if (!dialog.isShowing()) return;
+                if (!response.isSuccessful() || response.body() == null) {
+                    dialog.setMessage(getString(friendError(response.code())));
+                    return;
                 }
+                JsonArray friends = response.body().getAsJsonArray("data");
+                StringBuilder list = new StringBuilder();
+                for (com.google.gson.JsonElement item : friends) {
+                    JsonObject friend = item.getAsJsonObject();
+                    if (list.length() > 0) list.append("\n\n");
+                    list.append(friend.get("full_name").getAsString()).append("\n")
+                            .append(friend.get("phone_number").getAsString());
+                }
+                dialog.setMessage(list.length() == 0 ? getString(R.string.friends_empty) : list);
             }
 
             @Override
-            public void onFailure(Call<JsonObject> call, Throwable t) {}
+            public void onFailure(Call<JsonObject> call, Throwable error) {
+                if (dialog.isShowing()) dialog.setMessage(getString(R.string.orbit_error_connection));
+            }
+        });
+    }
+
+    private int friendError(int status) {
+        return status == 401 || status == 403 ? R.string.friend_session : R.string.orbit_error_server;
+    }
+
+    private void showFriendSearch() {
+        EditText phone = new EditText(this);
+        phone.setSingleLine();
+        phone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        phone.setHint(R.string.orbit_phone_label);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.friend_find)
+                .setView(phone)
+                .setPositiveButton(R.string.friend_search, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        Button search = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        search.setOnClickListener(v -> {
+            String number = phone.getText().toString().trim();
+            if (!com.fpt.locketchat.utils.ValidationUtils.isValidPhoneNumber(number)) {
+                phone.setError(getString(R.string.error_invalid_phone));
+                return;
+            }
+            if (number.equals(getSharedPreferences("locket_prefs", MODE_PRIVATE).getString("user_phone", ""))) {
+                phone.setError(getString(R.string.friend_self));
+                return;
+            }
+            phone.setEnabled(false);
+            search.setEnabled(false);
+            Call<JsonObject> request = ApiClient.getService().searchByPhone(number);
+            dialog.setOnDismissListener(d -> request.cancel());
+            request.enqueue(new Callback<JsonObject>() {
+                private void retry(int message) {
+                    if (!dialog.isShowing()) return;
+                    phone.setEnabled(true);
+                    search.setEnabled(true);
+                    phone.setError(getString(message));
+                    phone.requestFocus();
+                }
+
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    if (!dialog.isShowing()) return;
+                    if (!response.isSuccessful() || response.body() == null) {
+                        retry(friendError(response.code()));
+                        return;
+                    }
+                    for (com.google.gson.JsonElement item : response.body().getAsJsonArray("data")) {
+                        JsonObject user = item.getAsJsonObject();
+                        if (number.equals(user.get("phone_number").getAsString())) {
+                            dialog.dismiss();
+                            showFriendResult(user);
+                            return;
+                        }
+                    }
+                    retry(R.string.friend_missing);
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable error) {
+                    retry(R.string.orbit_error_connection);
+                }
+            });
+        });
+    }
+
+    private void showFriendResult(JsonObject user) {
+        String status = user.get("friendship_status").getAsString();
+        boolean canAdd = "NONE".equals(status);
+        String details = user.get("full_name").getAsString() + "\n" + user.get("phone_number").getAsString();
+        if (!canAdd) details += "\n\n" + getString("ACCEPTED".equals(status)
+                ? R.string.friend_already : R.string.friend_unavailable);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(R.string.friend_result).setMessage(details)
+                .setNegativeButton(android.R.string.cancel, null);
+        if (canAdd) builder.setPositiveButton(R.string.btn_add_friend, null);
+        AlertDialog dialog = builder.show();
+        if (!canAdd) return;
+        Button add = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        add.setOnClickListener(v -> {
+            add.setEnabled(false);
+            JsonObject body = new JsonObject();
+            body.addProperty("friendId", user.get("id").getAsInt());
+            ApiClient.getService().addFriend(body).enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    if (response.isSuccessful()) {
+                        com.fpt.locketchat.widget.LocketWidgetProvider.refresh(getApplicationContext());
+                        if (isDestroyed() || isFinishing()) return;
+                        dialog.dismiss();
+                        if (layoutCameraMode.getVisibility() == View.VISIBLE) loadFriendsCount();
+                        Toast.makeText(MainActivity.this, R.string.friend_added, Toast.LENGTH_SHORT).show();
+                    } else {
+                        retry(friendError(response.code()));
+                    }
+                }
+
+                private void retry(int message) {
+                    if (!dialog.isShowing()) return;
+                    add.setEnabled(true);
+                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable error) {
+                    retry(R.string.orbit_error_connection);
+                }
+            });
         });
     }
 

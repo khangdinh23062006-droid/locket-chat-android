@@ -39,4 +39,16 @@
     <string name="error_empty_fields">Please enter all required fields!</string>
     <string name="error_invalid_phone">Invalid phone number (must be 10 digits)!</string>
     <string name="login_success">Login successful!</string>
+    <string name="friends_title">Friends</string>
+    <string name="friends_loading">Loading friends…</string>
+    <string name="friends_empty">Find a friend by phone number to see each other’s photos.</string>
+    <string name="friend_find">Find a friend by phone</string>
+    <string name="friend_search">Search</string>
+    <string name="friend_self">This is your phone number.</string>
+    <string name="friend_missing">No account uses this phone number.</string>
+    <string name="friend_result">Search result</string>
+    <string name="friend_already">You are already friends.</string>
+    <string name="friend_unavailable">This account cannot be added right now.</string>
+    <string name="friend_added">Friend added</string>
+    <string name="friend_session">Your session has expired. Please sign in again.</string>
 </resources>
