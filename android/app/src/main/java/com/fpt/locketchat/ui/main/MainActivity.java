@@ -288,13 +288,18 @@ public class MainActivity extends AppCompatActivity {
         ApiClient.getService().getLatestWidgetMoment().enqueue(new Callback<JsonObject>() {
             @Override public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                 if (isFinishing() || isDestroyed()) return;
-                if (!response.isSuccessful() || response.body() == null || !response.body().has("data")
-                        || response.body().get("data").isJsonNull()) {
+                if (!response.isSuccessful() || response.body() == null || !response.body().has("data")) {
                     title.setText(R.string.home_moment_unavailable); return;
+                }
+                if (response.body().get("data").isJsonNull()) {
+                    title.setText(R.string.home_moment_empty); caption.setText(""); time.setText("");
+                    image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                    image.setImageResource(R.drawable.ic_orbit); return;
                 }
                 JsonObject data = response.body().getAsJsonObject("data");
                 if (!data.has("id") || !data.has("image_url")) {
                     title.setText(R.string.home_moment_empty); caption.setText(""); time.setText("");
+                    image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
                     image.setImageResource(R.drawable.ic_orbit); return;
                 }
                 title.setText(data.has("sender_name") ? data.get("sender_name").getAsString() : getString(R.string.home_recent));
@@ -308,6 +313,7 @@ public class MainActivity extends AppCompatActivity {
                                 System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS));
                     } catch (java.time.DateTimeException ignored) {}
                 }
+                image.setScaleType(ImageView.ScaleType.CENTER_CROP);
                 Glide.with(MainActivity.this).load(ApiClient.resolveUrl(data.get("image_url").getAsString()))
                         .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit).centerCrop().into(image);
             }

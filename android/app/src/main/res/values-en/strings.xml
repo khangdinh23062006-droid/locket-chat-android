@@ -139,6 +139,11 @@
     <string name="home_camera_detail">Take or choose a photo to share with friends.</string>
     <string name="home_camera_action">Open camera →</string>
     <string name="home_recent">Recent moment</string>
+    <string name="home_editorial_eyebrow">YOUR SPACE</string>
+    <string name="home_editorial_subtitle">A little place to feel closer, every day.</string>
+    <string name="home_spaces_title">Made for you</string>
+    <string name="home_spaces_eyebrow">EXPLORE ORBIT</string>
+    <string name="home_meetup_short">Plan together →</string>
     <string name="home_moment_loading">Loading…</string>
     <string name="home_moment_empty">No moments yet</string>
     <string name="home_moment_unavailable">Could not load moments</string>

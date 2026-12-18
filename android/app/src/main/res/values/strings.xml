@@ -139,6 +139,11 @@
     <string name="home_camera_detail">Chụp ảnh hoặc chọn ảnh để gửi cho bạn bè.</string>
     <string name="home_camera_action">Mở camera →</string>
     <string name="home_recent">Khoảnh khắc gần đây</string>
+    <string name="home_editorial_eyebrow">KHÔNG GIAN CỦA BẠN</string>
+    <string name="home_editorial_subtitle">Một nơi nhỏ để gần nhau hơn mỗi ngày.</string>
+    <string name="home_spaces_title">Dành cho bạn</string>
+    <string name="home_spaces_eyebrow">KHÁM PHÁ ORBIT</string>
+    <string name="home_meetup_short">Cùng lên kế hoạch →</string>
     <string name="home_moment_loading">Đang tải…</string>
     <string name="home_moment_empty">Chưa có khoảnh khắc</string>
     <string name="home_moment_unavailable">Không tải được khoảnh khắc</string>
