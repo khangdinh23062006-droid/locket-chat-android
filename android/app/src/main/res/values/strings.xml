@@ -37,6 +37,8 @@
     <string name="widget_title">Orbit · Ảnh bạn bè</string>
     <string name="widget_refresh">Làm mới ảnh</string>
     <string name="widget_empty_text">Chưa có khoảnh khắc mới</string>
+    <string name="photo_viewer_title">Khoảnh khắc</string>
+    <string name="photo_viewer_from">ĐƯỢC CHIA SẺ BỞI</string>
     <string name="error_empty_fields">Vui lòng nhập đầy đủ thông tin!</string>
     <string name="error_invalid_phone">Số điện thoại không hợp lệ (10 chữ số)!</string>
     <string name="login_success">Đăng nhập thành công!</string>

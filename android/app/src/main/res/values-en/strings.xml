@@ -37,6 +37,8 @@
     <string name="widget_title">Orbit · Friends’ photos</string>
     <string name="widget_refresh">Refresh photo</string>
     <string name="widget_empty_text">No new moments yet</string>
+    <string name="photo_viewer_title">Moment</string>
+    <string name="photo_viewer_from">SHARED BY</string>
     <string name="error_empty_fields">Please enter all required fields!</string>
     <string name="error_invalid_phone">Invalid phone number (must be 10 digits)!</string>
     <string name="login_success">Login successful!</string>

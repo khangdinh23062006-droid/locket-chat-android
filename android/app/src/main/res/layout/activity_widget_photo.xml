@@ -1,13 +1,41 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="#142D29" android:padding="16dp">
-    <Button android:id="@+id/close_photo" android:layout_width="wrap_content"
-        android:layout_height="wrap_content" android:text="@android:string/cancel" />
-    <ImageView android:id="@+id/photo" android:layout_width="match_parent"
-        android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter"
-        android:contentDescription="@string/widget_title" />
-    <TextView android:id="@+id/photo_sender" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:textStyle="bold" android:textSize="20sp" android:textColor="#FFFFFF" />
-    <TextView android:id="@+id/photo_caption" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:textSize="16sp" android:textColor="#E3EEE7" />
+    android:orientation="vertical" android:background="#142D29"
+    android:paddingHorizontal="20dp" android:paddingTop="16dp" android:paddingBottom="24dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageButton android:id="@+id/close_photo" android:layout_width="44dp" android:layout_height="44dp"
+            android:background="@drawable/bg_widget_chip" android:src="@drawable/ic_photo_close"
+            android:padding="12dp" android:contentDescription="@string/chat_back" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="14dp" android:text="@string/photo_viewer_title"
+            android:textColor="#FFFFFF" android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/app_name" android:textColor="#C8DED2" android:textSize="13sp"
+            android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="20dp" android:background="@drawable/bg_photo_viewer_frame" android:clipToOutline="true">
+        <ImageView android:id="@+id/photo" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitCenter" android:contentDescription="@string/widget_title" />
+    </FrameLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="22dp" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/photo_viewer_from" android:textColor="#C8DED2" android:textSize="11sp"
+            android:letterSpacing="0.12" android:textStyle="bold" />
+        <TextView android:id="@+id/photo_sender" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="5dp" android:textSize="25sp" android:fontFamily="serif"
+            android:maxLines="2" android:ellipsize="end" android:textColor="#FFFFFF" />
+        <TextView android:id="@+id/photo_time" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textSize="13sp" android:textColor="#B8CEC1" />
+        <ScrollView android:id="@+id/photo_caption_scroll" android:layout_width="match_parent" android:layout_height="80dp"
+            android:layout_marginTop="10dp" android:fillViewport="false">
+            <TextView android:id="@+id/photo_caption" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:lineSpacingExtra="3dp" android:textSize="15sp" android:textColor="#E3EEE7" />
+        </ScrollView>
+    </LinearLayout>
 </LinearLayout>
