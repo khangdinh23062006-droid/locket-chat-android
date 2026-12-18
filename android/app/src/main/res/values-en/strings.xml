@@ -151,4 +151,5 @@
     <string name="meetup_clock">Choose time</string>
     <string name="meetup_you">You</string>
     <string name="meetup_response_saved">Response saved</string>
+    <string name="home_meetup_detail">Make plans with your people</string>
 </resources>

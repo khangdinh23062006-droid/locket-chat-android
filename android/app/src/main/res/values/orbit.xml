@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="orbit_background">#F6F7FB</color>
-    <color name="orbit_surface">#FFFFFF</color>
-    <color name="orbit_primary">#4F46E5</color>
-    <color name="orbit_primary_dark">#3730A3</color>
-    <color name="orbit_ink">#18223B</color>
-    <color name="orbit_muted">#626B80</color>
-    <color name="orbit_outline">#DCE0EB</color>
+    <color name="orbit_background">#F6F4EE</color>
+    <color name="orbit_surface">#FFFEFA</color>
+    <color name="orbit_primary">#215B50</color>
+    <color name="orbit_primary_dark">#123E36</color>
+    <color name="orbit_ink">#202B27</color>
+    <color name="orbit_muted">#68736C</color>
+    <color name="orbit_outline">#E1E6DF</color>
     <color name="orbit_error">#B3261E</color>
     <style name="Theme.Orbit.Auth.Base" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">@color/orbit_primary</item>

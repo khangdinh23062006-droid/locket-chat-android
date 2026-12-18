@@ -284,6 +284,7 @@ public class MainActivity extends AppCompatActivity {
         TextView title = findViewById(R.id.homeMomentTitle);
         TextView caption = findViewById(R.id.homeMomentCaption);
         ImageView image = findViewById(R.id.homeMomentImage);
+        TextView time = findViewById(R.id.homeMomentTime);
         ApiClient.getService().getLatestWidgetMoment().enqueue(new Callback<JsonObject>() {
             @Override public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                 if (isFinishing() || isDestroyed()) return;
@@ -293,11 +294,20 @@ public class MainActivity extends AppCompatActivity {
                 }
                 JsonObject data = response.body().getAsJsonObject("data");
                 if (!data.has("id") || !data.has("image_url")) {
-                    title.setText(R.string.home_moment_empty); caption.setText(""); return;
+                    title.setText(R.string.home_moment_empty); caption.setText(""); time.setText("");
+                    image.setImageResource(R.drawable.ic_orbit); return;
                 }
                 title.setText(data.has("sender_name") ? data.get("sender_name").getAsString() : getString(R.string.home_recent));
                 caption.setText(data.has("caption") && !data.get("caption").isJsonNull()
                         ? data.get("caption").getAsString() : "");
+                time.setText("");
+                if (data.has("created_at") && !data.get("created_at").isJsonNull()) {
+                    try {
+                        long timestamp = java.time.Instant.parse(data.get("created_at").getAsString()).toEpochMilli();
+                        time.setText(android.text.format.DateUtils.getRelativeTimeSpanString(timestamp,
+                                System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS));
+                    } catch (java.time.DateTimeException ignored) {}
+                }
                 Glide.with(MainActivity.this).load(ApiClient.resolveUrl(data.get("image_url").getAsString()))
                         .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit).centerCrop().into(image);
             }
@@ -356,7 +366,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateNavigation(int selectedLabel) {
         int active = getColor(R.color.orbit_surface);
-        int inactive = 0xFFBDBAD3;
+        int inactive = 0xFFB2C7BC;
         int[] labels = {R.id.labelHome, R.id.labelHistory, R.id.labelCamera, R.id.labelChat};
         ImageButton[] icons = {findViewById(R.id.btnTabHome), btnTabHistory, btnTabCamera, btnTabChat};
         for (int i = 0; i < labels.length; i++) {
