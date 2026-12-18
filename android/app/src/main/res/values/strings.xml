@@ -134,6 +134,11 @@
     <string name="home_moment_unavailable">Không tải được khoảnh khắc</string>
     <string name="home_open_chats">Mở tin nhắn</string>
     <string name="meetup_open">Hẹn gặp bằng ảnh</string>
+    <string name="meetup_heading">Hẹn nhau một chút</string>
+    <string name="meetup_subheading">Những cuộc gặp gỡ bắt đầu từ một bức ảnh.</string>
+    <string name="meetup_invite_title">Có hẹn cùng nhau</string>
+    <string name="meetup_invite_detail">Chọn ảnh, địa điểm và thời gian để rủ bạn bè.</string>
+    <string name="meetup_list_title">Các cuộc hẹn</string>
     <string name="meetup_create">Tạo cuộc hẹn</string>
     <string name="meetup_title">Tiêu đề</string>
     <string name="meetup_place">Địa điểm</string>

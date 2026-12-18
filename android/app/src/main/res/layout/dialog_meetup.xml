@@ -3,9 +3,13 @@
     android:layout_width="match_parent" android:layout_height="wrap_content" android:fillViewport="true">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="20dp">
-        <EditText android:id="@+id/meetupFormTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        <EditText android:id="@+id/meetupFormTitle" android:layout_width="match_parent" android:layout_height="56dp"
+            android:background="@drawable/bg_orbit_input" android:paddingHorizontal="16dp" android:textSize="15sp"
+            android:textColor="@color/orbit_ink" android:textColorHint="@color/orbit_muted"
             android:hint="@string/meetup_title" android:maxLength="100" android:inputType="textCapSentences" />
-        <EditText android:id="@+id/meetupFormPlace" android:layout_width="match_parent" android:layout_height="wrap_content"
+        <EditText android:id="@+id/meetupFormPlace" android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="10dp" android:background="@drawable/bg_orbit_input" android:paddingHorizontal="16dp" android:textSize="15sp"
+            android:textColor="@color/orbit_ink" android:textColorHint="@color/orbit_muted"
             android:hint="@string/meetup_place" android:maxLength="200" android:inputType="textCapSentences" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
             android:text="@string/meetup_conversation" android:textColor="@color/orbit_ink" />

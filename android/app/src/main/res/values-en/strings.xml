@@ -134,6 +134,11 @@
     <string name="home_moment_unavailable">Could not load moments</string>
     <string name="home_open_chats">Open messages</string>
     <string name="meetup_open">Photo meetups</string>
+    <string name="meetup_heading">Make time together</string>
+    <string name="meetup_subheading">Good meetups start with a photo.</string>
+    <string name="meetup_invite_title">Get together</string>
+    <string name="meetup_invite_detail">Pick a photo, place and time to invite your friends.</string>
+    <string name="meetup_list_title">Your meetups</string>
     <string name="meetup_create">Create meetup</string>
     <string name="meetup_title">Title</string>
     <string name="meetup_place">Place</string>
