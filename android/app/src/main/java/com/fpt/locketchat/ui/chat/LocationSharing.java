@@ -23,8 +23,6 @@ import com.fpt.locketchat.R;
 import com.fpt.locketchat.data.api.ApiClient;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import java.util.ArrayList;
-import java.util.List;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -240,25 +238,35 @@ final class LocationSharing {
     }
 
     private void showShares(JsonArray shares) {
-        if (shares.size() == 0) {
-            new MaterialAlertDialogBuilder(activity).setTitle(R.string.location_list).setMessage(R.string.location_empty)
-                    .setPositiveButton(android.R.string.ok, null).show();
-            return;
-        }
-        List<JsonObject> entries = new ArrayList<>();
-        List<String> labels = new ArrayList<>();
+        View content = LayoutInflater.from(activity).inflate(R.layout.dialog_location_list, null);
+        android.widget.LinearLayout list = content.findViewById(R.id.locationListContent);
+        content.findViewById(R.id.locationListEmpty).setVisibility(shares.size() == 0 ? View.VISIBLE : View.GONE);
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setView(content)
+                .setNegativeButton(android.R.string.cancel, null).create();
         for (com.google.gson.JsonElement item : shares) {
             JsonObject share = item.getAsJsonObject();
-            entries.add(share);
             String name = share.get("owner_id").getAsInt() == userId ? activity.getString(R.string.location_yours)
                     : activity.getString(R.string.location_user) + " #" + share.get("owner_id").getAsInt();
-            labels.add(name + "\n" + activity.getString(R.string.location_updated) + ": "
-                    + share.get("updated_at").getAsString() + "\n" + activity.getString(R.string.location_expires)
-                    + ": " + share.get("expires_at").getAsString());
+            View row = LayoutInflater.from(activity).inflate(R.layout.item_location_share, list, false);
+            ((TextView) row.findViewById(R.id.locationShareName)).setText(name);
+            ((TextView) row.findViewById(R.id.locationShareUpdated)).setText(activity.getString(R.string.location_updated)
+                    + ": " + formatTime(share.get("updated_at").getAsString()));
+            ((TextView) row.findViewById(R.id.locationShareExpires)).setText(activity.getString(R.string.location_expires)
+                    + ": " + formatTime(share.get("expires_at").getAsString()));
+            row.setOnClickListener(v -> { dialog.dismiss(); openMap(share); });
+            list.addView(row);
         }
-        new MaterialAlertDialogBuilder(activity).setTitle(R.string.location_list)
-                .setItems(labels.toArray(new String[0]), (dialog, index) -> openMap(entries.get(index)))
-                .setNegativeButton(android.R.string.cancel, null).show();
+        dialog.show();
+    }
+
+    private String formatTime(String raw) {
+        try {
+            long timestamp = java.time.Instant.parse(raw).toEpochMilli();
+            return android.text.format.DateUtils.formatDateTime(activity, timestamp,
+                    android.text.format.DateUtils.FORMAT_SHOW_DATE | android.text.format.DateUtils.FORMAT_SHOW_TIME);
+        } catch (java.time.DateTimeException ignored) {
+            return raw;
+        }
     }
 
     private void openMap(JsonObject share) {

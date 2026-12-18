@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="24dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/location_list"
+        android:textColor="@color/orbit_ink" android:textSize="26sp" android:fontFamily="serif" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:text="@string/location_list_caption" android:textColor="@color/orbit_muted" android:textSize="14sp" />
+    <TextView android:id="@+id/locationListEmpty" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="20dp" android:text="@string/location_empty" android:textColor="@color/orbit_muted" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+        <LinearLayout android:id="@+id/locationListContent" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+</LinearLayout>

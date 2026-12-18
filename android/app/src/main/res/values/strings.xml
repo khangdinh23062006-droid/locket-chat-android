@@ -114,6 +114,8 @@
     <string name="location_inactive">Bạn chưa chia sẻ vị trí.</string>
     <string name="location_active">Bạn đang chia sẻ vị trí. Cập nhật khi màn hình chat mở.</string>
     <string name="location_title">Vị trí</string>
+    <string name="location_card_caption">Chia sẻ vị trí với người trong cuộc trò chuyện này.</string>
+    <string name="location_list_caption">Chọn một vị trí để mở bản đồ.</string>
     <string name="location_user">Người dùng</string>
     <string name="location_open_map">Mở bản đồ</string>
     <string name="location_no_map">Không có ứng dụng bản đồ.</string>

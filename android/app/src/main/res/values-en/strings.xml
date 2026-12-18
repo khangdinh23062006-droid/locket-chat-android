@@ -114,6 +114,8 @@
     <string name="location_inactive">You are not sharing your location.</string>
     <string name="location_active">Your location is being shared. Updates occur while this chat is open.</string>
     <string name="location_title">Location</string>
+    <string name="location_card_caption">Share your location with this conversation.</string>
+    <string name="location_list_caption">Choose a location to open the map.</string>
     <string name="location_user">User</string>
     <string name="location_open_map">Open map</string>
     <string name="location_no_map">No map app is available.</string>
