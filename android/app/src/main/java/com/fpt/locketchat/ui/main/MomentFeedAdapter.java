@@ -75,7 +75,7 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
         // Hiển thị tên người gửi (Nếu là của tôi thì hiển thị "You") và thời gian
         String senderName = (moment.getSenderId() == currentUserId) ? context.getString(R.string.moment_you) : moment.getSenderName();
         String timeAgo = formatTimeAgo(moment.getCreatedAt());
-        holder.tvSenderAndDate.setText(senderName + "  •  " + timeAgo);
+        holder.tvSenderAndDate.setText(timeAgo.isEmpty() ? senderName : senderName + "  •  " + timeAgo);
 
         // Hiển thị caption nếu có
         String caption = moment.getCaption();
@@ -215,14 +215,14 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
     }
 
     private String formatTimeAgo(String dateStr) {
-        if (dateStr == null) return "Vừa xong";
-        if (dateStr.length() >= 16) {
-            try {
-                // Rút ngắn định dạng hiển thị
-                return dateStr.substring(11, 16);
-            } catch (Exception ignored) {}
+        if (dateStr == null || dateStr.isEmpty()) return "";
+        try {
+            long time = java.time.Instant.parse(dateStr).toEpochMilli();
+            return android.text.format.DateUtils.getRelativeTimeSpanString(time, System.currentTimeMillis(),
+                    android.text.format.DateUtils.MINUTE_IN_MILLIS).toString();
+        } catch (java.time.DateTimeException ignored) {
+            return "";
         }
-        return "Vừa xong";
     }
 
     @Override

@@ -93,6 +93,8 @@
     <string name="camera_sent">Đã gửi khoảnh khắc</string>
     <string name="camera_send_error">Chưa gửi được ảnh. Kiểm tra kết nối và thử lại.</string>
     <string name="moment_photo">Ảnh khoảnh khắc</string>
+    <string name="moment_shared">KHOẢNH KHẮC TỪ</string>
+    <string name="moment_react_label">Thả cảm xúc</string>
     <string name="moment_reply_hint">Trả lời ảnh…</string>
     <string name="moment_activity">Hoạt động</string>
     <string name="moment_you">Bạn</string>

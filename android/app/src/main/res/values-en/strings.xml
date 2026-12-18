@@ -93,6 +93,8 @@
     <string name="camera_sent">Moment sent</string>
     <string name="camera_send_error">Could not send photo. Check your connection and try again.</string>
     <string name="moment_photo">Moment photo</string>
+    <string name="moment_shared">A MOMENT FROM</string>
+    <string name="moment_react_label">React</string>
     <string name="moment_reply_hint">Reply to photo…</string>
     <string name="moment_activity">Activity</string>
     <string name="moment_you">You</string>
