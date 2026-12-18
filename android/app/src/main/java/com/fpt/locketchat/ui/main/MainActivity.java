@@ -900,7 +900,7 @@ public class MainActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     JsonArray friends = response.body().getAsJsonArray("data");
                     int count = friends != null ? friends.size() : 0;
-                    tvFriendsCount.setText("👥 " + count + " người bạn");
+                    tvFriendsCount.setText(getResources().getQuantityString(R.plurals.friends_count, count, count));
                 }
             }
 

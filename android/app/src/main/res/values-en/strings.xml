@@ -117,4 +117,5 @@
     <string name="friend_chat">Private chat</string>
     <string name="friend_select">Choose a friend</string>
     <string name="friend_none">No friends yet. Find someone by phone number.</string>
+    <plurals name="friends_count"><item quantity="one">%d friend</item><item quantity="other">%d friends</item></plurals>
 </resources>

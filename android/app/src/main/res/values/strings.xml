@@ -117,4 +117,5 @@
     <string name="friend_chat">Chat riêng</string>
     <string name="friend_select">Chọn một người bạn</string>
     <string name="friend_none">Chưa có bạn bè. Hãy tìm bạn bằng số điện thoại.</string>
+    <plurals name="friends_count"><item quantity="one">%d bạn</item><item quantity="other">%d bạn</item></plurals>
 </resources>
