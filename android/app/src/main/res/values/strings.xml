@@ -51,4 +51,6 @@
     <string name="friend_unavailable">Hiện chưa thể thêm người này.</string>
     <string name="friend_added">Đã kết bạn</string>
     <string name="friend_session">Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.</string>
+    <string name="push_photos">Ảnh mới từ bạn bè</string>
+    <string name="push_chats">Tin nhắn mới</string>
 </resources>

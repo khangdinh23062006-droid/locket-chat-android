@@ -25,6 +25,7 @@ exports.sendMoment = async (req, res) => {
             [result.insertId]
         );
 
+        req.app.locals?.pushPhoto?.(userId, moment[0]).catch(e => console.warn('Photo push:', e.code || e.name));
         return res.status(201).json({ success: true, message: 'Moment posted successfully.', data: moment[0] });
     } catch (error) {
         console.error('SendMoment error:', error);

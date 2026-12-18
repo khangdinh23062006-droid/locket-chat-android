@@ -51,4 +51,6 @@
     <string name="friend_unavailable">This account cannot be added right now.</string>
     <string name="friend_added">Friend added</string>
     <string name="friend_session">Your session has expired. Please sign in again.</string>
+    <string name="push_photos">New photos from friends</string>
+    <string name="push_chats">New messages</string>
 </resources>

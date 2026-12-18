@@ -34,6 +34,8 @@ app.use('/api/users', require('./routes/user.routes'));
 app.use('/api/chat', require('./routes/chat.routes'));
 app.use('/api/locket', require('./routes/locket.routes'));
 
+require('./push')(app);
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
     res.status(200).json({ status: 'OK', message: 'Locket Chat Server is running!' });

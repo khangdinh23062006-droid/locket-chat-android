@@ -24,17 +24,22 @@ test('persisted message is delivered to all member account rooms', async () => {
     const message = { id: 9, conversation_id: 7, sender_id: 1 };
     const replies = [[{ ok: 1 }], { insertId: 9 }, [message], {}, [{ user_id: 1 }, { user_id: 2 }]];
     const events = [];
+    const pushes = [];
     const api = controller({ query: async () => [replies.shift()] });
     const res = response();
     await api.sendMessage({
         user: { id: 1 }, body: { conversationId: 7, content: 'hello', messageType: 'TEXT' },
-        app: { get: () => ({ to: room => ({ emit: (event, data) => events.push({ room, event, data }) }) }) }
+        app: { locals: { pushChat: async (recipients, msg) => pushes.push({ recipients, msg }) },
+            get: () => ({ to: room => ({ emit: (event, data) => events.push({ room, event, data }) }) }) }
     }, res);
     assert.equal(res.code, 201);
     assert.equal(events.filter(e => e.event === 'new_message').length, 2);
     assert.equal(events[0].room, 'user_1');
     assert.equal(events[2].room, 'user_2');
     assert.equal(events[0].data.id, 9);
+    assert.equal(pushes.length, 1);
+    assert.deepEqual(Array.from(pushes[0].recipients), [2]);
+    assert.equal(pushes[0].msg.id, 9);
 });
 test('attachment requires a file', async () => {
     const api = controller({ query: async () => [[{ ok: 1 }]] });

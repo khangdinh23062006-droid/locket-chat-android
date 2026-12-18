@@ -146,6 +146,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         initViews();
+        com.fpt.locketchat.push.OrbitMessaging.onSignedIn(this);
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.recentChatsContainer, new RecentChatsFragment(), "recent_chats").commit();

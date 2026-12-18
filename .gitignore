@@ -31,6 +31,10 @@ backend/yarn-error.log*
 backend/uploads/*
 !backend/uploads/.gitkeep
 
+# Local Firebase configuration
+android/app/google-services.json
+*-firebase-adminsdk-*.json
+
 # Environment Variables
 .env
 .env.local

@@ -1,6 +1,7 @@
 package com.fpt.locketchat.ui.chat;
 
 import android.Manifest;
+import com.fpt.locketchat.data.api.ApiClient;
 import android.content.pm.PackageManager;
 import android.media.MediaRecorder;
 import android.net.Uri;
@@ -51,6 +52,11 @@ public class ChatActivity extends AppCompatActivity {
         int conversationId = getIntent().getIntExtra("conversation_id", 0);
         if (conversationId <= 0) { finish(); return; }
         int userId = getSharedPreferences("locket_prefs", MODE_PRIVATE).getInt("user_id", 0);
+        if (getIntent().hasExtra("push_owner")) {
+            String token = getSharedPreferences("locket_prefs", MODE_PRIVATE).getString("token", null);
+            if (userId != getIntent().getIntExtra("push_owner", -1) || token == null) { finish(); return; }
+            ApiClient.setAuthToken(token);
+        }
         model = new ViewModelProvider(this, new AbstractSavedStateViewModelFactory(this, state) {
             @NonNull @Override protected <T extends ViewModel> T create(@NonNull String key, @NonNull Class<T> cls,
                                                                          @NonNull SavedStateHandle handle) {

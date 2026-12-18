@@ -233,6 +233,8 @@ exports.sendMessage = async (req, res) => {
             io.to(`user_${member.user_id}`).emit('conversation_changed');
         }
 
+        const recipients = members.map(m => m.user_id).filter(id => Number(id) !== Number(userId));
+        req.app.locals?.pushChat?.(recipients, savedMsg[0]).catch(e => console.warn('Chat push:', e.code || e.name));
         return res.status(201).json({ success: true, data: savedMsg[0] });
     } catch (error) {
         console.error('SendMessage error:', error);

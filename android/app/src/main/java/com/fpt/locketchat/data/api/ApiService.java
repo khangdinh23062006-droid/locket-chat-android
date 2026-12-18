@@ -13,6 +13,12 @@ import retrofit2.http.*;
 
 public interface ApiService {
 
+    @PUT("push/device")
+    Call<Void> registerDevice(@Header("Authorization") String auth, @Body JsonObject body);
+
+    @HTTP(method = "DELETE", path = "push/device", hasBody = true)
+    Call<Void> removeDevice(@Header("Authorization") String auth, @Body JsonObject body);
+
     // Auth
     @POST("auth/login")
     Call<JsonObject> login(@Body JsonObject body);

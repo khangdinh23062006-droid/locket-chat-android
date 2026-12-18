@@ -99,6 +99,7 @@ public class ProfileActivity extends AppCompatActivity {
         // Đăng xuất
         btnLogoutProfile.setOnClickListener(v -> {
             SharedPreferences.Editor editor = getSharedPreferences("locket_prefs", MODE_PRIVATE).edit();
+            com.fpt.locketchat.push.OrbitMessaging.onSignedOut(this);
             editor.clear();
             editor.apply();
             ApiClient.setAuthToken(null);
