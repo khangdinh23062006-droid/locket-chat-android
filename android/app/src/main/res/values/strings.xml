@@ -68,6 +68,10 @@
     <string name="chat_attach">Đính kèm</string>
     <string name="chat_record">Giữ để ghi âm</string>
     <string name="profile_about">Giới thiệu</string>
+    <string name="profile_card_eyebrow">HỒ SƠ CỦA BẠN</string>
+    <string name="profile_card_caption">Một góc nhỏ dành riêng cho bạn trên Orbit.</string>
+    <string name="profile_about_caption">Chia sẻ đôi điều để bạn bè hiểu bạn hơn.</string>
+    <string name="profile_settings_caption">Tùy chỉnh trải nghiệm của bạn.</string>
     <string name="profile_bio_hint">Viết vài dòng về bạn</string>
     <string name="profile_save">Lưu thay đổi</string>
     <string name="profile_settings">Cài đặt</string>
