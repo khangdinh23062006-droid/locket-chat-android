@@ -31,6 +31,21 @@ public interface ApiService {
     @DELETE("location/{id}")
     Call<Void> stopLocation(@Path("id") long shareId);
 
+    @GET("meetups")
+    Call<JsonObject> getMeetups();
+
+    @GET("meetups")
+    Call<JsonObject> getMeetups(@Header("Authorization") String authorization);
+
+    @Multipart
+    @POST("meetups")
+    Call<JsonObject> createMeetup(@Part MultipartBody.Part image, @Part("conversationId") RequestBody conversationId,
+            @Part("title") RequestBody title, @Part("place") RequestBody place, @Part("startsAt") RequestBody startsAt,
+            @Part("clientRequestId") RequestBody clientRequestId);
+
+    @PUT("meetups/{id}/response")
+    Call<Void> respondMeetup(@Path("id") int id, @Body JsonObject response);
+
     // Auth
     @POST("auth/login")
     Call<JsonObject> login(@Body JsonObject body);

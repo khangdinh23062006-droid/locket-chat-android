@@ -129,4 +129,26 @@
     <string name="home_moment_empty">No moments yet</string>
     <string name="home_moment_unavailable">Could not load moments</string>
     <string name="home_open_chats">Open messages</string>
+    <string name="meetup_open">Photo meetups</string>
+    <string name="meetup_create">Create meetup</string>
+    <string name="meetup_title">Title</string>
+    <string name="meetup_place">Place</string>
+    <string name="meetup_photo">Choose photo</string>
+    <string name="meetup_time">Choose date and time</string>
+    <string name="meetup_conversation">Choose conversation</string>
+    <string name="meetup_save">Save meetup</string>
+    <string name="meetup_going">I’m going</string>
+    <string name="meetup_arrived">I’m here</string>
+    <string name="meetup_empty">No meetups yet</string>
+    <string name="meetup_load_error">Could not load meetups</string>
+    <string name="meetup_required">Fill in all fields and choose a photo, conversation and a future time.</string>
+    <string name="meetup_saved">Saved</string>
+    <string name="meetup_error">Could not create meetup</string>
+    <string name="meetup_creator">Created by</string>
+    <string name="meetup_photo_selected">Photo selected</string>
+    <string name="meetup_photo_empty">No photo selected</string>
+    <string name="meetup_date">Choose date</string>
+    <string name="meetup_clock">Choose time</string>
+    <string name="meetup_you">You</string>
+    <string name="meetup_response_saved">Response saved</string>
 </resources>

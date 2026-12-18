@@ -129,4 +129,26 @@
     <string name="home_moment_empty">Chưa có khoảnh khắc</string>
     <string name="home_moment_unavailable">Không tải được khoảnh khắc</string>
     <string name="home_open_chats">Mở tin nhắn</string>
+    <string name="meetup_open">Hẹn gặp bằng ảnh</string>
+    <string name="meetup_create">Tạo cuộc hẹn</string>
+    <string name="meetup_title">Tiêu đề</string>
+    <string name="meetup_place">Địa điểm</string>
+    <string name="meetup_photo">Chọn ảnh</string>
+    <string name="meetup_time">Chọn ngày và giờ</string>
+    <string name="meetup_conversation">Chọn cuộc trò chuyện</string>
+    <string name="meetup_save">Lưu cuộc hẹn</string>
+    <string name="meetup_going">Mình sẽ đến</string>
+    <string name="meetup_arrived">Mình đã tới</string>
+    <string name="meetup_empty">Chưa có cuộc hẹn</string>
+    <string name="meetup_load_error">Không tải được cuộc hẹn</string>
+    <string name="meetup_required">Hãy điền đầy đủ, chọn ảnh, cuộc trò chuyện và thời gian trong tương lai.</string>
+    <string name="meetup_saved">Đã lưu</string>
+    <string name="meetup_error">Không tạo được cuộc hẹn</string>
+    <string name="meetup_creator">Người tạo</string>
+    <string name="meetup_photo_selected">Đã chọn ảnh</string>
+    <string name="meetup_photo_empty">Chưa chọn ảnh</string>
+    <string name="meetup_date">Chọn ngày</string>
+    <string name="meetup_clock">Chọn giờ</string>
+    <string name="meetup_you">Bạn</string>
+    <string name="meetup_response_saved">Phản hồi đã lưu</string>
 </resources>

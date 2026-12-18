@@ -173,6 +173,7 @@ public class LoginActivity extends AppCompatActivity {
 
                         ApiClient.setAuthToken(token);
                         LocketWidgetProvider.refresh(getApplicationContext());
+            com.fpt.locketchat.ui.meetups.MeetupWidget.refresh(getApplicationContext());
 
                         Toast.makeText(LoginActivity.this, getString(R.string.login_success), Toast.LENGTH_SHORT).show();
                         startActivity(new Intent(LoginActivity.this, MainActivity.class));

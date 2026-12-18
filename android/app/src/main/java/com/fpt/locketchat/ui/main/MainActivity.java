@@ -238,6 +238,8 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.homeCamera).setOnClickListener(v -> showCameraMode());
         findViewById(R.id.homeMoment).setOnClickListener(v -> showMomentsMode());
         findViewById(R.id.homeChats).setOnClickListener(v -> showChatMode());
+        findViewById(R.id.homeMeetups).setOnClickListener(v ->
+                startActivity(new Intent(this, com.fpt.locketchat.ui.meetups.MeetupsActivity.class)));
         // Tab Camera (Chính)
         btnTabCamera.setOnClickListener(v -> showCameraMode());
 
@@ -957,6 +959,7 @@ public class MainActivity extends AppCompatActivity {
         loadConversations();
         loadFriendsCount();
         loadLatestHistoryThumbnail();
+        if (findViewById(R.id.layoutHomeMode).getVisibility() == View.VISIBLE) loadHomeMoment();
         if (layoutCameraMode != null && layoutCameraMode.getVisibility() == View.VISIBLE) {
             startCamera();
         }

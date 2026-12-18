@@ -35,6 +35,9 @@ backend/uploads/*
 android/app/google-services.json
 *-firebase-adminsdk-*.json
 
+# Private meetup photos
+backend/private_uploads/
+
 # Environment Variables
 .env
 .env.local

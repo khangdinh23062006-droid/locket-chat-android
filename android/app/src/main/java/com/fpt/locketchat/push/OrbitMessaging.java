@@ -101,6 +101,7 @@ public class OrbitMessaging extends FirebaseMessagingService {
             open = new Intent(this, WidgetPhotoActivity.class).putExtra("owner", owner).putExtra("moment", moment.toString());
             title = R.string.push_photos;
         } else if ("chat".equals(type)) {
+            com.fpt.locketchat.ui.meetups.MeetupWidget.refresh(this);
             int conversation;
             try { conversation = Integer.parseInt(data.get("conversation")); }
             catch (NumberFormatException e) { return; }

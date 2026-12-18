@@ -140,6 +140,7 @@ public class ProfileActivity extends AppCompatActivity {
             editor.apply();
             ApiClient.setAuthToken(null);
             LocketWidgetProvider.refresh(getApplicationContext());
+            com.fpt.locketchat.ui.meetups.MeetupWidget.refresh(getApplicationContext());
             Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);

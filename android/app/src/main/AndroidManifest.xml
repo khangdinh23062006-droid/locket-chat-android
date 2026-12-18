@@ -34,6 +34,13 @@
             <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
         </service>
 
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.meetupfiles" android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/meetup_file_paths" />
+        </provider>
+        <activity android:name=".ui.meetups.MeetupsActivity" android:exported="false" android:theme="@style/Theme.Orbit.Chat" />
+
         <!-- Splash / Login Activity -->
         <activity
             android:name=".ui.auth.LoginActivity"
@@ -67,6 +74,12 @@
 
         <activity android:name=".widget.WidgetPhotoActivity" android:exported="false" />
         <service android:name=".widget.WidgetPhotoJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
+
+        <receiver android:name=".ui.meetups.MeetupWidget" android:exported="true" android:label="@string/meetup_open">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/meetup_widget_info" />
+        </receiver>
+        <service android:name=".ui.meetups.MeetupWidget$Loader" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
 
         <!-- Locket Home Screen Widget Receiver (Rubric 5 Points Creative Feature) -->
         <receiver

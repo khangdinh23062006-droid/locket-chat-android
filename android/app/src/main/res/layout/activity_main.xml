@@ -98,6 +98,11 @@
                     android:layout_marginTop="14dp" android:text="@string/home_camera_action"
                     android:textColor="#B6F6E0" android:textStyle="bold" android:textSize="14sp" />
             </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/homeMeetups"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:minHeight="56dp"
+                android:text="@string/meetup_open" android:textAllCaps="false"
+                android:textColor="@color/orbit_surface" app:backgroundTint="@color/orbit_primary" app:cornerRadius="16dp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="28dp" android:text="@string/home_recent" android:textColor="@color/orbit_ink"
                 android:textSize="19sp" android:textStyle="bold" />

@@ -23,6 +23,16 @@ public class ApiClient {
         return path.startsWith("http://") || path.startsWith("https://") ? path : getBaseHost() + path;
     }
 
+    public static Object imageModel(String path) {
+        String url = resolveUrl(path);
+        if (url != null && path != null && path.startsWith("/api/meetups/") && authToken != null) {
+            return new com.bumptech.glide.load.model.GlideUrl(url,
+                    new com.bumptech.glide.load.model.LazyHeaders.Builder()
+                            .addHeader("Authorization", "Bearer " + authToken).build());
+        }
+        return url;
+    }
+
     private static Retrofit retrofit = null;
     private static String authToken = null;
 

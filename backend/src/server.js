@@ -34,6 +34,7 @@ app.use('/api/users', require('./routes/user.routes'));
 app.use('/api/chat', require('./routes/chat.routes'));
 app.use('/api/locket', require('./routes/locket.routes'));
 app.use('/api/location', require('./location.routes'));
+app.use('/api/meetups', require('./meetups.routes'));
 
 require('./push')(app);
 
