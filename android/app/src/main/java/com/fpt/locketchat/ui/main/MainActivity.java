@@ -133,6 +133,7 @@ public class MainActivity extends AppCompatActivity {
                         ivCapturedPhoto.setVisibility(View.VISIBLE);
                         cameraPreview.setVisibility(View.GONE);
                         layoutCaption.setVisibility(View.VISIBLE);
+                        findViewById(R.id.btnRetakeMoment).setVisibility(View.VISIBLE);
                         etMomentCaption.setText("");
                     } catch (Exception e) {
                         Toast.makeText(this, "Không thể đọc ảnh: " + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -720,6 +721,8 @@ public class MainActivity extends AppCompatActivity {
             cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
         }
 
+        findViewById(R.id.btnRetakeMoment).setOnClickListener(v -> clearCapturedPhoto());
+
         // Chuyển đổi Camera Trước / Sau
         btnFlipCamera.setOnClickListener(v -> {
             isBackCamera = !isBackCamera;
@@ -779,6 +782,7 @@ public class MainActivity extends AppCompatActivity {
                 ivCapturedPhoto.setImageBitmap(bitmap);
                 ivCapturedPhoto.setVisibility(View.VISIBLE);
                 layoutCaption.setVisibility(View.VISIBLE);
+                findViewById(R.id.btnRetakeMoment).setVisibility(View.VISIBLE);
                 Toast.makeText(MainActivity.this, "Đã chụp ảnh! Thêm ghi chú và bấm Gửi", Toast.LENGTH_SHORT).show();
             }
 
@@ -787,6 +791,26 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(MainActivity.this, "Chụp ảnh lỗi: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void clearCapturedPhoto() {
+        capturedFile = null;
+        ivCapturedPhoto.setImageDrawable(null);
+        ivCapturedPhoto.setVisibility(View.GONE);
+        cameraPreview.setVisibility(View.VISIBLE);
+        layoutCaption.setVisibility(View.GONE);
+        findViewById(R.id.btnRetakeMoment).setVisibility(View.GONE);
+        etMomentCaption.setText("");
+    }
+
+    private void setMomentSending(boolean sending) {
+        btnSendMoment.setEnabled(!sending);
+        btnGalleryPicker.setEnabled(!sending);
+        btnShutter.setEnabled(!sending);
+        btnFlipCamera.setEnabled(!sending);
+        findViewById(R.id.btnRetakeMoment).setEnabled(!sending);
+        etMomentCaption.setEnabled(!sending);
+        btnSendMoment.setText(sending ? R.string.camera_sending : R.string.btn_send);
     }
 
     private void sendMoment() {
@@ -800,28 +824,28 @@ public class MainActivity extends AppCompatActivity {
         MultipartBody.Part imagePart = MultipartBody.Part.createFormData("image", capturedFile.getName(), reqImage);
         RequestBody captionPart = RequestBody.create(MediaType.parse("text/plain"), caption);
 
-        Toast.makeText(this, "Đang gửi khoảnh khắc Locket...", Toast.LENGTH_SHORT).show();
+        setMomentSending(true);
 
         ApiClient.getService().postMoment(imagePart, captionPart).enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (isFinishing() || isDestroyed()) return;
+                setMomentSending(false);
                 if (response.isSuccessful()) {
-                    Toast.makeText(MainActivity.this, "Đã gửi khoảnh khắc Locket thành công!", Toast.LENGTH_SHORT).show();
-                    // Reset về trạng thái Camera ban đầu
-                    ivCapturedPhoto.setVisibility(View.GONE);
-                    cameraPreview.setVisibility(View.VISIBLE);
-                    layoutCaption.setVisibility(View.GONE);
-                    etMomentCaption.setText("");
-                    capturedFile = null;
+                    Toast.makeText(MainActivity.this, R.string.camera_sent, Toast.LENGTH_SHORT).show();
+                    clearCapturedPhoto();
                     loadFeedMoments();
                 } else {
-                    Toast.makeText(MainActivity.this, "Gửi khoảnh khắc thất bại", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, response.code() == 401 || response.code() == 403
+                            ? R.string.friend_session : R.string.camera_send_error, Toast.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(Call<JsonObject> call, Throwable t) {
-                Toast.makeText(MainActivity.this, "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                if (isFinishing() || isDestroyed()) return;
+                setMomentSending(false);
+                Toast.makeText(MainActivity.this, R.string.camera_send_error, Toast.LENGTH_LONG).show();
             }
         });
     }

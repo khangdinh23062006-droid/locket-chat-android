@@ -76,4 +76,10 @@
     <string name="profile_saved">Đã lưu giới thiệu</string>
     <string name="profile_load_error">Không tải được hồ sơ. Kiểm tra kết nối rồi mở lại trang.</string>
     <string name="profile_save_error">Chưa lưu được. Kiểm tra kết nối và thử lại.</string>
+    <string name="camera_retake">Chọn lại</string>
+    <string name="camera_gallery">Chọn ảnh từ thư viện</string>
+    <string name="camera_flip">Đổi camera</string>
+    <string name="camera_sending">Đang gửi…</string>
+    <string name="camera_sent">Đã gửi khoảnh khắc</string>
+    <string name="camera_send_error">Chưa gửi được ảnh. Kiểm tra kết nối và thử lại.</string>
 </resources>

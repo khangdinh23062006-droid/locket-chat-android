@@ -30,7 +30,7 @@
                 android:id="@+id/tvFriendsCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="👥 3 người bạn"
+                android:text="@string/friends_title"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -54,7 +54,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:scaleType="centerCrop"
-                android:src="@drawable/ic_launcher_foreground" />
+                android:src="@drawable/ic_orbit" />
         </androidx.cardview.widget.CardView>
     </RelativeLayout>
 
@@ -99,6 +99,15 @@
                 android:scaleType="centerCrop"
                 android:visibility="gone" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRetakeMoment"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="top|end" android:layout_margin="12dp"
+                android:text="@string/camera_retake" android:textAllCaps="false"
+                android:textColor="@color/orbit_surface" app:strokeColor="@color/orbit_surface"
+                app:backgroundTint="#CC252344" app:cornerRadius="14dp" android:visibility="gone" />
+
             <!-- Ô nhập Caption khi chụp ảnh xong -->
             <LinearLayout
                 android:id="@+id/layoutCaption"
@@ -117,6 +126,9 @@
                     android:layout_weight="1"
                     android:background="@android:color/transparent"
                     android:hint="@string/caption_hint"
+                    android:maxLength="255"
+                    android:inputType="textCapSentences|text"
+                    android:singleLine="true"
                     android:textColor="#FFFFFF"
                     android:textColorHint="#CCCCCC"
                     android:textSize="14sp" />
@@ -125,9 +137,9 @@
                     android:id="@+id/btnSendMoment"
                     android:layout_width="wrap_content"
                     android:layout_height="44dp"
-                    android:backgroundTint="@color/primary"
-                    android:text="Gửi"
-                    android:textColor="#000000"
+                    android:backgroundTint="@color/orbit_primary"
+                    android:text="@string/btn_send"
+                    android:textColor="@color/orbit_surface"
                     android:textStyle="bold" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
@@ -149,7 +161,8 @@
                 android:layout_alignParentStart="true"
                 android:layout_centerVertical="true"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_gallery" />
+                android:src="@drawable/ic_gallery"
+                android:contentDescription="@string/camera_gallery" />
 
             <!-- NÚT CHỤP TRÒN TO VIỀN VÀNG LOCKET (Chính giữa) -->
             <ImageView
@@ -160,7 +173,8 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
                 android:focusable="true"
-                android:src="@drawable/bg_shutter_ring" />
+                android:src="@drawable/bg_shutter_ring"
+                android:contentDescription="@string/btn_capture" />
 
             <!-- Nút chuyển Camera Trước / Sau (Phải) -->
             <ImageButton
@@ -170,7 +184,8 @@
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_camera_flip" />
+                android:src="@drawable/ic_camera_flip"
+                android:contentDescription="@string/camera_flip" />
         </RelativeLayout>
 
         <!-- Thanh "Lịch sử ⌄" dạng viên thuốc nhỏ bên dưới nút chụp (Chuẩn Locket Mới) -->

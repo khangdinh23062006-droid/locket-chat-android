@@ -76,4 +76,10 @@
     <string name="profile_saved">About saved</string>
     <string name="profile_load_error">Could not load your profile. Check your connection and reopen this page.</string>
     <string name="profile_save_error">Could not save. Check your connection and try again.</string>
+    <string name="camera_retake">Retake</string>
+    <string name="camera_gallery">Choose a photo</string>
+    <string name="camera_flip">Switch camera</string>
+    <string name="camera_sending">Sending…</string>
+    <string name="camera_sent">Moment sent</string>
+    <string name="camera_send_error">Could not send photo. Check your connection and try again.</string>
 </resources>
