@@ -205,8 +205,8 @@ public class MainActivity extends AppCompatActivity {
         // Lắng nghe bình luận và thả cảm xúc React trên khoảnh khắc
         momentAdapter.setListener(new MomentFeedAdapter.OnMomentActionListener() {
             @Override
-            public void onSendComment(Moment moment, String comment) {
-                sendMomentMessage(moment, comment);
+            public void onSendComment(Moment moment, String comment, String clientId, java.util.function.Consumer<Boolean> complete) {
+                sendMomentMessage(moment, comment, clientId, complete);
             }
 
             @Override
@@ -595,12 +595,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // Gửi bình luận hoặc cảm xúc React vào phòng chat của người đăng khoảnh khắc (Chuẩn Ảnh 1)
-    private void sendMomentMessage(Moment moment, String messageText) {
+    private void sendMomentMessage(Moment moment, String messageText, String clientId, java.util.function.Consumer<Boolean> complete) {
         int targetUserId = moment.getSenderId();
         int myUserId = getSharedPreferences("locket_prefs", MODE_PRIVATE).getInt("user_id", -1);
 
         if (targetUserId == myUserId || targetUserId <= 0) {
             Toast.makeText(this, "Đây là khoảnh khắc của chính bạn!", Toast.LENGTH_SHORT).show();
+            complete.accept(false);
             return;
         }
 
@@ -620,25 +621,38 @@ public class MainActivity extends AppCompatActivity {
                         msgBody.addProperty("conversationId", convId);
                         msgBody.addProperty("content", messageText);
                         msgBody.addProperty("messageType", "MOMENT");
+                        msgBody.addProperty("clientMessageId", clientId);
                         msgBody.addProperty("fileUrl", moment.getImageUrl());
                         msgBody.addProperty("fileName", moment.getSenderId() + "|" + moment.getSenderName());
 
                         ApiClient.getService().sendMessageJson(msgBody).enqueue(new Callback<JsonObject>() {
                             @Override
                             public void onResponse(Call<JsonObject> c, Response<JsonObject> r) {
-                                Toast.makeText(MainActivity.this, "Đã gửi vào chat của " + moment.getSenderName() + ": " + messageText, Toast.LENGTH_SHORT).show();
+                                boolean success = r.isSuccessful();
+                                complete.accept(success);
+                                Toast.makeText(MainActivity.this, success ? R.string.moment_reply_sent : R.string.moment_reply_failed, Toast.LENGTH_SHORT).show();
                             }
 
                             @Override
-                            public void onFailure(Call<JsonObject> c, Throwable t) {}
+                            public void onFailure(Call<JsonObject> c, Throwable t) {
+                                complete.accept(false);
+                                Toast.makeText(MainActivity.this, R.string.moment_reply_failed, Toast.LENGTH_SHORT).show();
+                            }
                         });
+                    } else {
+                        complete.accept(false);
+                        Toast.makeText(MainActivity.this, R.string.moment_reply_failed, Toast.LENGTH_SHORT).show();
                     }
+                } else {
+                    complete.accept(false);
+                    Toast.makeText(MainActivity.this, R.string.moment_reply_failed, Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<JsonObject> call, Throwable t) {
-                Toast.makeText(MainActivity.this, "Lỗi kết nối", Toast.LENGTH_SHORT).show();
+                complete.accept(false);
+                Toast.makeText(MainActivity.this, R.string.moment_reply_failed, Toast.LENGTH_SHORT).show();
             }
         });
     }

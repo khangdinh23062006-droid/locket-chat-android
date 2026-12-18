@@ -57,4 +57,6 @@
     <string name="orbit_nav_camera">Chụp ảnh</string>
     <string name="orbit_nav_chat">Tin nhắn</string>
     <string name="orbit_nav_profile">Cá nhân</string>
+    <string name="moment_reply_sent">Đã gửi trả lời vào tin nhắn</string>
+    <string name="moment_reply_failed">Chưa gửi được. Kiểm tra kết nối và thử lại.</string>
 </resources>
