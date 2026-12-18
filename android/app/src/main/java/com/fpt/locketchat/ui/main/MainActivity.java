@@ -340,19 +340,52 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
                 JsonArray friends = response.body().getAsJsonArray("data");
-                StringBuilder list = new StringBuilder();
-                for (com.google.gson.JsonElement item : friends) {
-                    JsonObject friend = item.getAsJsonObject();
-                    if (list.length() > 0) list.append("\n\n");
-                    list.append(friend.get("full_name").getAsString()).append("\n")
-                            .append(friend.get("phone_number").getAsString());
+                if (friends == null || friends.size() == 0) {
+                    dialog.setMessage(getString(R.string.friends_empty));
+                    return;
                 }
-                dialog.setMessage(list.length() == 0 ? getString(R.string.friends_empty) : list);
+                dialog.dismiss();
+                String[] names = new String[friends.size()];
+                for (int i = 0; i < friends.size(); i++) {
+                    JsonObject friend = friends.get(i).getAsJsonObject();
+                    names[i] = friend.get("full_name").getAsString() + " • "
+                            + friend.get("phone_number").getAsString();
+                }
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(R.string.friend_select)
+                        .setItems(names, (d, index) -> {
+                            JsonObject friend = friends.get(index).getAsJsonObject();
+                            openDirectChat(friend.get("id").getAsInt(), friend.get("full_name").getAsString());
+                        })
+                        .setPositiveButton(R.string.friend_find, (d, which) -> showFriendSearch())
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
             }
 
             @Override
             public void onFailure(Call<JsonObject> call, Throwable error) {
                 if (dialog.isShowing()) dialog.setMessage(getString(R.string.orbit_error_connection));
+            }
+        });
+    }
+
+    private void openDirectChat(int friendId, String name) {
+        JsonObject body = new JsonObject();
+        body.addProperty("targetUserId", friendId);
+        ApiClient.getService().getOrCreateDirectChat(body).enqueue(new Callback<JsonObject>() {
+            @Override public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (isFinishing() || isDestroyed()) return;
+                if (!response.isSuccessful() || response.body() == null) {
+                    Toast.makeText(MainActivity.this, friendError(response.code()), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                int id = response.body().getAsJsonObject("data").get("conversationId").getAsInt();
+                startActivity(new Intent(MainActivity.this, com.fpt.locketchat.ui.chat.ChatActivity.class)
+                        .putExtra("conversation_id", id).putExtra("display_name", name));
+            }
+            @Override public void onFailure(Call<JsonObject> call, Throwable error) {
+                if (!isFinishing() && !isDestroyed())
+                    Toast.makeText(MainActivity.this, R.string.orbit_error_connection, Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -432,6 +465,8 @@ public class MainActivity extends AppCompatActivity {
                 .setTitle(R.string.friend_result).setMessage(details)
                 .setNegativeButton(android.R.string.cancel, null);
         if (canAdd) builder.setPositiveButton(R.string.btn_add_friend, null);
+        else if ("ACCEPTED".equals(status)) builder.setPositiveButton(R.string.friend_chat, (d, which) ->
+                openDirectChat(user.get("id").getAsInt(), user.get("full_name").getAsString()));
         AlertDialog dialog = builder.show();
         if (!canAdd) return;
         Button add = dialog.getButton(AlertDialog.BUTTON_POSITIVE);

@@ -59,7 +59,7 @@
     <string name="orbit_nav_profile">Cá nhân</string>
     <string name="moment_reply_sent">Đã gửi trả lời vào tin nhắn</string>
     <string name="moment_reply_failed">Chưa gửi được. Kiểm tra kết nối và thử lại.</string>
-    <string name="chat_new">Nhắn tin mới</string>
+    <string name="chat_new">Chat riêng 1–1</string>
     <string name="chat_group">Tạo nhóm</string>
     <string name="chat_refresh">Làm mới</string>
     <string name="chat_avatar">Ảnh đại diện</string>
@@ -113,4 +113,8 @@
     <string name="location_yours">Chia sẻ của bạn</string>
     <string name="location_expires">Hết hạn lúc</string>
     <string name="location_refresh">Làm mới</string>
+    <string name="chat_choose_one">Chọn một người để chat riêng</string>
+    <string name="friend_chat">Chat riêng</string>
+    <string name="friend_select">Chọn một người bạn</string>
+    <string name="friend_none">Chưa có bạn bè. Hãy tìm bạn bằng số điện thoại.</string>
 </resources>

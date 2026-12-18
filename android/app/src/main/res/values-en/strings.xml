@@ -59,7 +59,7 @@
     <string name="orbit_nav_profile">Profile</string>
     <string name="moment_reply_sent">Reply sent to chat</string>
     <string name="moment_reply_failed">Could not send. Check your connection and try again.</string>
-    <string name="chat_new">New message</string>
+    <string name="chat_new">Private chat</string>
     <string name="chat_group">New group</string>
     <string name="chat_refresh">Refresh</string>
     <string name="chat_avatar">Profile picture</string>
@@ -113,4 +113,8 @@
     <string name="location_yours">Your share</string>
     <string name="location_expires">Expires</string>
     <string name="location_refresh">Refresh</string>
+    <string name="chat_choose_one">Choose one person to chat with</string>
+    <string name="friend_chat">Private chat</string>
+    <string name="friend_select">Choose a friend</string>
+    <string name="friend_none">No friends yet. Find someone by phone number.</string>
 </resources>

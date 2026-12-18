@@ -120,3 +120,16 @@ test('socket rejects invalid credentials and joins only authenticated account ro
     middleware(socket, e => error = e); assert.equal(error, undefined);
     connected(socket); assert.deepEqual(rooms, ['user_2']);
 });
+test('private chat reuses the same direct conversation for the two people', async () => {
+    let select;
+    const api = controller({ query: async (sql, params) => {
+        select = {sql, params};
+        return [[{id: 23}]];
+    }});
+    const res = response();
+    await api.getOrCreateDirectChat({user:{id:1}, body:{targetUserId:2}}, res);
+    assert.equal(res.code, 200);
+    assert.equal(res.body.data.conversationId, 23);
+    assert.match(select.sql, /c.type = 'DIRECT'/);
+    assert.deepEqual(Array.from(select.params), [1, 2]);
+});
