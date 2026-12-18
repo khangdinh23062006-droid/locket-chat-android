@@ -118,4 +118,15 @@
     <string name="friend_select">Choose a friend</string>
     <string name="friend_none">No friends yet. Find someone by phone number.</string>
     <plurals name="friends_count"><item quantity="one">%d friend</item><item quantity="other">%d friends</item></plurals>
+    <string name="home_title">Home</string>
+    <string name="home_greeting">Hello, %1$s</string>
+    <string name="home_subtitle">Friends, conversations and your latest moments.</string>
+    <string name="home_camera_title">Share a moment</string>
+    <string name="home_camera_detail">Take or choose a photo to share with friends.</string>
+    <string name="home_camera_action">Open camera →</string>
+    <string name="home_recent">Recent moment</string>
+    <string name="home_moment_loading">Loading…</string>
+    <string name="home_moment_empty">No moments yet</string>
+    <string name="home_moment_unavailable">Could not load moments</string>
+    <string name="home_open_chats">Open messages</string>
 </resources>

@@ -118,4 +118,15 @@
     <string name="friend_select">Chọn một người bạn</string>
     <string name="friend_none">Chưa có bạn bè. Hãy tìm bạn bằng số điện thoại.</string>
     <plurals name="friends_count"><item quantity="one">%d bạn</item><item quantity="other">%d bạn</item></plurals>
+    <string name="home_title">Trang chủ</string>
+    <string name="home_greeting">Chào %1$s</string>
+    <string name="home_subtitle">Bạn bè, cuộc trò chuyện và những khoảnh khắc mới nhất.</string>
+    <string name="home_camera_title">Chia sẻ một khoảnh khắc</string>
+    <string name="home_camera_detail">Chụp ảnh hoặc chọn ảnh để gửi cho bạn bè.</string>
+    <string name="home_camera_action">Mở camera →</string>
+    <string name="home_recent">Khoảnh khắc gần đây</string>
+    <string name="home_moment_loading">Đang tải…</string>
+    <string name="home_moment_empty">Chưa có khoảnh khắc</string>
+    <string name="home_moment_unavailable">Không tải được khoảnh khắc</string>
+    <string name="home_open_chats">Mở tin nhắn</string>
 </resources>

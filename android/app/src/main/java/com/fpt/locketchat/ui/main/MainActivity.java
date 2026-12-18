@@ -156,8 +156,8 @@ public class MainActivity extends AppCompatActivity {
         loadLatestHistoryThumbnail();
         loadLatestHistoryThumbnail();
         setupNavigationTabs();
-        updateNavigation(R.id.labelCamera);
         setupCamera();
+        showHomeMode();
     }
 
     private void initViews() {
@@ -234,6 +234,10 @@ public class MainActivity extends AppCompatActivity {
     private void setupNavigationTabs() {
         findViewById(R.id.btnTabProfile).setOnClickListener(v -> openProfile());
 
+        findViewById(R.id.btnTabHome).setOnClickListener(v -> showHomeMode());
+        findViewById(R.id.homeCamera).setOnClickListener(v -> showCameraMode());
+        findViewById(R.id.homeMoment).setOnClickListener(v -> showMomentsMode());
+        findViewById(R.id.homeChats).setOnClickListener(v -> showChatMode());
         // Tab Camera (Chính)
         btnTabCamera.setOnClickListener(v -> showCameraMode());
 
@@ -261,7 +265,48 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void showHomeMode() {
+        if (cameraProvider != null) cameraProvider.unbindAll();
+        findViewById(R.id.layoutHomeMode).setVisibility(View.VISIBLE);
+        layoutCameraMode.setVisibility(View.GONE);
+        layoutMomentsMode.setVisibility(View.GONE);
+        layoutChatMode.setVisibility(View.GONE);
+        btnTabCameraWrapper.setBackground(null);
+        updateNavigation(R.id.labelHome);
+        String name = getSharedPreferences("locket_prefs", MODE_PRIVATE).getString("user_name", "");
+        ((TextView) findViewById(R.id.homeGreeting)).setText(getString(R.string.home_greeting, name));
+        loadHomeMoment();
+    }
+
+    private void loadHomeMoment() {
+        TextView title = findViewById(R.id.homeMomentTitle);
+        TextView caption = findViewById(R.id.homeMomentCaption);
+        ImageView image = findViewById(R.id.homeMomentImage);
+        ApiClient.getService().getLatestWidgetMoment().enqueue(new Callback<JsonObject>() {
+            @Override public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (isFinishing() || isDestroyed()) return;
+                if (!response.isSuccessful() || response.body() == null || !response.body().has("data")
+                        || response.body().get("data").isJsonNull()) {
+                    title.setText(R.string.home_moment_unavailable); return;
+                }
+                JsonObject data = response.body().getAsJsonObject("data");
+                if (!data.has("id") || !data.has("image_url")) {
+                    title.setText(R.string.home_moment_empty); caption.setText(""); return;
+                }
+                title.setText(data.has("sender_name") ? data.get("sender_name").getAsString() : getString(R.string.home_recent));
+                caption.setText(data.has("caption") && !data.get("caption").isJsonNull()
+                        ? data.get("caption").getAsString() : "");
+                Glide.with(MainActivity.this).load(ApiClient.resolveUrl(data.get("image_url").getAsString()))
+                        .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit).centerCrop().into(image);
+            }
+            @Override public void onFailure(Call<JsonObject> call, Throwable error) {
+                if (!isFinishing() && !isDestroyed()) title.setText(R.string.home_moment_unavailable);
+            }
+        });
+    }
+
     private void showCameraMode() {
+        findViewById(R.id.layoutHomeMode).setVisibility(View.GONE);
         layoutCameraMode.setVisibility(View.VISIBLE);
         layoutMomentsMode.setVisibility(View.GONE);
         layoutChatMode.setVisibility(View.GONE);
@@ -270,10 +315,12 @@ public class MainActivity extends AppCompatActivity {
         }
         updateNavigation(R.id.labelCamera);
         loadFriendsCount();
-        startCamera();
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startCamera();
+        else cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
     }
 
     private void showMomentsMode() {
+        findViewById(R.id.layoutHomeMode).setVisibility(View.GONE);
         if (cameraProvider != null) {
             cameraProvider.unbindAll();
         }
@@ -291,6 +338,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showChatMode() {
+        findViewById(R.id.layoutHomeMode).setVisibility(View.GONE);
         if (cameraProvider != null) {
             cameraProvider.unbindAll();
         }
@@ -307,8 +355,8 @@ public class MainActivity extends AppCompatActivity {
     private void updateNavigation(int selectedLabel) {
         int active = getColor(R.color.orbit_surface);
         int inactive = 0xFFBDBAD3;
-        int[] labels = {R.id.labelHistory, R.id.labelCamera, R.id.labelChat};
-        ImageButton[] icons = {btnTabHistory, btnTabCamera, btnTabChat};
+        int[] labels = {R.id.labelHome, R.id.labelHistory, R.id.labelCamera, R.id.labelChat};
+        ImageButton[] icons = {findViewById(R.id.btnTabHome), btnTabHistory, btnTabCamera, btnTabChat};
         for (int i = 0; i < labels.length; i++) {
             boolean selected = labels[i] == selectedLabel;
             TextView label = findViewById(labels[i]);
@@ -750,12 +798,6 @@ public class MainActivity extends AppCompatActivity {
     // CAMERAX & LOCKET PHOTO CAPTURE
     // ==========================================
     private void setupCamera() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            startCamera();
-        } else {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
-        }
-
         findViewById(R.id.btnRetakeMoment).setOnClickListener(v -> clearCapturedPhoto());
 
         // Chuyển đổi Camera Trước / Sau
