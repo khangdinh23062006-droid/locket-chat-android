@@ -2,6 +2,7 @@
     <string name="app_name">Orbit</string>
     <string name="login_title">Sign in to Orbit</string>
     <string name="orbit_auth_eyebrow">CONNECT · SHARE · BELONG</string>
+    <string name="orbit_auth_welcome">A little closer, every day.</string>
     <string name="orbit_login_heading">Find your people.\nShare your world.</string>
     <string name="orbit_login_subtitle">Catch up with friends and share your everyday stories on Orbit.</string>
     <string name="orbit_register_heading">Good things start\nwith a connection.</string>

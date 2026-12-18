@@ -2,6 +2,7 @@
     <string name="app_name">Orbit</string>
     <string name="login_title">Đăng nhập Orbit</string>
     <string name="orbit_auth_eyebrow">KẾT NỐI · CHIA SẺ · ĐỒNG HÀNH</string>
+    <string name="orbit_auth_welcome">Gần nhau hơn mỗi ngày.</string>
     <string name="orbit_login_heading">Kết nối với\nđiều bạn yêu thích.</string>
     <string name="orbit_login_subtitle">Trò chuyện cùng bạn bè và chia sẻ câu chuyện của bạn trên Orbit.</string>
     <string name="orbit_register_heading">Bắt đầu một\nkết nối mới.</string>
