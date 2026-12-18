@@ -59,4 +59,8 @@
     <string name="orbit_nav_profile">Cá nhân</string>
     <string name="moment_reply_sent">Đã gửi trả lời vào tin nhắn</string>
     <string name="moment_reply_failed">Chưa gửi được. Kiểm tra kết nối và thử lại.</string>
+    <string name="chat_new">Nhắn tin mới</string>
+    <string name="chat_group">Tạo nhóm</string>
+    <string name="chat_refresh">Làm mới</string>
+    <string name="chat_avatar">Ảnh đại diện</string>
 </resources>
