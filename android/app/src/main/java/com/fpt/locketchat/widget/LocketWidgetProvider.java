@@ -50,6 +50,8 @@ public class LocketWidgetProvider extends AppWidgetProvider {
                     .setData(Uri.parse("orbit://moment/" + owner + "/" + id))
                     .putExtra("owner", owner).putExtra("moment", moment.toString());
             views.setImageViewBitmap(R.id.widget_image, bitmap);
+            views.setViewVisibility(R.id.widget_image, android.view.View.VISIBLE);
+            views.setViewVisibility(R.id.widget_placeholder, android.view.View.GONE);
             views.setTextViewText(R.id.widget_sender_name, field(moment, "sender_name"));
             views.setTextViewText(R.id.widget_caption, field(moment, "caption"));
             String date = field(moment, "created_at");
