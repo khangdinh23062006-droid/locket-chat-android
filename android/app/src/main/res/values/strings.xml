@@ -67,4 +67,13 @@
     <string name="chat_retry">Thử lại</string>
     <string name="chat_attach">Đính kèm</string>
     <string name="chat_record">Giữ để ghi âm</string>
+    <string name="profile_about">Giới thiệu</string>
+    <string name="profile_bio_hint">Viết vài dòng về bạn</string>
+    <string name="profile_save">Lưu thay đổi</string>
+    <string name="profile_settings">Cài đặt</string>
+    <string name="profile_change_language">Đổi ngôn ngữ</string>
+    <string name="profile_logout">Đăng xuất</string>
+    <string name="profile_saved">Đã lưu giới thiệu</string>
+    <string name="profile_load_error">Không tải được hồ sơ. Kiểm tra kết nối rồi mở lại trang.</string>
+    <string name="profile_save_error">Chưa lưu được. Kiểm tra kết nối và thử lại.</string>
 </resources>
