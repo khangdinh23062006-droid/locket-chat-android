@@ -49,6 +49,7 @@ public class ChatActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_chat);
+        findViewById(R.id.btnChatBack).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         int conversationId = getIntent().getIntExtra("conversation_id", 0);
         if (conversationId <= 0) { finish(); return; }
         int userId = getSharedPreferences("locket_prefs", MODE_PRIVATE).getInt("user_id", 0);

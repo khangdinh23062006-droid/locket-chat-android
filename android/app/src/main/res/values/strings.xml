@@ -63,4 +63,8 @@
     <string name="chat_group">Tạo nhóm</string>
     <string name="chat_refresh">Làm mới</string>
     <string name="chat_avatar">Ảnh đại diện</string>
+    <string name="chat_back">Quay lại</string>
+    <string name="chat_retry">Thử lại</string>
+    <string name="chat_attach">Đính kèm</string>
+    <string name="chat_record">Giữ để ghi âm</string>
 </resources>

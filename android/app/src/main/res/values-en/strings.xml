@@ -63,4 +63,8 @@
     <string name="chat_group">New group</string>
     <string name="chat_refresh">Refresh</string>
     <string name="chat_avatar">Profile picture</string>
+    <string name="chat_back">Back</string>
+    <string name="chat_retry">Retry</string>
+    <string name="chat_attach">Attach file</string>
+    <string name="chat_record">Hold to record</string>
 </resources>
