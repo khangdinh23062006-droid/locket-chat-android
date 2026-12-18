@@ -73,7 +73,7 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
         Moment moment = moments.get(position);
 
         // Hiển thị tên người gửi (Nếu là của tôi thì hiển thị "You") và thời gian
-        String senderName = (moment.getSenderId() == currentUserId) ? "You" : moment.getSenderName();
+        String senderName = (moment.getSenderId() == currentUserId) ? context.getString(R.string.moment_you) : moment.getSenderName();
         String timeAgo = formatTimeAgo(moment.getCreatedAt());
         holder.tvSenderAndDate.setText(senderName + "  •  " + timeAgo);
 
@@ -93,12 +93,12 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
             fullUrl = serverHost + fullUrl;
         }
 
-        int radiusPx = (int) (32 * context.getResources().getDisplayMetrics().density);
+        int radiusPx = (int) (20 * context.getResources().getDisplayMetrics().density);
         Glide.with(context)
                 .load(fullUrl)
                 .transform(new CenterCrop(), new RoundedCorners(radiusPx))
-                .placeholder(R.drawable.ic_launcher_foreground)
-                .error(R.drawable.ic_launcher_foreground)
+                .placeholder(R.drawable.ic_orbit)
+                .error(R.drawable.ic_orbit)
                 .into(holder.ivMomentPhoto);
 
         // Kiểm tra quyền sở hữu khoảnh khắc
