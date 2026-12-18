@@ -14,6 +14,10 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.TextView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.core.content.ContextCompat;
 import com.fpt.locketchat.R;
 import com.fpt.locketchat.data.api.ApiClient;
@@ -89,18 +93,27 @@ final class LocationSharing {
         refreshShares(shares -> {
             if (!visible) return;
             boolean active = shareId != 0;
-            new AlertDialog.Builder(activity)
-                    .setTitle(R.string.location_title)
-                    .setMessage(active ? R.string.location_active : R.string.location_inactive)
-                    .setPositiveButton(active ? R.string.location_stop : R.string.location_start,
-                            (dialog, which) -> { if (active) stop(); else consent(); })
-                    .setNeutralButton(R.string.location_view, (dialog, which) -> showShares(shares))
-                    .setNegativeButton(android.R.string.cancel, null).show();
+            View content = LayoutInflater.from(activity).inflate(R.layout.dialog_location, null);
+            ((TextView) content.findViewById(R.id.locationDialogStatus))
+                    .setText(active ? R.string.location_active : R.string.location_inactive);
+            com.google.android.material.button.MaterialButton action = content.findViewById(R.id.locationDialogAction);
+            action.setText(active ? R.string.location_stop : R.string.location_start);
+            AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setView(content).create();
+            action.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (active) stop(); else consent();
+            });
+            content.findViewById(R.id.locationDialogView).setOnClickListener(v -> {
+                dialog.dismiss();
+                showShares(shares);
+            });
+            content.findViewById(R.id.locationDialogClose).setOnClickListener(v -> dialog.dismiss());
+            dialog.show();
         });
     }
 
     private void consent() {
-        new AlertDialog.Builder(activity).setTitle(R.string.location_consent_title)
+        new MaterialAlertDialogBuilder(activity).setTitle(R.string.location_consent_title)
                 .setMessage(R.string.location_consent)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.location_start, (dialog, which) -> {
@@ -228,7 +241,7 @@ final class LocationSharing {
 
     private void showShares(JsonArray shares) {
         if (shares.size() == 0) {
-            new AlertDialog.Builder(activity).setTitle(R.string.location_list).setMessage(R.string.location_empty)
+            new MaterialAlertDialogBuilder(activity).setTitle(R.string.location_list).setMessage(R.string.location_empty)
                     .setPositiveButton(android.R.string.ok, null).show();
             return;
         }
@@ -243,7 +256,7 @@ final class LocationSharing {
                     + share.get("updated_at").getAsString() + "\n" + activity.getString(R.string.location_expires)
                     + ": " + share.get("expires_at").getAsString());
         }
-        new AlertDialog.Builder(activity).setTitle(R.string.location_list)
+        new MaterialAlertDialogBuilder(activity).setTitle(R.string.location_list)
                 .setItems(labels.toArray(new String[0]), (dialog, index) -> openMap(entries.get(index)))
                 .setNegativeButton(android.R.string.cancel, null).show();
     }

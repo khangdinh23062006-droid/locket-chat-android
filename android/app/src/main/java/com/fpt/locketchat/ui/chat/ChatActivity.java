@@ -102,7 +102,7 @@ public class ChatActivity extends AppCompatActivity {
             error.setVisibility(message == null || message.isEmpty() ? View.GONE : View.VISIBLE);
         });
         send.setOnClickListener(v -> model.sendText());
-        attach.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Đính kèm")
+        attach.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle("Đính kèm")
                 .setItems(new String[]{"Hình ảnh", "Video", "Tài liệu (PDF, DOCX, ZIP)"}, (dialog, which) ->
                         picker.launch(which == 0 ? new String[]{"image/*"} : which == 1 ? new String[]{"video/*"}
                                 : new String[]{"application/pdf", "application/msword",

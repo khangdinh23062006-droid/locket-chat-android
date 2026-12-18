@@ -55,6 +55,7 @@
         <!-- Chat Details (1-1 and Group) -->
         <activity
             android:name=".ui.chat.ChatActivity"
+            android:theme="@style/Theme.Orbit.Chat"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

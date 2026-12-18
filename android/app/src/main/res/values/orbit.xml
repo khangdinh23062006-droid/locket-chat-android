@@ -24,6 +24,27 @@
         <item name="android:fontFamily">sans</item>
     </style>
     <style name="Theme.Orbit.Auth" parent="Theme.Orbit.Auth.Base" />
+    <style name="Theme.Orbit.Chat" parent="Theme.Orbit.Auth">
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Orbit.Dialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Orbit.Dialog</item>
+    </style>
+    <style name="ThemeOverlay.Orbit.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Orbit.Dialog</item>
+        <item name="colorPrimary">@color/orbit_primary</item>
+        <item name="colorSurface">@color/orbit_surface</item>
+        <item name="colorOnSurface">@color/orbit_ink</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Orbit.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Orbit.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Orbit.DialogButton</item>
+    </style>
+    <style name="ShapeAppearanceOverlay.Orbit.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+    <style name="Widget.Orbit.DialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/orbit_primary</item>
+    </style>
     <style name="Widget.Orbit.AuthInput" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/orbit_surface</item>
         <item name="boxCornerRadiusTopStart">14dp</item>
@@ -35,4 +56,3 @@
         <item name="android:textColorHint">@color/orbit_muted</item>
     </style>
 </resources>
-
