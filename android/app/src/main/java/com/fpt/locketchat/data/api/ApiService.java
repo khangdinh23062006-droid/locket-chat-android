@@ -19,6 +19,18 @@ public interface ApiService {
     @HTTP(method = "DELETE", path = "push/device", hasBody = true)
     Call<Void> removeDevice(@Header("Authorization") String auth, @Body JsonObject body);
 
+    @POST("location/conversations/{id}")
+    Call<JsonObject> startLocation(@Path("id") int conversationId, @Body JsonObject location);
+
+    @PUT("location/{id}")
+    Call<Void> updateLocation(@Path("id") long shareId, @Body JsonObject location);
+
+    @GET("location/conversations/{id}")
+    Call<JsonObject> getLocations(@Path("id") int conversationId);
+
+    @DELETE("location/{id}")
+    Call<Void> stopLocation(@Path("id") long shareId);
+
     // Auth
     @POST("auth/login")
     Call<JsonObject> login(@Body JsonObject body);

@@ -29,6 +29,7 @@ import java.util.concurrent.Executors;
 
 public class ChatActivity extends AppCompatActivity {
     private ChatViewModel model;
+    private LocationSharing locationSharing;
     private EditText input;
     private TextView status, error;
     private ProgressBar progress;
@@ -122,6 +123,8 @@ public class ChatActivity extends AppCompatActivity {
             }
             return true;
         });
+        locationSharing = new LocationSharing(this, conversationId, userId);
+        findViewById(R.id.btnLocation).setOnClickListener(v -> locationSharing.show());
         model.start(conversationId);
     }
     private void updateButtons(boolean sending) {
@@ -183,9 +186,10 @@ public class ChatActivity extends AppCompatActivity {
         }
         recording = null;
     }
-    @Override protected void onResume() { super.onResume(); if (model != null) model.setActive(true); }
+    @Override protected void onResume() { super.onResume(); if (model != null) model.setActive(true); if (locationSharing != null) locationSharing.resume(); }
     @Override protected void onPause() {
         if (model != null) model.setActive(false);
+        if (locationSharing != null) locationSharing.pause();
         stopRecording(false);
         if (adapter != null) adapter.releasePlayer();
         super.onPause();

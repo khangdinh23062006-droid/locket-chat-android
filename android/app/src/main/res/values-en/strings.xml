@@ -90,4 +90,27 @@
     <string name="reaction_fire">Fire</string>
     <string name="reaction_laugh">Laugh</string>
     <string name="reaction_yellow_heart">Yellow heart</string>
+    <string name="location_button">Location</string>
+    <string name="location_consent_title">Share location for 15 minutes</string>
+    <string name="location_consent">Only members of this conversation can see your location. Updates occur while this chat is open. You can stop sharing anytime.</string>
+    <string name="location_start">Start</string>
+    <string name="location_stop">Stop sharing</string>
+    <string name="location_view">View shared locations</string>
+    <string name="location_wait">Waiting for location…</string>
+    <string name="location_no_fix">Could not get a location. Enable location services and try again.</string>
+    <string name="location_error">Could not reach the server. Please try again.</string>
+    <string name="location_inactive">You are not sharing your location.</string>
+    <string name="location_active">Your location is being shared. Updates occur while this chat is open.</string>
+    <string name="location_title">Location</string>
+    <string name="location_user">User</string>
+    <string name="location_open_map">Open map</string>
+    <string name="location_no_map">No map app is available.</string>
+    <string name="location_stopped">Location sharing stopped.</string>
+    <string name="location_permission">Location permission is needed to share.</string>
+    <string name="location_list">Shared locations</string>
+    <string name="location_empty">No active locations.</string>
+    <string name="location_updated">Updated</string>
+    <string name="location_yours">Your share</string>
+    <string name="location_expires">Expires</string>
+    <string name="location_refresh">Refresh</string>
 </resources>

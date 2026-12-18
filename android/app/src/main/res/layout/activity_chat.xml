@@ -20,6 +20,10 @@
         <TextView android:id="@+id/tvConnection" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/orbit_muted"
             android:accessibilityLiveRegion="polite" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnLocation"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/location_button"
+            android:textAllCaps="false" android:textColor="@color/orbit_primary" />
         <com.google.android.material.button.MaterialButton android:id="@+id/btnRetry"
             style="@style/Widget.MaterialComponents.Button.TextButton"
             android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/chat_retry"
