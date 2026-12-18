@@ -40,6 +40,9 @@
     <string name="error_invalid_phone">Số điện thoại không hợp lệ (10 chữ số)!</string>
     <string name="login_success">Đăng nhập thành công!</string>
     <string name="friends_title">Bạn bè</string>
+    <string name="friends_heading">Vòng tròn của bạn</string>
+    <string name="friends_subheading">Chọn một người bạn để bắt đầu trò chuyện.</string>
+    <string name="friend_search_caption">Nhập số điện thoại để tìm bạn trên Orbit.</string>
     <string name="friends_loading">Đang tải danh sách…</string>
     <string name="friends_empty">Chưa có bạn bè. Tìm bạn bằng số điện thoại để xem ảnh của nhau.</string>
     <string name="friend_find">Tìm bạn bằng số điện thoại</string>

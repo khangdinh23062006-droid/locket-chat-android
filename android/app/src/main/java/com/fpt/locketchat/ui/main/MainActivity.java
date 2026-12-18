@@ -383,9 +383,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showFriendsDialog() {
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.friends_title)
-                .setMessage(R.string.friends_loading)
+        View content = getLayoutInflater().inflate(R.layout.dialog_friends, null);
+        TextView status = content.findViewById(R.id.friendsStatus);
+        LinearLayout list = content.findViewById(R.id.friendsList);
+        AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Orbit_Dialog)
+                .setView(content)
                 .setPositiveButton(R.string.friend_find, (d, which) -> showFriendSearch())
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -396,35 +398,32 @@ public class MainActivity extends AppCompatActivity {
             public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                 if (!dialog.isShowing()) return;
                 if (!response.isSuccessful() || response.body() == null) {
-                    dialog.setMessage(getString(friendError(response.code())));
+                    status.setText(friendError(response.code()));
                     return;
                 }
                 JsonArray friends = response.body().getAsJsonArray("data");
                 if (friends == null || friends.size() == 0) {
-                    dialog.setMessage(getString(R.string.friends_empty));
+                    status.setText(R.string.friends_empty);
                     return;
                 }
-                dialog.dismiss();
-                String[] names = new String[friends.size()];
+                status.setVisibility(View.GONE);
                 for (int i = 0; i < friends.size(); i++) {
                     JsonObject friend = friends.get(i).getAsJsonObject();
-                    names[i] = friend.get("full_name").getAsString() + " • "
-                            + friend.get("phone_number").getAsString();
+                    View row = getLayoutInflater().inflate(R.layout.item_friend, list, false);
+                    String name = friend.get("full_name").getAsString();
+                    ((TextView) row.findViewById(R.id.friendName)).setText(name);
+                    ((TextView) row.findViewById(R.id.friendPhone)).setText(friend.get("phone_number").getAsString());
+                    row.setOnClickListener(v -> {
+                        dialog.dismiss();
+                        openDirectChat(friend.get("id").getAsInt(), name);
+                    });
+                    list.addView(row);
                 }
-                new AlertDialog.Builder(MainActivity.this)
-                        .setTitle(R.string.friend_select)
-                        .setItems(names, (d, index) -> {
-                            JsonObject friend = friends.get(index).getAsJsonObject();
-                            openDirectChat(friend.get("id").getAsInt(), friend.get("full_name").getAsString());
-                        })
-                        .setPositiveButton(R.string.friend_find, (d, which) -> showFriendSearch())
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show();
             }
 
             @Override
             public void onFailure(Call<JsonObject> call, Throwable error) {
-                if (dialog.isShowing()) dialog.setMessage(getString(R.string.orbit_error_connection));
+                if (dialog.isShowing()) status.setText(R.string.orbit_error_connection);
             }
         });
     }
@@ -455,13 +454,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showFriendSearch() {
-        EditText phone = new EditText(this);
-        phone.setSingleLine();
-        phone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
-        phone.setHint(R.string.orbit_phone_label);
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.friend_find)
-                .setView(phone)
+        View content = getLayoutInflater().inflate(R.layout.dialog_friend_search, null);
+        EditText phone = content.findViewById(R.id.friendSearchPhone);
+        AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Orbit_Dialog)
+                .setView(content)
                 .setPositiveButton(R.string.friend_search, null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -521,7 +517,7 @@ public class MainActivity extends AppCompatActivity {
         String details = user.get("full_name").getAsString() + "\n" + user.get("phone_number").getAsString();
         if (!canAdd) details += "\n\n" + getString("ACCEPTED".equals(status)
                 ? R.string.friend_already : R.string.friend_unavailable);
-        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+        AlertDialog.Builder builder = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Orbit_Dialog)
                 .setTitle(R.string.friend_result).setMessage(details)
                 .setNegativeButton(android.R.string.cancel, null);
         if (canAdd) builder.setPositiveButton(R.string.btn_add_friend, null);

@@ -40,6 +40,9 @@
     <string name="error_invalid_phone">Invalid phone number (must be 10 digits)!</string>
     <string name="login_success">Login successful!</string>
     <string name="friends_title">Friends</string>
+    <string name="friends_heading">Your circle</string>
+    <string name="friends_subheading">Choose a friend to start a conversation.</string>
+    <string name="friend_search_caption">Enter a phone number to find a friend on Orbit.</string>
     <string name="friends_loading">Loading friends…</string>
     <string name="friends_empty">Find a friend by phone number to see each other’s photos.</string>
     <string name="friend_find">Find a friend by phone</string>

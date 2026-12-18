@@ -1,0 +1,18 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="20dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/friends_heading" android:textColor="@color/orbit_ink"
+        android:fontFamily="serif" android:textSize="28sp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:text="@string/friends_subheading"
+        android:textColor="@color/orbit_muted" android:textSize="14sp" />
+    <TextView android:id="@+id/friendsStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="18dp" android:text="@string/friends_loading" android:textColor="@color/orbit_muted"
+        android:accessibilityLiveRegion="polite" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:fillViewport="false" android:maxHeight="320dp">
+        <LinearLayout android:id="@+id/friendsList" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,18 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="72dp"
+    android:layout_marginBottom="8dp" android:orientation="horizontal" android:gravity="center_vertical"
+    android:background="@drawable/bg_orbit_input" android:padding="12dp"
+    android:clickable="true" android:focusable="true">
+    <ImageView android:layout_width="42dp" android:layout_height="42dp" android:src="@drawable/ic_orbit"
+        android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:layout_marginStart="12dp" android:orientation="vertical">
+        <TextView android:id="@+id/friendName" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/orbit_ink" android:textSize="16sp" android:fontFamily="sans-serif-medium"
+            android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/friendPhone" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:textColor="@color/orbit_muted" android:textSize="13sp" />
+    </LinearLayout>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›"
+        android:textSize="24sp" android:textColor="@color/orbit_primary" android:importantForAccessibility="no" />
+</LinearLayout>
