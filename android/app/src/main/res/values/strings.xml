@@ -53,4 +53,8 @@
     <string name="friend_session">Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.</string>
     <string name="push_photos">Ảnh mới từ bạn bè</string>
     <string name="push_chats">Tin nhắn mới</string>
+    <string name="orbit_nav_moments">Khoảnh khắc</string>
+    <string name="orbit_nav_camera">Chụp ảnh</string>
+    <string name="orbit_nav_chat">Tin nhắn</string>
+    <string name="orbit_nav_profile">Cá nhân</string>
 </resources>

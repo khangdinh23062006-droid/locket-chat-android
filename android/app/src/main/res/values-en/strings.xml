@@ -53,4 +53,8 @@
     <string name="friend_session">Your session has expired. Please sign in again.</string>
     <string name="push_photos">New photos from friends</string>
     <string name="push_chats">New messages</string>
+    <string name="orbit_nav_moments">Moments</string>
+    <string name="orbit_nav_camera">Camera</string>
+    <string name="orbit_nav_chat">Messages</string>
+    <string name="orbit_nav_profile">Profile</string>
 </resources>

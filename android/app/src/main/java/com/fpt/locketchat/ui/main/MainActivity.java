@@ -155,6 +155,7 @@ public class MainActivity extends AppCompatActivity {
         loadLatestHistoryThumbnail();
         loadLatestHistoryThumbnail();
         setupNavigationTabs();
+        updateNavigation(R.id.labelCamera);
         setupCamera();
     }
 
@@ -230,6 +231,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupNavigationTabs() {
+        findViewById(R.id.btnTabProfile).setOnClickListener(v -> openProfile());
+
         // Tab Camera (Chính)
         btnTabCamera.setOnClickListener(v -> showCameraMode());
 
@@ -264,8 +267,7 @@ public class MainActivity extends AppCompatActivity {
         if (btnTabCameraWrapper != null) {
             btnTabCameraWrapper.setBackgroundResource(R.drawable.bg_dock_active_circle);
         }
-        btnTabChat.clearColorFilter();
-        btnTabHistory.clearColorFilter();
+        updateNavigation(R.id.labelCamera);
         loadFriendsCount();
         startCamera();
     }
@@ -277,12 +279,10 @@ public class MainActivity extends AppCompatActivity {
         layoutCameraMode.setVisibility(View.GONE);
         layoutMomentsMode.setVisibility(View.VISIBLE);
         layoutChatMode.setVisibility(View.GONE);
-        btnTabHistory.setColorFilter(getColor(R.color.primary));
+        updateNavigation(R.id.labelHistory);
         if (btnTabCameraWrapper != null) {
             btnTabCameraWrapper.setBackground(null);
         }
-        btnTabChat.clearColorFilter();
-        
         // Hiển thị nhãn lọc "Mọi người ⌄"
         tvFriendsCount.setText(selectedFilterName + " ⌄");
 
@@ -299,9 +299,22 @@ public class MainActivity extends AppCompatActivity {
         if (btnTabCameraWrapper != null) {
             btnTabCameraWrapper.setBackground(null);
         }
-        btnTabChat.setColorFilter(getColor(R.color.primary));
-        btnTabHistory.clearColorFilter();
+        updateNavigation(R.id.labelChat);
         loadConversations();
+    }
+
+    private void updateNavigation(int selectedLabel) {
+        int active = getColor(R.color.orbit_surface);
+        int inactive = 0xFFBDBAD3;
+        int[] labels = {R.id.labelHistory, R.id.labelCamera, R.id.labelChat};
+        ImageButton[] icons = {btnTabHistory, btnTabCamera, btnTabChat};
+        for (int i = 0; i < labels.length; i++) {
+            boolean selected = labels[i] == selectedLabel;
+            TextView label = findViewById(labels[i]);
+            label.setTextColor(selected ? active : inactive);
+            label.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            icons[i].setColorFilter(selected ? active : inactive);
+        }
     }
 
     private void openProfile() {
