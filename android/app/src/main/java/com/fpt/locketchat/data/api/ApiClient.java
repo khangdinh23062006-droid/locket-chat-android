@@ -23,6 +23,16 @@ public class ApiClient {
         return path.startsWith("http://") || path.startsWith("https://") ? path : getBaseHost() + path;
     }
 
+    public static Object imageModel(String path) {
+        String url = resolveUrl(path);
+        if (url != null && path != null && path.startsWith("/api/meetups/") && authToken != null) {
+            return new com.bumptech.glide.load.model.GlideUrl(url,
+                    new com.bumptech.glide.load.model.LazyHeaders.Builder()
+                            .addHeader("Authorization", "Bearer " + authToken).build());
+        }
+        return url;
+    }
+
     private static Retrofit retrofit = null;
     private static String authToken = null;
 
@@ -45,7 +55,7 @@ public class ApiClient {
             httpClient.addInterceptor(chain -> {
                 Request original = chain.request();
                 Request.Builder requestBuilder = original.newBuilder();
-                if (authToken != null && !authToken.isEmpty()) {
+                if (original.header("Authorization") == null && authToken != null && !authToken.isEmpty()) {
                     requestBuilder.header("Authorization", "Bearer " + authToken);
                 }
                 Request request = requestBuilder.build();

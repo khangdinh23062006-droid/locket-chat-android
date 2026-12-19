@@ -1,35 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/background">
-    <TextView android:id="@+id/tvChatTitle" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:padding="16dp"
-        android:textSize="18sp" android:textStyle="bold" android:textColor="@color/text_primary"/>
+    android:orientation="vertical" android:background="@color/orbit_background">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="12dp">
+        android:orientation="horizontal" android:gravity="center_vertical" android:padding="8dp"
+        android:background="@color/orbit_surface">
+        <ImageButton android:id="@+id/btnChatBack" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_media_previous" app:tint="@color/orbit_ink"
+            android:contentDescription="@string/chat_back" />
+        <TextView android:id="@+id/tvChatTitle" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:paddingStart="8dp" android:paddingEnd="8dp"
+            android:maxLines="2" android:ellipsize="end" android:textSize="20sp"
+            android:textStyle="bold" android:textColor="@color/orbit_ink"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="16dp">
         <TextView android:id="@+id/tvConnection" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" android:textColor="@color/text_secondary"/>
-        <Button android:id="@+id/btnRetry" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="Thử lại"/>
+            android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/orbit_muted"
+            android:accessibilityLiveRegion="polite" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnLocation"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/location_button"
+            android:textAllCaps="false" android:textColor="@color/orbit_primary" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnRetry"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/chat_retry"
+            android:textAllCaps="false" android:textColor="@color/orbit_primary" />
     </LinearLayout>
     <TextView android:id="@+id/tvChatError" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:paddingHorizontal="12dp" android:visibility="gone"
-        android:textColor="#EF9A9A"/>
+        android:layout_height="wrap_content" android:paddingHorizontal="16dp" android:visibility="gone"
+        android:accessibilityLiveRegion="polite" android:textColor="@color/orbit_error"/>
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvMessages"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:padding="12dp" android:clipToPadding="false"/>
+        android:paddingHorizontal="16dp" android:paddingVertical="8dp" android:clipToPadding="false"/>
     <ProgressBar android:id="@+id/uploadProgress" style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:visibility="gone"/>
+        android:layout_width="match_parent" android:layout_height="6dp" android:max="100"
+        android:progressTint="@color/orbit_primary" android:visibility="gone"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical" android:padding="4dp">
-        <ImageButton android:id="@+id/btnAttach" android:layout_width="44dp" android:layout_height="48dp"
-            android:src="@android:drawable/ic_menu_add" android:contentDescription="Đính kèm"/>
+        android:orientation="horizontal" android:gravity="bottom" android:padding="8dp"
+        android:background="@color/orbit_surface">
+        <ImageButton android:id="@+id/btnAttach" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="@color/orbit_primary" android:src="@android:drawable/ic_menu_add"
+            android:contentDescription="@string/chat_attach"/>
         <EditText android:id="@+id/etMessage" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="wrap_content" android:maxLines="4" android:inputType="textCapSentences|textMultiLine"
-            android:hint="@string/chat_input_hint" android:textColor="@color/text_primary"/>
-        <ImageButton android:id="@+id/btnMic" android:layout_width="44dp" android:layout_height="48dp"
-            android:src="@android:drawable/ic_btn_speak_now" android:contentDescription="Giữ để ghi âm"/>
-        <Button android:id="@+id/btnSend" android:layout_width="wrap_content" android:layout_height="48dp"
-            android:minWidth="48dp" android:text="@string/btn_send"/>
+            android:layout_height="wrap_content" android:minHeight="48dp" android:maxLines="4"
+            android:background="@drawable/bg_orbit_input" android:paddingHorizontal="12dp" android:paddingVertical="10dp"
+            android:inputType="textCapSentences|textMultiLine" android:hint="@string/chat_input_hint"
+            android:textColor="@color/orbit_ink" android:textColorHint="@color/orbit_muted"/>
+        <ImageButton android:id="@+id/btnMic" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" app:tint="@color/orbit_primary"
+            android:src="@android:drawable/ic_btn_speak_now" android:contentDescription="@string/chat_record"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSend"
+            android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="48dp"
+            android:insetTop="0dp" android:insetBottom="0dp" android:text="@string/btn_send"
+            android:textAllCaps="false" android:textColor="@color/orbit_surface"
+            app:backgroundTint="@color/orbit_primary" app:cornerRadius="14dp"/>
     </LinearLayout>
 </LinearLayout>

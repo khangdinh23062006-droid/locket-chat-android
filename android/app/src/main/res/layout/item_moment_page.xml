@@ -1,188 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/background">
-
-    <!-- Container nội dung chính ở giữa -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
-
-        <!-- Khung ảnh khoảnh khắc bo góc 32dp chuẩn Locket -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/cardMomentFrame"
-            android:layout_width="match_parent"
-            android:layout_height="380dp"
-            android:layout_marginHorizontal="20dp"
-            android:backgroundTint="#161616"
-            android:clipToOutline="true"
-            app:cardCornerRadius="32dp"
-            app:cardElevation="0dp"
-            app:cardPreventCornerOverlap="false">
-
-            <ImageView
-                android:id="@+id/ivMomentPhoto"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToOutline="true"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ic_launcher_foreground" />
-
-            <!-- Dòng caption gắn trên ảnh nếu có -->
-            <TextView
-                android:id="@+id/tvMomentCaptionOverlay"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|center_horizontal"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_pill_friends"
-                android:gravity="center"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="6dp"
-                android:text="Khoảnh khắc Locket"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
-        </androidx.cardview.widget.CardView>
-
-        <!-- Tên người gửi và thời gian đăng (e.g. Kem bơ rất  7ph) -->
-        <TextView
-            android:id="@+id/tvSenderAndDate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Người bạn  •  Vừa xong"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <!-- Thanh nhập bình luận & Thả cảm xúc React (Chuẩn Locket) -->
-        <LinearLayout
-            android:id="@+id/layoutCommentBar"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_comment_bar"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <!-- Ô nhập nội dung bình luận -->
-            <EditText
-                android:id="@+id/etMomentComment"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@android:color/transparent"
-                android:hint="Tin nhắn..."
-                android:imeOptions="actionSend"
-                android:inputType="textCapSentences"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#888888"
-                android:textSize="13sp" />
-
-            <!-- Nút gửi bình luận (hiện khi có chữ) -->
-            <ImageButton
-                android:id="@+id/btnSendComment"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="6dp"
-                android:src="@drawable/ic_send"
-                android:visibility="gone" />
-
-            <!-- Cụm biểu tượng cảm xúc Quick React Icons -->
-            <LinearLayout
-                android:id="@+id/layoutReactions"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/btnReactHeart"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:text="❤️"
-                    android:textSize="18sp" />
-
-                <TextView
-                    android:id="@+id/btnReactFire"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:text="🔥"
-                    android:textSize="18sp" />
-
-                <TextView
-                    android:id="@+id/btnReactLaugh"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:text="😂"
-                    android:textSize="18sp" />
-
-                <TextView
-                    android:id="@+id/btnReactYellowHeart"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:text="💛"
-                    android:textSize="18sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Viên thuốc Hoạt động (Dành cho ảnh của chính mình - Chuẩn Ảnh 3 & 4 Locket) -->
-        <LinearLayout
-            android:id="@+id/layoutActivityPill"
-            android:layout_width="wrap_content"
-            android:layout_height="46dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_pill_friends"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="16dp"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="✨ Hoạt động"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvActivitySummary"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textColor="#FFCC00"
-                android:textSize="14sp"
-                android:visibility="gone" />
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/orbit_background" android:orientation="vertical"
+    android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="12dp" android:paddingBottom="12dp">
+    <TextView android:id="@+id/tvSenderAndDate" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingBottom="10dp"
+        android:textColor="@color/orbit_ink" android:textSize="16sp" android:textStyle="bold" />
+    <androidx.cardview.widget.CardView android:id="@+id/cardMomentFrame"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:backgroundTint="@color/orbit_outline" app:cardCornerRadius="20dp" app:cardElevation="0dp"
+        app:cardPreventCornerOverlap="false">
+        <ImageView android:id="@+id/ivMomentPhoto" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:scaleType="centerCrop"
+            android:contentDescription="@string/moment_photo" android:src="@drawable/ic_orbit" />
+        <TextView android:id="@+id/tvMomentCaptionOverlay" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="bottom|center_horizontal"
+            android:layout_margin="16dp" android:background="@drawable/bg_pill_friends"
+            android:gravity="center" android:paddingHorizontal="14dp" android:paddingVertical="8dp"
+            android:textColor="#FFFFFF" android:textSize="14sp" android:maxLines="3"
+            android:ellipsize="end" android:visibility="gone" />
+    </androidx.cardview.widget.CardView>
+    <LinearLayout android:id="@+id/layoutCommentBar" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="52dp" android:layout_marginTop="12dp"
+        android:background="@drawable/bg_orbit_input" android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="12dp" android:paddingEnd="4dp">
+        <EditText android:id="@+id/etMomentComment" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp"
+            android:background="@android:color/transparent" android:hint="@string/moment_reply_hint"
+            android:imeOptions="actionSend" android:inputType="textCapSentences" android:singleLine="true"
+            android:textColor="@color/orbit_ink" android:textColorHint="@color/orbit_muted" android:textSize="14sp" />
+        <ImageButton android:id="@+id/btnSendComment" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:padding="12dp"
+            android:src="@drawable/ic_send" app:tint="@color/orbit_primary"
+            android:contentDescription="@string/btn_send" android:visibility="gone" />
+        <LinearLayout android:id="@+id/layoutReactions" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/btnReactHeart" android:layout_width="38dp" android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless" android:clickable="true"
+                android:focusable="true" android:gravity="center" android:text="❤️" android:textSize="18sp"
+                android:contentDescription="@string/reaction_heart" />
+            <TextView android:id="@+id/btnReactFire" android:layout_width="38dp" android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless" android:clickable="true"
+                android:focusable="true" android:gravity="center" android:text="🔥" android:textSize="18sp"
+                android:contentDescription="@string/reaction_fire" />
+            <TextView android:id="@+id/btnReactLaugh" android:layout_width="38dp" android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless" android:clickable="true"
+                android:focusable="true" android:gravity="center" android:text="😂" android:textSize="18sp"
+                android:contentDescription="@string/reaction_laugh" />
+            <TextView android:id="@+id/btnReactYellowHeart" android:layout_width="38dp" android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless" android:clickable="true"
+                android:focusable="true" android:gravity="center" android:text="💛" android:textSize="18sp"
+                android:contentDescription="@string/reaction_yellow_heart" />
         </LinearLayout>
     </LinearLayout>
-
-</RelativeLayout>
+    <LinearLayout android:id="@+id/layoutActivityPill" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="12dp"
+        android:layout_gravity="center_horizontal" android:background="@drawable/bg_pill_friends"
+        android:clickable="true" android:focusable="true" android:gravity="center_vertical"
+        android:orientation="horizontal" android:paddingHorizontal="16dp" android:visibility="gone">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/moment_activity" android:textColor="#FFFFFF" android:textSize="14sp" />
+        <TextView android:id="@+id/tvActivitySummary" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginStart="8dp"
+            android:textColor="#FFFFFF" android:textSize="14sp" android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

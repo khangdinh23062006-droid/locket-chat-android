@@ -1,6 +1,7 @@
 package com.fpt.locketchat.ui.chat;
 
 import android.Manifest;
+import com.fpt.locketchat.data.api.ApiClient;
 import android.content.pm.PackageManager;
 import android.media.MediaRecorder;
 import android.net.Uri;
@@ -28,6 +29,7 @@ import java.util.concurrent.Executors;
 
 public class ChatActivity extends AppCompatActivity {
     private ChatViewModel model;
+    private LocationSharing locationSharing;
     private EditText input;
     private TextView status, error;
     private ProgressBar progress;
@@ -48,9 +50,15 @@ public class ChatActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_chat);
+        findViewById(R.id.btnChatBack).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         int conversationId = getIntent().getIntExtra("conversation_id", 0);
         if (conversationId <= 0) { finish(); return; }
         int userId = getSharedPreferences("locket_prefs", MODE_PRIVATE).getInt("user_id", 0);
+        if (getIntent().hasExtra("push_owner")) {
+            String token = getSharedPreferences("locket_prefs", MODE_PRIVATE).getString("token", null);
+            if (userId != getIntent().getIntExtra("push_owner", -1) || token == null) { finish(); return; }
+            ApiClient.setAuthToken(token);
+        }
         model = new ViewModelProvider(this, new AbstractSavedStateViewModelFactory(this, state) {
             @NonNull @Override protected <T extends ViewModel> T create(@NonNull String key, @NonNull Class<T> cls,
                                                                          @NonNull SavedStateHandle handle) {
@@ -94,7 +102,7 @@ public class ChatActivity extends AppCompatActivity {
             error.setVisibility(message == null || message.isEmpty() ? View.GONE : View.VISIBLE);
         });
         send.setOnClickListener(v -> model.sendText());
-        attach.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("Đính kèm")
+        attach.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle("Đính kèm")
                 .setItems(new String[]{"Hình ảnh", "Video", "Tài liệu (PDF, DOCX, ZIP)"}, (dialog, which) ->
                         picker.launch(which == 0 ? new String[]{"image/*"} : which == 1 ? new String[]{"video/*"}
                                 : new String[]{"application/pdf", "application/msword",
@@ -115,6 +123,8 @@ public class ChatActivity extends AppCompatActivity {
             }
             return true;
         });
+        locationSharing = new LocationSharing(this, conversationId, userId);
+        findViewById(R.id.btnLocation).setOnClickListener(v -> locationSharing.show());
         model.start(conversationId);
     }
     private void updateButtons(boolean sending) {
@@ -176,9 +186,10 @@ public class ChatActivity extends AppCompatActivity {
         }
         recording = null;
     }
-    @Override protected void onResume() { super.onResume(); if (model != null) model.setActive(true); }
+    @Override protected void onResume() { super.onResume(); if (model != null) model.setActive(true); if (locationSharing != null) locationSharing.resume(); }
     @Override protected void onPause() {
         if (model != null) model.setActive(false);
+        if (locationSharing != null) locationSharing.pause();
         stopRecording(false);
         if (adapter != null) adapter.releasePlayer();
         super.onPause();

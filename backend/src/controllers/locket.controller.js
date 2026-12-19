@@ -25,6 +25,7 @@ exports.sendMoment = async (req, res) => {
             [result.insertId]
         );
 
+        req.app.locals?.pushPhoto?.(userId, moment[0]).catch(e => console.warn('Photo push:', e.code || e.name));
         return res.status(201).json({ success: true, message: 'Moment posted successfully.', data: moment[0] });
     } catch (error) {
         console.error('SendMoment error:', error);
@@ -37,7 +38,7 @@ exports.getLatestWidgetMoment = async (req, res) => {
     try {
         const userId = req.user.id;
 
-        // Lấy khoảnh khắc mới nhất từ danh sách bạn bè hoặc từ chính mình nếu chưa có bạn
+        const friendsOnly = req.query.friendsOnly === 'true';
         const [moments] = await db.query(
             `SELECT lm.id, lm.image_url, lm.caption, lm.created_at,
                     u.full_name as sender_name, u.avatar_url as sender_avatar
@@ -45,13 +46,14 @@ exports.getLatestWidgetMoment = async (req, res) => {
              JOIN users u ON u.id = lm.sender_id
              WHERE lm.sender_id IN (
                  SELECT friend_id FROM friendships WHERE user_id = ? AND status = 'ACCEPTED'
-             ) OR lm.sender_id = ?
-             ORDER BY lm.created_at DESC
+             ) ${friendsOnly ? 'AND lm.sender_id <> ?' : 'OR lm.sender_id = ?'}
+             ORDER BY lm.created_at DESC, lm.id DESC
              LIMIT 1`,
             [userId, userId]
         );
 
         if (moments.length === 0) {
+            if (friendsOnly) return res.json({ success: true, data: null });
             return res.status(200).json({
                 success: true,
                 data: {

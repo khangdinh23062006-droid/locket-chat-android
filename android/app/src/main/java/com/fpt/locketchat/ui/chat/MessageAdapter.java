@@ -152,7 +152,7 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             }
 
             Glide.with(context)
-                    .load(fullUrl)
+                    .load(ApiClient.imageModel(msg.getFileUrl()))
                     .placeholder(R.drawable.ic_launcher_foreground)
                     .into(ivMomentImage);
 
@@ -177,6 +177,17 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             }
 
             String comment = msg.getContent();
+            if (comment != null && msg.getFileUrl() != null && msg.getFileUrl().startsWith("/api/meetups/")) {
+                int lastLine = comment.lastIndexOf('\n');
+                if (lastLine >= 0) {
+                    try {
+                        String localTime = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,
+                                java.text.DateFormat.SHORT).format(java.util.Date.from(
+                                java.time.Instant.parse(comment.substring(lastLine + 1))));
+                        comment = comment.substring(0, lastLine + 1) + localTime;
+                    } catch (java.time.DateTimeException ignored) {}
+                }
+            }
             if (comment != null && !comment.trim().isEmpty()) {
                 tvMomentComment.setVisibility(View.VISIBLE);
                 tvMomentComment.setText(comment);

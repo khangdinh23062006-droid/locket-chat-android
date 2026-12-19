@@ -1,0 +1,21 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="16dp" android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_orbit_conversation">
+    <ImageView android:id="@+id/meetupCardImage" android:layout_width="match_parent" android:layout_height="180dp"
+        android:scaleType="centerCrop" android:contentDescription="@string/moment_photo" />
+    <TextView android:id="@+id/meetupCardTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:textSize="20sp" android:textStyle="bold" android:textColor="@color/orbit_ink" />
+    <TextView android:id="@+id/meetupCardDetails" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:textSize="15sp" android:textColor="@color/orbit_ink" />
+    <TextView android:id="@+id/meetupCardCreator" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:textColor="@color/orbit_muted" />
+    <TextView android:id="@+id/meetupCardResponse" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:textColor="@color/orbit_primary" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:id="@+id/meetupGoing" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="@string/meetup_going" android:textAllCaps="false" />
+        <Button android:id="@+id/meetupArrived" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="@string/meetup_arrived" android:textAllCaps="false" />
+    </LinearLayout>
+</LinearLayout>

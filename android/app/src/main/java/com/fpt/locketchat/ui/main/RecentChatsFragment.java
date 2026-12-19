@@ -119,12 +119,15 @@ public class RecentChatsFragment extends Fragment {
                 User[] friends = gson.fromJson(response.body().get("data"), User[].class);
                 if (friends.length < (group ? 2 : 1)) { toast(group ? "Cần ít nhất 2 bạn để tạo nhóm" : "Hãy thêm bạn trước"); return; }
                 String[] names = new String[friends.length];
-                for (int i = 0; i < names.length; i++) names[i] = friends[i].getFullName();
+                for (int i = 0; i < names.length; i++) {
+                    String phone = friends[i].getPhoneNumber();
+                    names[i] = friends[i].getFullName() + (phone == null || phone.isEmpty() ? "" : " • " + phone);
+                }
                 if (!group) {
-                    new AlertDialog.Builder(requireContext()).setTitle("Chọn bạn để nhắn tin")
+                    new AlertDialog.Builder(requireContext()).setTitle(R.string.chat_choose_one)
                             .setItems(names, (dialog, index) -> {
                                 JsonObject body = new JsonObject(); body.addProperty("targetUserId", friends[index].getId());
-                                openRequest(ApiClient.getService().getOrCreateDirectChat(body), names[index]);
+                                openRequest(ApiClient.getService().getOrCreateDirectChat(body), friends[index].getFullName());
                             }).show();
                     return;
                 }

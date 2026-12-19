@@ -3,8 +3,11 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Permissions required by Rubric and Features -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
@@ -16,6 +19,7 @@
     <uses-permission android:name="android.permission.CALL_PHONE" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -26,10 +30,22 @@
         android:theme="@style/Theme.LocketChat"
         android:usesCleartextTraffic="true">
 
+        <service android:name=".push.OrbitMessaging" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
+
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.meetupfiles" android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/meetup_file_paths" />
+        </provider>
+        <activity android:name=".ui.meetups.MeetupsActivity" android:exported="false" android:theme="@style/Theme.Orbit.Chat" />
+
         <!-- Splash / Login Activity -->
         <activity
             android:name=".ui.auth.LoginActivity"
             android:exported="true"
+            android:theme="@style/Theme.Orbit.Auth"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -46,6 +62,7 @@
         <!-- Chat Details (1-1 and Group) -->
         <activity
             android:name=".ui.chat.ChatActivity"
+            android:theme="@style/Theme.Orbit.Chat"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
@@ -54,6 +71,15 @@
             android:name=".ui.profile.ProfileActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize" />
+
+        <activity android:name=".widget.WidgetPhotoActivity" android:exported="false" />
+        <service android:name=".widget.WidgetPhotoJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
+
+        <receiver android:name=".ui.meetups.MeetupWidget" android:exported="true" android:label="@string/meetup_open">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/meetup_widget_info" />
+        </receiver>
+        <service android:name=".ui.meetups.MeetupWidget$Loader" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false" />
 
         <!-- Locket Home Screen Widget Receiver (Rubric 5 Points Creative Feature) -->
         <receiver

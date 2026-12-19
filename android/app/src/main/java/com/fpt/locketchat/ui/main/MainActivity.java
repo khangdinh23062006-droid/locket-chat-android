@@ -133,6 +133,7 @@ public class MainActivity extends AppCompatActivity {
                         ivCapturedPhoto.setVisibility(View.VISIBLE);
                         cameraPreview.setVisibility(View.GONE);
                         layoutCaption.setVisibility(View.VISIBLE);
+                        findViewById(R.id.btnRetakeMoment).setVisibility(View.VISIBLE);
                         etMomentCaption.setText("");
                     } catch (Exception e) {
                         Toast.makeText(this, "Không thể đọc ảnh: " + e.getMessage(), Toast.LENGTH_SHORT).show();
@@ -146,6 +147,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         initViews();
+        com.fpt.locketchat.push.OrbitMessaging.onSignedIn(this);
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.recentChatsContainer, new RecentChatsFragment(), "recent_chats").commit();
@@ -155,6 +157,7 @@ public class MainActivity extends AppCompatActivity {
         loadLatestHistoryThumbnail();
         setupNavigationTabs();
         setupCamera();
+        showHomeMode();
     }
 
     private void initViews() {
@@ -203,8 +206,8 @@ public class MainActivity extends AppCompatActivity {
         // Lắng nghe bình luận và thả cảm xúc React trên khoảnh khắc
         momentAdapter.setListener(new MomentFeedAdapter.OnMomentActionListener() {
             @Override
-            public void onSendComment(Moment moment, String comment) {
-                sendMomentMessage(moment, comment);
+            public void onSendComment(Moment moment, String comment, String clientId, java.util.function.Consumer<Boolean> complete) {
+                sendMomentMessage(moment, comment, clientId, complete);
             }
 
             @Override
@@ -229,6 +232,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupNavigationTabs() {
+        findViewById(R.id.btnTabProfile).setOnClickListener(v -> openProfile());
+
+        findViewById(R.id.btnTabHome).setOnClickListener(v -> showHomeMode());
+        findViewById(R.id.homeCamera).setOnClickListener(v -> showCameraMode());
+        findViewById(R.id.homeMoment).setOnClickListener(v -> showMomentsMode());
+        findViewById(R.id.homeChats).setOnClickListener(v -> showChatMode());
+        findViewById(R.id.homeMeetups).setOnClickListener(v ->
+                startActivity(new Intent(this, com.fpt.locketchat.ui.meetups.MeetupsActivity.class)));
         // Tab Camera (Chính)
         btnTabCamera.setOnClickListener(v -> showCameraMode());
 
@@ -256,32 +267,82 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void showHomeMode() {
+        if (cameraProvider != null) cameraProvider.unbindAll();
+        findViewById(R.id.layoutHomeMode).setVisibility(View.VISIBLE);
+        layoutCameraMode.setVisibility(View.GONE);
+        layoutMomentsMode.setVisibility(View.GONE);
+        layoutChatMode.setVisibility(View.GONE);
+        btnTabCameraWrapper.setBackground(null);
+        updateNavigation(R.id.labelHome);
+        String name = getSharedPreferences("locket_prefs", MODE_PRIVATE).getString("user_name", "");
+        ((TextView) findViewById(R.id.homeGreeting)).setText(getString(R.string.home_greeting, name));
+        loadHomeMoment();
+    }
+
+    private void loadHomeMoment() {
+        TextView title = findViewById(R.id.homeMomentTitle);
+        TextView caption = findViewById(R.id.homeMomentCaption);
+        ImageView image = findViewById(R.id.homeMomentImage);
+        TextView time = findViewById(R.id.homeMomentTime);
+        ApiClient.getService().getLatestWidgetMoment().enqueue(new Callback<JsonObject>() {
+            @Override public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (isFinishing() || isDestroyed()) return;
+                if (!response.isSuccessful() || response.body() == null || !response.body().has("data")
+                        || response.body().get("data").isJsonNull()) {
+                    title.setText(R.string.home_moment_unavailable); return;
+                }
+                JsonObject data = response.body().getAsJsonObject("data");
+                if (!data.has("id") || !data.has("image_url")) {
+                    title.setText(R.string.home_moment_empty); caption.setText(""); time.setText("");
+                    image.setImageResource(R.drawable.ic_orbit); return;
+                }
+                title.setText(data.has("sender_name") ? data.get("sender_name").getAsString() : getString(R.string.home_recent));
+                caption.setText(data.has("caption") && !data.get("caption").isJsonNull()
+                        ? data.get("caption").getAsString() : "");
+                time.setText("");
+                if (data.has("created_at") && !data.get("created_at").isJsonNull()) {
+                    try {
+                        long timestamp = java.time.Instant.parse(data.get("created_at").getAsString()).toEpochMilli();
+                        time.setText(android.text.format.DateUtils.getRelativeTimeSpanString(timestamp,
+                                System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS));
+                    } catch (java.time.DateTimeException ignored) {}
+                }
+                Glide.with(MainActivity.this).load(ApiClient.resolveUrl(data.get("image_url").getAsString()))
+                        .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit).centerCrop().into(image);
+            }
+            @Override public void onFailure(Call<JsonObject> call, Throwable error) {
+                if (!isFinishing() && !isDestroyed()) title.setText(R.string.home_moment_unavailable);
+            }
+        });
+    }
+
     private void showCameraMode() {
+        findViewById(R.id.layoutHomeMode).setVisibility(View.GONE);
         layoutCameraMode.setVisibility(View.VISIBLE);
         layoutMomentsMode.setVisibility(View.GONE);
         layoutChatMode.setVisibility(View.GONE);
         if (btnTabCameraWrapper != null) {
             btnTabCameraWrapper.setBackgroundResource(R.drawable.bg_dock_active_circle);
         }
-        btnTabChat.clearColorFilter();
-        btnTabHistory.clearColorFilter();
+        updateNavigation(R.id.labelCamera);
         loadFriendsCount();
-        startCamera();
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startCamera();
+        else cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
     }
 
     private void showMomentsMode() {
+        findViewById(R.id.layoutHomeMode).setVisibility(View.GONE);
         if (cameraProvider != null) {
             cameraProvider.unbindAll();
         }
         layoutCameraMode.setVisibility(View.GONE);
         layoutMomentsMode.setVisibility(View.VISIBLE);
         layoutChatMode.setVisibility(View.GONE);
-        btnTabHistory.setColorFilter(getColor(R.color.primary));
+        updateNavigation(R.id.labelHistory);
         if (btnTabCameraWrapper != null) {
             btnTabCameraWrapper.setBackground(null);
         }
-        btnTabChat.clearColorFilter();
-        
         // Hiển thị nhãn lọc "Mọi người ⌄"
         tvFriendsCount.setText(selectedFilterName + " ⌄");
 
@@ -289,6 +350,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showChatMode() {
+        findViewById(R.id.layoutHomeMode).setVisibility(View.GONE);
         if (cameraProvider != null) {
             cameraProvider.unbindAll();
         }
@@ -298,9 +360,22 @@ public class MainActivity extends AppCompatActivity {
         if (btnTabCameraWrapper != null) {
             btnTabCameraWrapper.setBackground(null);
         }
-        btnTabChat.setColorFilter(getColor(R.color.primary));
-        btnTabHistory.clearColorFilter();
+        updateNavigation(R.id.labelChat);
         loadConversations();
+    }
+
+    private void updateNavigation(int selectedLabel) {
+        int active = getColor(R.color.orbit_surface);
+        int inactive = 0xFFB2C7BC;
+        int[] labels = {R.id.labelHome, R.id.labelHistory, R.id.labelCamera, R.id.labelChat};
+        ImageButton[] icons = {findViewById(R.id.btnTabHome), btnTabHistory, btnTabCamera, btnTabChat};
+        for (int i = 0; i < labels.length; i++) {
+            boolean selected = labels[i] == selectedLabel;
+            TextView label = findViewById(labels[i]);
+            label.setTextColor(selected ? active : inactive);
+            label.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            icons[i].setColorFilter(selected ? active : inactive);
+        }
     }
 
     private void openProfile() {
@@ -308,38 +383,182 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showFriendsDialog() {
-        ApiClient.getService().getFriends().enqueue(new Callback<JsonObject>() {
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.friends_title)
+                .setMessage(R.string.friends_loading)
+                .setPositiveButton(R.string.friend_find, (d, which) -> showFriendSearch())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        Call<JsonObject> request = ApiClient.getService().getFriends();
+        dialog.setOnDismissListener(d -> request.cancel());
+        request.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    JsonArray friends = response.body().getAsJsonArray("data");
-                    if (friends == null || friends.size() == 0) {
-                        new AlertDialog.Builder(MainActivity.this)
-                                .setTitle("Danh sách bạn bè")
-                                .setMessage("Bạn chưa có bạn bè nào. Hãy tìm kiếm bạn bằng số điện thoại ở mục Tin nhắn!")
-                                .setPositiveButton("Đóng", null)
-                                .show();
-                        return;
-                    }
-
-                    String[] names = new String[friends.size()];
-                    for (int i = 0; i < friends.size(); i++) {
-                        JsonObject f = friends.get(i).getAsJsonObject();
-                        String name = f.has("full_name") ? f.get("full_name").getAsString() : "Bạn bè";
-                        String phone = f.has("phone") ? f.get("phone").getAsString() : "";
-                        names[i] = "👤 " + name + " (" + phone + ")";
-                    }
-
-                    new AlertDialog.Builder(MainActivity.this)
-                            .setTitle("Bạn bè (" + friends.size() + ")")
-                            .setItems(names, null)
-                            .setPositiveButton("Đóng", null)
-                            .show();
+                if (!dialog.isShowing()) return;
+                if (!response.isSuccessful() || response.body() == null) {
+                    dialog.setMessage(getString(friendError(response.code())));
+                    return;
                 }
+                JsonArray friends = response.body().getAsJsonArray("data");
+                if (friends == null || friends.size() == 0) {
+                    dialog.setMessage(getString(R.string.friends_empty));
+                    return;
+                }
+                dialog.dismiss();
+                String[] names = new String[friends.size()];
+                for (int i = 0; i < friends.size(); i++) {
+                    JsonObject friend = friends.get(i).getAsJsonObject();
+                    names[i] = friend.get("full_name").getAsString() + " • "
+                            + friend.get("phone_number").getAsString();
+                }
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle(R.string.friend_select)
+                        .setItems(names, (d, index) -> {
+                            JsonObject friend = friends.get(index).getAsJsonObject();
+                            openDirectChat(friend.get("id").getAsInt(), friend.get("full_name").getAsString());
+                        })
+                        .setPositiveButton(R.string.friend_find, (d, which) -> showFriendSearch())
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
             }
 
             @Override
-            public void onFailure(Call<JsonObject> call, Throwable t) {}
+            public void onFailure(Call<JsonObject> call, Throwable error) {
+                if (dialog.isShowing()) dialog.setMessage(getString(R.string.orbit_error_connection));
+            }
+        });
+    }
+
+    private void openDirectChat(int friendId, String name) {
+        JsonObject body = new JsonObject();
+        body.addProperty("targetUserId", friendId);
+        ApiClient.getService().getOrCreateDirectChat(body).enqueue(new Callback<JsonObject>() {
+            @Override public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (isFinishing() || isDestroyed()) return;
+                if (!response.isSuccessful() || response.body() == null) {
+                    Toast.makeText(MainActivity.this, friendError(response.code()), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                int id = response.body().getAsJsonObject("data").get("conversationId").getAsInt();
+                startActivity(new Intent(MainActivity.this, com.fpt.locketchat.ui.chat.ChatActivity.class)
+                        .putExtra("conversation_id", id).putExtra("display_name", name));
+            }
+            @Override public void onFailure(Call<JsonObject> call, Throwable error) {
+                if (!isFinishing() && !isDestroyed())
+                    Toast.makeText(MainActivity.this, R.string.orbit_error_connection, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private int friendError(int status) {
+        return status == 401 || status == 403 ? R.string.friend_session : R.string.orbit_error_server;
+    }
+
+    private void showFriendSearch() {
+        EditText phone = new EditText(this);
+        phone.setSingleLine();
+        phone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        phone.setHint(R.string.orbit_phone_label);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.friend_find)
+                .setView(phone)
+                .setPositiveButton(R.string.friend_search, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+        Button search = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        search.setOnClickListener(v -> {
+            String number = phone.getText().toString().trim();
+            if (!com.fpt.locketchat.utils.ValidationUtils.isValidPhoneNumber(number)) {
+                phone.setError(getString(R.string.error_invalid_phone));
+                return;
+            }
+            if (number.equals(getSharedPreferences("locket_prefs", MODE_PRIVATE).getString("user_phone", ""))) {
+                phone.setError(getString(R.string.friend_self));
+                return;
+            }
+            phone.setEnabled(false);
+            search.setEnabled(false);
+            Call<JsonObject> request = ApiClient.getService().searchByPhone(number);
+            dialog.setOnDismissListener(d -> request.cancel());
+            request.enqueue(new Callback<JsonObject>() {
+                private void retry(int message) {
+                    if (!dialog.isShowing()) return;
+                    phone.setEnabled(true);
+                    search.setEnabled(true);
+                    phone.setError(getString(message));
+                    phone.requestFocus();
+                }
+
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    if (!dialog.isShowing()) return;
+                    if (!response.isSuccessful() || response.body() == null) {
+                        retry(friendError(response.code()));
+                        return;
+                    }
+                    for (com.google.gson.JsonElement item : response.body().getAsJsonArray("data")) {
+                        JsonObject user = item.getAsJsonObject();
+                        if (number.equals(user.get("phone_number").getAsString())) {
+                            dialog.dismiss();
+                            showFriendResult(user);
+                            return;
+                        }
+                    }
+                    retry(R.string.friend_missing);
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable error) {
+                    retry(R.string.orbit_error_connection);
+                }
+            });
+        });
+    }
+
+    private void showFriendResult(JsonObject user) {
+        String status = user.get("friendship_status").getAsString();
+        boolean canAdd = "NONE".equals(status);
+        String details = user.get("full_name").getAsString() + "\n" + user.get("phone_number").getAsString();
+        if (!canAdd) details += "\n\n" + getString("ACCEPTED".equals(status)
+                ? R.string.friend_already : R.string.friend_unavailable);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(R.string.friend_result).setMessage(details)
+                .setNegativeButton(android.R.string.cancel, null);
+        if (canAdd) builder.setPositiveButton(R.string.btn_add_friend, null);
+        else if ("ACCEPTED".equals(status)) builder.setPositiveButton(R.string.friend_chat, (d, which) ->
+                openDirectChat(user.get("id").getAsInt(), user.get("full_name").getAsString()));
+        AlertDialog dialog = builder.show();
+        if (!canAdd) return;
+        Button add = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        add.setOnClickListener(v -> {
+            add.setEnabled(false);
+            JsonObject body = new JsonObject();
+            body.addProperty("friendId", user.get("id").getAsInt());
+            ApiClient.getService().addFriend(body).enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    if (response.isSuccessful()) {
+                        com.fpt.locketchat.widget.LocketWidgetProvider.refresh(getApplicationContext());
+                        if (isDestroyed() || isFinishing()) return;
+                        dialog.dismiss();
+                        if (layoutCameraMode.getVisibility() == View.VISIBLE) loadFriendsCount();
+                        Toast.makeText(MainActivity.this, R.string.friend_added, Toast.LENGTH_SHORT).show();
+                    } else {
+                        retry(friendError(response.code()));
+                    }
+                }
+
+                private void retry(int message) {
+                    if (!dialog.isShowing()) return;
+                    add.setEnabled(true);
+                    Toast.makeText(MainActivity.this, message, Toast.LENGTH_LONG).show();
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable error) {
+                    retry(R.string.orbit_error_connection);
+                }
+            });
         });
     }
 
@@ -472,12 +691,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // Gửi bình luận hoặc cảm xúc React vào phòng chat của người đăng khoảnh khắc (Chuẩn Ảnh 1)
-    private void sendMomentMessage(Moment moment, String messageText) {
+    private void sendMomentMessage(Moment moment, String messageText, String clientId, java.util.function.Consumer<Boolean> complete) {
         int targetUserId = moment.getSenderId();
         int myUserId = getSharedPreferences("locket_prefs", MODE_PRIVATE).getInt("user_id", -1);
 
         if (targetUserId == myUserId || targetUserId <= 0) {
             Toast.makeText(this, "Đây là khoảnh khắc của chính bạn!", Toast.LENGTH_SHORT).show();
+            complete.accept(false);
             return;
         }
 
@@ -497,25 +717,38 @@ public class MainActivity extends AppCompatActivity {
                         msgBody.addProperty("conversationId", convId);
                         msgBody.addProperty("content", messageText);
                         msgBody.addProperty("messageType", "MOMENT");
+                        msgBody.addProperty("clientMessageId", clientId);
                         msgBody.addProperty("fileUrl", moment.getImageUrl());
                         msgBody.addProperty("fileName", moment.getSenderId() + "|" + moment.getSenderName());
 
                         ApiClient.getService().sendMessageJson(msgBody).enqueue(new Callback<JsonObject>() {
                             @Override
                             public void onResponse(Call<JsonObject> c, Response<JsonObject> r) {
-                                Toast.makeText(MainActivity.this, "Đã gửi vào chat của " + moment.getSenderName() + ": " + messageText, Toast.LENGTH_SHORT).show();
+                                boolean success = r.isSuccessful();
+                                complete.accept(success);
+                                Toast.makeText(MainActivity.this, success ? R.string.moment_reply_sent : R.string.moment_reply_failed, Toast.LENGTH_SHORT).show();
                             }
 
                             @Override
-                            public void onFailure(Call<JsonObject> c, Throwable t) {}
+                            public void onFailure(Call<JsonObject> c, Throwable t) {
+                                complete.accept(false);
+                                Toast.makeText(MainActivity.this, R.string.moment_reply_failed, Toast.LENGTH_SHORT).show();
+                            }
                         });
+                    } else {
+                        complete.accept(false);
+                        Toast.makeText(MainActivity.this, R.string.moment_reply_failed, Toast.LENGTH_SHORT).show();
                     }
+                } else {
+                    complete.accept(false);
+                    Toast.makeText(MainActivity.this, R.string.moment_reply_failed, Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<JsonObject> call, Throwable t) {
-                Toast.makeText(MainActivity.this, "Lỗi kết nối", Toast.LENGTH_SHORT).show();
+                complete.accept(false);
+                Toast.makeText(MainActivity.this, R.string.moment_reply_failed, Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -577,11 +810,7 @@ public class MainActivity extends AppCompatActivity {
     // CAMERAX & LOCKET PHOTO CAPTURE
     // ==========================================
     private void setupCamera() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            startCamera();
-        } else {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
-        }
+        findViewById(R.id.btnRetakeMoment).setOnClickListener(v -> clearCapturedPhoto());
 
         // Chuyển đổi Camera Trước / Sau
         btnFlipCamera.setOnClickListener(v -> {
@@ -642,6 +871,7 @@ public class MainActivity extends AppCompatActivity {
                 ivCapturedPhoto.setImageBitmap(bitmap);
                 ivCapturedPhoto.setVisibility(View.VISIBLE);
                 layoutCaption.setVisibility(View.VISIBLE);
+                findViewById(R.id.btnRetakeMoment).setVisibility(View.VISIBLE);
                 Toast.makeText(MainActivity.this, "Đã chụp ảnh! Thêm ghi chú và bấm Gửi", Toast.LENGTH_SHORT).show();
             }
 
@@ -650,6 +880,26 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(MainActivity.this, "Chụp ảnh lỗi: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void clearCapturedPhoto() {
+        capturedFile = null;
+        ivCapturedPhoto.setImageDrawable(null);
+        ivCapturedPhoto.setVisibility(View.GONE);
+        cameraPreview.setVisibility(View.VISIBLE);
+        layoutCaption.setVisibility(View.GONE);
+        findViewById(R.id.btnRetakeMoment).setVisibility(View.GONE);
+        etMomentCaption.setText("");
+    }
+
+    private void setMomentSending(boolean sending) {
+        btnSendMoment.setEnabled(!sending);
+        btnGalleryPicker.setEnabled(!sending);
+        btnShutter.setEnabled(!sending);
+        btnFlipCamera.setEnabled(!sending);
+        findViewById(R.id.btnRetakeMoment).setEnabled(!sending);
+        etMomentCaption.setEnabled(!sending);
+        btnSendMoment.setText(sending ? R.string.camera_sending : R.string.btn_send);
     }
 
     private void sendMoment() {
@@ -663,28 +913,28 @@ public class MainActivity extends AppCompatActivity {
         MultipartBody.Part imagePart = MultipartBody.Part.createFormData("image", capturedFile.getName(), reqImage);
         RequestBody captionPart = RequestBody.create(MediaType.parse("text/plain"), caption);
 
-        Toast.makeText(this, "Đang gửi khoảnh khắc Locket...", Toast.LENGTH_SHORT).show();
+        setMomentSending(true);
 
         ApiClient.getService().postMoment(imagePart, captionPart).enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (isFinishing() || isDestroyed()) return;
+                setMomentSending(false);
                 if (response.isSuccessful()) {
-                    Toast.makeText(MainActivity.this, "Đã gửi khoảnh khắc Locket thành công!", Toast.LENGTH_SHORT).show();
-                    // Reset về trạng thái Camera ban đầu
-                    ivCapturedPhoto.setVisibility(View.GONE);
-                    cameraPreview.setVisibility(View.VISIBLE);
-                    layoutCaption.setVisibility(View.GONE);
-                    etMomentCaption.setText("");
-                    capturedFile = null;
+                    Toast.makeText(MainActivity.this, R.string.camera_sent, Toast.LENGTH_SHORT).show();
+                    clearCapturedPhoto();
                     loadFeedMoments();
                 } else {
-                    Toast.makeText(MainActivity.this, "Gửi khoảnh khắc thất bại", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, response.code() == 401 || response.code() == 403
+                            ? R.string.friend_session : R.string.camera_send_error, Toast.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(Call<JsonObject> call, Throwable t) {
-                Toast.makeText(MainActivity.this, "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                if (isFinishing() || isDestroyed()) return;
+                setMomentSending(false);
+                Toast.makeText(MainActivity.this, R.string.camera_send_error, Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -704,7 +954,7 @@ public class MainActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     JsonArray friends = response.body().getAsJsonArray("data");
                     int count = friends != null ? friends.size() : 0;
-                    tvFriendsCount.setText("👥 " + count + " người bạn");
+                    tvFriendsCount.setText(getResources().getQuantityString(R.plurals.friends_count, count, count));
                 }
             }
 
@@ -719,6 +969,7 @@ public class MainActivity extends AppCompatActivity {
         loadConversations();
         loadFriendsCount();
         loadLatestHistoryThumbnail();
+        if (findViewById(R.id.layoutHomeMode).getVisibility() == View.VISIBLE) loadHomeMoment();
         if (layoutCameraMode != null && layoutCameraMode.getVisibility() == View.VISIBLE) {
             startCamera();
         }

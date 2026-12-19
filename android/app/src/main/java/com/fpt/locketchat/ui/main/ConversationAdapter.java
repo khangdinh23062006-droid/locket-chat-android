@@ -49,7 +49,7 @@ public class ConversationAdapter extends RecyclerView.Adapter<ConversationAdapte
         holder.tvLastMessage.setText(MessageFormat.preview(conv.getLastMessageType(), conv.getLastMessage()));
         holder.tvTime.setText(MessageFormat.time(conv.getLastMessageTime()));
         Glide.with(context).load(ApiClient.resolveUrl(conv.getDisplayAvatar()))
-                .placeholder(R.drawable.ic_launcher_foreground).error(R.drawable.ic_launcher_foreground)
+                .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit)
                 .circleCrop().into(holder.ivAvatar);
         holder.tvUnread.setVisibility(conv.getUnreadCount() > 0 ? View.VISIBLE : View.GONE);
         holder.tvUnread.setText(conv.getUnreadCount() > 99 ? "99+" : String.valueOf(conv.getUnreadCount()));

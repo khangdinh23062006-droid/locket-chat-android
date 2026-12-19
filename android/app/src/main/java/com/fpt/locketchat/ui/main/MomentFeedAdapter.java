@@ -27,7 +27,7 @@ import java.util.List;
 public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.MomentPageViewHolder> {
 
     public interface OnMomentActionListener {
-        void onSendComment(Moment moment, String comment);
+        void onSendComment(Moment moment, String comment, String clientId, java.util.function.Consumer<Boolean> complete);
         void onSendReaction(Moment moment, String reactionEmoji);
         void onOpenActivity(Moment moment);
     }
@@ -36,6 +36,9 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
     private final int currentUserId;
     private final List<Moment> moments = new ArrayList<>();
     private OnMomentActionListener listener;
+    private final java.util.Map<Integer, String> drafts = new java.util.HashMap<>();
+    private final java.util.Map<Integer, String> pendingIds = new java.util.HashMap<>();
+    private final java.util.Set<Integer> sending = new java.util.HashSet<>();
 
     public MomentFeedAdapter(Context context) {
         this(context, -1);
@@ -70,7 +73,7 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
         Moment moment = moments.get(position);
 
         // Hiển thị tên người gửi (Nếu là của tôi thì hiển thị "You") và thời gian
-        String senderName = (moment.getSenderId() == currentUserId) ? "You" : moment.getSenderName();
+        String senderName = (moment.getSenderId() == currentUserId) ? context.getString(R.string.moment_you) : moment.getSenderName();
         String timeAgo = formatTimeAgo(moment.getCreatedAt());
         holder.tvSenderAndDate.setText(senderName + "  •  " + timeAgo);
 
@@ -90,12 +93,12 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
             fullUrl = serverHost + fullUrl;
         }
 
-        int radiusPx = (int) (32 * context.getResources().getDisplayMetrics().density);
+        int radiusPx = (int) (20 * context.getResources().getDisplayMetrics().density);
         Glide.with(context)
                 .load(fullUrl)
                 .transform(new CenterCrop(), new RoundedCorners(radiusPx))
-                .placeholder(R.drawable.ic_launcher_foreground)
-                .error(R.drawable.ic_launcher_foreground)
+                .placeholder(R.drawable.ic_orbit)
+                .error(R.drawable.ic_orbit)
                 .into(holder.ivMomentPhoto);
 
         // Kiểm tra quyền sở hữu khoảnh khắc
@@ -130,16 +133,22 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
             holder.layoutActivityPill.setVisibility(View.GONE);
 
             // Xử lý khi nhập tin nhắn bình luận
-            holder.etMomentComment.setText("");
-            holder.btnSendComment.setVisibility(View.GONE);
-            holder.layoutReactions.setVisibility(View.VISIBLE);
+            if (holder.commentWatcher != null) holder.etMomentComment.removeTextChangedListener(holder.commentWatcher);
+            holder.etMomentComment.setText(drafts.containsKey(moment.getId()) ? drafts.get(moment.getId()) : "");
+            holder.etMomentComment.setEnabled(!sending.contains(moment.getId()));
+            holder.btnSendComment.setEnabled(!sending.contains(moment.getId()));
+            boolean hasDraft = !holder.etMomentComment.getText().toString().trim().isEmpty();
+            holder.btnSendComment.setVisibility(hasDraft ? View.VISIBLE : View.GONE);
+            holder.layoutReactions.setVisibility(hasDraft ? View.GONE : View.VISIBLE);
 
-            holder.etMomentComment.addTextChangedListener(new TextWatcher() {
+            holder.commentWatcher = new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
                 @Override
                 public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    drafts.put(moment.getId(), s.toString());
+                    pendingIds.remove(moment.getId());
                     boolean hasText = s != null && s.toString().trim().length() > 0;
                     holder.btnSendComment.setVisibility(hasText ? View.VISIBLE : View.GONE);
                     holder.layoutReactions.setVisibility(hasText ? View.GONE : View.VISIBLE);
@@ -147,14 +156,14 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
 
                 @Override
                 public void afterTextChanged(Editable s) {}
-            });
+            };
+            holder.etMomentComment.addTextChangedListener(holder.commentWatcher);
 
             // Bấm gửi bình luận
             holder.btnSendComment.setOnClickListener(v -> {
                 String text = holder.etMomentComment.getText().toString().trim();
                 if (!text.isEmpty() && listener != null) {
-                    listener.onSendComment(moment, text);
-                    holder.etMomentComment.setText("");
+                    sendComment(moment, text);
                 }
             });
 
@@ -162,8 +171,7 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
                 if (actionId == EditorInfo.IME_ACTION_SEND) {
                     String text = holder.etMomentComment.getText().toString().trim();
                     if (!text.isEmpty() && listener != null) {
-                        listener.onSendComment(moment, text);
-                        holder.etMomentComment.setText("");
+                        sendComment(moment, text);
                     }
                     return true;
                 }
@@ -184,6 +192,26 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
                 if (listener != null) listener.onSendReaction(moment, "💛");
             });
         }
+    }
+
+    private void sendComment(Moment moment, String text) {
+        int id = moment.getId();
+        if (sending.contains(id)) return;
+        String clientId = pendingIds.get(id);
+        if (clientId == null) {
+            clientId = java.util.UUID.randomUUID().toString();
+            pendingIds.put(id, clientId);
+        }
+        sending.add(id);
+        notifyDataSetChanged();
+        listener.onSendComment(moment, text, clientId, success -> {
+            sending.remove(id);
+            if (success) {
+                drafts.remove(id);
+                pendingIds.remove(id);
+            }
+            notifyDataSetChanged();
+        });
     }
 
     private String formatTimeAgo(String dateStr) {
@@ -208,6 +236,7 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
         TextView tvMomentCaptionOverlay, tvSenderAndDate;
         LinearLayout layoutCommentBar;
         EditText etMomentComment;
+        TextWatcher commentWatcher;
         ImageButton btnSendComment;
         LinearLayout layoutReactions;
         TextView btnReactHeart, btnReactFire, btnReactLaugh, btnReactYellowHeart;

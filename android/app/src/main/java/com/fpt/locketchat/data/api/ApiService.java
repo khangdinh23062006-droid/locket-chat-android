@@ -13,6 +13,39 @@ import retrofit2.http.*;
 
 public interface ApiService {
 
+    @PUT("push/device")
+    Call<Void> registerDevice(@Header("Authorization") String auth, @Body JsonObject body);
+
+    @HTTP(method = "DELETE", path = "push/device", hasBody = true)
+    Call<Void> removeDevice(@Header("Authorization") String auth, @Body JsonObject body);
+
+    @POST("location/conversations/{id}")
+    Call<JsonObject> startLocation(@Path("id") int conversationId, @Body JsonObject location);
+
+    @PUT("location/{id}")
+    Call<Void> updateLocation(@Path("id") long shareId, @Body JsonObject location);
+
+    @GET("location/conversations/{id}")
+    Call<JsonObject> getLocations(@Path("id") int conversationId);
+
+    @DELETE("location/{id}")
+    Call<Void> stopLocation(@Path("id") long shareId);
+
+    @GET("meetups")
+    Call<JsonObject> getMeetups();
+
+    @GET("meetups")
+    Call<JsonObject> getMeetups(@Header("Authorization") String authorization);
+
+    @Multipart
+    @POST("meetups")
+    Call<JsonObject> createMeetup(@Part MultipartBody.Part image, @Part("conversationId") RequestBody conversationId,
+            @Part("title") RequestBody title, @Part("place") RequestBody place, @Part("startsAt") RequestBody startsAt,
+            @Part("clientRequestId") RequestBody clientRequestId);
+
+    @PUT("meetups/{id}/response")
+    Call<Void> respondMeetup(@Path("id") int id, @Body JsonObject response);
+
     // Auth
     @POST("auth/login")
     Call<JsonObject> login(@Body JsonObject body);
@@ -82,6 +115,9 @@ public interface ApiService {
 
     @GET("locket/widget-latest")
     Call<JsonObject> getLatestWidgetMoment();
+
+    @GET("locket/widget-latest?friendsOnly=true")
+    Call<JsonObject> getFriendWidgetMoment(@Header("Authorization") String authorization);
 
     @GET("locket/feed")
     Call<JsonObject> getFeedMoments();

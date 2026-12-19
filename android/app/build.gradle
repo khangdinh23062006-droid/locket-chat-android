@@ -2,6 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
+if (file('google-services.json').exists()) apply plugin: 'com.google.gms.google-services'
+
 android {
     namespace 'com.fpt.locketchat'
     compileSdk 34
@@ -32,6 +34,8 @@ android {
 }
 
 dependencies {
+    implementation 'com.google.firebase:firebase-messaging:24.0.3'
+
     // AndroidX & UI
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'com.google.android.material:material:1.11.0'

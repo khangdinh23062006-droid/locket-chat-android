@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="orbit_background">#F6F4EE</color>
+    <color name="orbit_surface">#FFFEFA</color>
+    <color name="orbit_primary">#215B50</color>
+    <color name="orbit_primary_dark">#123E36</color>
+    <color name="orbit_ink">#202B27</color>
+    <color name="orbit_muted">#68736C</color>
+    <color name="orbit_outline">#E1E6DF</color>
+    <color name="orbit_error">#B3261E</color>
+    <style name="Theme.Orbit.Auth.Base" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/orbit_primary</item>
+        <item name="colorPrimaryVariant">@color/orbit_primary_dark</item>
+        <item name="colorOnPrimary">@color/orbit_surface</item>
+        <item name="colorSecondary">@color/orbit_primary</item>
+        <item name="colorSurface">@color/orbit_surface</item>
+        <item name="colorOnSurface">@color/orbit_ink</item>
+        <item name="colorError">@color/orbit_error</item>
+        <item name="android:colorBackground">@color/orbit_background</item>
+        <item name="android:windowBackground">@color/orbit_background</item>
+        <item name="android:statusBarColor">@color/orbit_background</item>
+        <item name="android:navigationBarColor">@color/orbit_ink</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+    <style name="Theme.Orbit.Auth" parent="Theme.Orbit.Auth.Base" />
+    <style name="Theme.Orbit.Chat" parent="Theme.Orbit.Auth">
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Orbit.Dialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Orbit.Dialog</item>
+    </style>
+    <style name="ThemeOverlay.Orbit.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Orbit.Dialog</item>
+        <item name="colorPrimary">@color/orbit_primary</item>
+        <item name="colorSurface">@color/orbit_surface</item>
+        <item name="colorOnSurface">@color/orbit_ink</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Orbit.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Orbit.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Orbit.DialogButton</item>
+    </style>
+    <style name="ShapeAppearanceOverlay.Orbit.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+    <style name="Widget.Orbit.DialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/orbit_primary</item>
+    </style>
+    <style name="Widget.Orbit.AuthInput" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/orbit_surface</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxStrokeColor">@color/orbit_input_stroke</item>
+        <item name="hintTextColor">@color/orbit_primary</item>
+        <item name="android:textColorHint">@color/orbit_muted</item>
+    </style>
+</resources>
