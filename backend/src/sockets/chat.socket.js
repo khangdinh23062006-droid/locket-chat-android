@@ -3,7 +3,7 @@ module.exports = (io) => {
     io.use((socket, next) => {
         try {
             const user = jwt.verify(socket.handshake.auth.token, process.env.JWT_SECRET || 'locket_chat_super_secret_jwt_key_2026');
-            if (!Number.isInteger(user.id)) return next(new Error('Invalid account'));
+            if (!Number.isSafeInteger(user.id) || user.id <= 0) return next(new Error('Invalid account'));
             socket.userId = user.id;
             next();
         } catch (error) { next(new Error('Authentication required')); }

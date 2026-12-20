@@ -53,11 +53,17 @@ public class ChatActivity extends AppCompatActivity {
         findViewById(R.id.btnChatBack).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         int conversationId = getIntent().getIntExtra("conversation_id", 0);
         if (conversationId <= 0) { finish(); return; }
-        int userId = getSharedPreferences("locket_prefs", MODE_PRIVATE).getInt("user_id", 0);
+        android.content.SharedPreferences session = getSharedPreferences("locket_prefs", MODE_PRIVATE);
+        String token = session.getString("token", null);
+        if (token == null) {
+            startActivity(new android.content.Intent(this, com.fpt.locketchat.ui.auth.LoginActivity.class));
+            finish(); return;
+        }
+        if (!token.equals(com.fpt.locketchat.data.api.ApiClient.getAuthToken()))
+            com.fpt.locketchat.data.api.ApiClient.setAuthToken(token);
+        int userId = session.getInt("user_id", 0);
         if (getIntent().hasExtra("push_owner")) {
-            String token = getSharedPreferences("locket_prefs", MODE_PRIVATE).getString("token", null);
             if (userId != getIntent().getIntExtra("push_owner", -1) || token == null) { finish(); return; }
-            ApiClient.setAuthToken(token);
         }
         model = new ViewModelProvider(this, new AbstractSavedStateViewModelFactory(this, state) {
             @NonNull @Override protected <T extends ViewModel> T create(@NonNull String key, @NonNull Class<T> cls,

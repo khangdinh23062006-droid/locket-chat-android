@@ -6,7 +6,14 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "db:setup": "node scripts/database.js --setup",
+    "db:migrate": "node scripts/database.js",
+    "test:db": "node --test integration/mysql.js",
+    "test:fcm": "node scripts/fcm-check.js",
+    "jobs:status": "node scripts/jobs.js",
+    "jobs:retry": "node scripts/jobs.js --retry",
+    "test:db:isolated": "node scripts/isolated-mysql.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -15,11 +22,15 @@
     "express": "^4.19.2",
     "firebase-admin": "^13.10.0",
     "jsonwebtoken": "^9.0.2",
-    "multer": "^1.4.5-lts.1",
+    "multer": "^2.0.2",
     "mysql2": "^3.9.7",
     "socket.io": "^4.7.5"
   },
   "devDependencies": {
-    "nodemon": "^3.1.0"
+    "nodemon": "^3.1.0",
+    "socket.io-client": "^4.8.1"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

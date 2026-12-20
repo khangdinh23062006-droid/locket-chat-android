@@ -47,7 +47,7 @@ public class WidgetPhotoJob extends JobIntentService {
 
     private void display(JsonObject moment, String token, boolean cached) throws Exception {
         FutureTarget<Bitmap> target = Glide.with(getApplicationContext()).asBitmap()
-                .load(ApiClient.resolveUrl(moment.get("image_url").getAsString()))
+                .load(ApiClient.imageModel(moment.get("image_url").getAsString(), token))
                 .diskCacheStrategy(DiskCacheStrategy.DATA).onlyRetrieveFromCache(cached)
                 .centerCrop().submit(320, 320);
         try {

@@ -37,11 +37,15 @@ function configure(app) {
                 token: device.token, data: { ...payload, owner: String(device.user_id) },
                 android: { priority: 'high', ttl: 3600000 }
             })));
+            let temporaryFailure;
             for (const [index, result] of results.responses.entries()) {
                 if (result.error?.code === 'messaging/registration-token-not-registered') {
                     await db.query('DELETE FROM push_devices WHERE token=? AND user_id=?', [batch[index].token, batch[index].user_id]);
-                } else if (result.error) console.warn('Push delivery:', result.error.code);
+                } else if (result.error?.code==='messaging/invalid-registration-token') {
+                    await db.query('DELETE FROM push_devices WHERE token=? AND user_id=?',[batch[index].token,batch[index].user_id]);
+                } else if (result.error) temporaryFailure=Object.assign(new Error('Push delivery failed'),{code:result.error.code});
             }
+            if(temporaryFailure)throw temporaryFailure;
         }
     }
     app.locals.pushPhoto = async (sender, moment) => {

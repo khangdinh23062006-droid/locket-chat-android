@@ -44,30 +44,21 @@ exports.getFriends = async (req, res) => {
 };
 
 // Thêm bạn bè
-exports.addFriend = async (req, res) => {
-    try {
-        const { friendId } = req.body;
-        if (!friendId || friendId === req.user.id) {
-            return res.status(400).json({ success: false, message: 'Invalid friend ID.' });
-        }
-
-        // Tạo quan hệ 2 chiều
-        await db.query(
-            `INSERT INTO friendships (user_id, friend_id, status) VALUES (?, ?, 'ACCEPTED')
-             ON DUPLICATE KEY UPDATE status = 'ACCEPTED'`,
-            [req.user.id, friendId]
-        );
-        await db.query(
-            `INSERT INTO friendships (user_id, friend_id, status) VALUES (?, ?, 'ACCEPTED')
-             ON DUPLICATE KEY UPDATE status = 'ACCEPTED'`,
-            [friendId, req.user.id]
-        );
-
-        return res.status(200).json({ success: true, message: 'Friend added successfully.' });
-    } catch (error) {
-        console.error('AddFriend error:', error);
-        return res.status(500).json({ success: false, message: 'Internal server error.' });
-    }
+exports.addFriend = async (req,res)=>{
+    const friendId=req.body?.friendId;
+    if(!Number.isSafeInteger(friendId)||friendId<=0||friendId===req.user.id)return res.status(400).json({success:false,message:'Invalid friend ID.'});
+    let connection;
+    try{
+        connection=await db.getConnection();await connection.beginTransaction();
+        const pair=[req.user.id,friendId].sort((a,b)=>a-b);
+        const [users]=await connection.query('SELECT id FROM users WHERE id IN (?,?) ORDER BY id FOR UPDATE',pair);
+        if(users.length!==2){await connection.rollback();return res.status(404).json({success:false,message:'User not found.'});}
+        const [blocked]=await connection.query("SELECT 1 FROM friendships WHERE ((user_id=? AND friend_id=?) OR (user_id=? AND friend_id=?)) AND status='BLOCKED'",[pair[0],pair[1],pair[1],pair[0]]);
+        if(blocked.length){await connection.rollback();return res.status(403).json({success:false,message:'Friendship is blocked.'});}
+        await connection.query("INSERT INTO friendships(user_id,friend_id,status) VALUES (?,?,'ACCEPTED'),(?,?,'ACCEPTED') ON DUPLICATE KEY UPDATE status='ACCEPTED'",[pair[0],pair[1],pair[1],pair[0]]);
+        await connection.commit();return res.json({success:true,message:'Friend added successfully.'});
+    }catch(error){if(connection)await connection.rollback().catch(()=>{});console.error('Add friend:',error.code||error.name);return res.status(500).json({success:false,message:'Internal server error.'});}
+    finally{connection?.release();}
 };
 
 // Cập nhật thông tin tài khoản

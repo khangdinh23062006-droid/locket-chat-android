@@ -95,7 +95,7 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
 
         int radiusPx = (int) (20 * context.getResources().getDisplayMetrics().density);
         Glide.with(context)
-                .load(fullUrl)
+                .load(ApiClient.imageModel(fullUrl))
                 .transform(new CenterCrop(), new RoundedCorners(radiusPx))
                 .placeholder(R.drawable.ic_orbit)
                 .error(R.drawable.ic_orbit)

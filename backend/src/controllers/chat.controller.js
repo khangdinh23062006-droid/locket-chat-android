@@ -1,4 +1,6 @@
 const db = require('../config/db');
+const { notify } = require('../chat-notifications');
+const {enqueue,wake}=require('../lib/outbox');
 
 // Lấy danh sách cuộc trò chuyện của user
 exports.getConversations = async (req, res) => {
@@ -37,40 +39,48 @@ exports.getConversations = async (req, res) => {
 
 // Tạo hoặc lấy phòng chat 1-1
 exports.getOrCreateDirectChat = async (req, res) => {
+    const userId = req.user.id;
+    const target = req.body?.targetUserId;
+    if (!Number.isSafeInteger(target) || target <= 0 || target === userId) {
+        return res.status(400).json({ success: false, message: 'Invalid target user ID.' });
+    }
+    let connection, locked = false, transaction = false;
+    const pair = 'orbit_direct_' + [userId, target].sort((a, b) => a - b).join('_');
     try {
-        const userId = req.user.id;
-        const { targetUserId } = req.body;
-
-        if (!targetUserId || targetUserId === userId) {
-            return res.status(400).json({ success: false, message: 'Invalid target user ID.' });
+        connection = await db.getConnection();
+        const [[lock]] = await connection.query('SELECT GET_LOCK(?, 5) AS acquired', [pair]);
+        locked = Number(lock.acquired) === 1;
+        if (!locked) return res.status(503).json({ success: false, message: 'Conversation is busy. Try again.' });
+        await connection.beginTransaction(); transaction = true;
+        const [users] = await connection.query('SELECT id FROM users WHERE id IN (?, ?)', [userId, target]);
+        if (users.length !== 2) {
+            await connection.rollback(); transaction = false;
+            return res.status(404).json({ success: false, message: 'User not found.' });
         }
-
-        // Tìm xem đã có conversation direct giữa 2 người chưa
-        const [existing] = await db.query(
+        const [existing] = await connection.query(
             `SELECT c.id FROM conversations c
-             JOIN conversation_members cm1 ON cm1.conversation_id = c.id AND cm1.user_id = ?
-             JOIN conversation_members cm2 ON cm2.conversation_id = c.id AND cm2.user_id = ?
-             WHERE c.type = 'DIRECT' LIMIT 1`,
-            [userId, targetUserId]
-        );
-
-        if (existing.length > 0) {
-            return res.status(200).json({ success: true, data: { conversationId: existing[0].id } });
+             JOIN conversation_members cm1 ON cm1.conversation_id=c.id AND cm1.user_id=?
+             JOIN conversation_members cm2 ON cm2.conversation_id=c.id AND cm2.user_id=?
+             WHERE c.type = 'DIRECT' ORDER BY c.id LIMIT 1`, [userId, target]);
+        if (existing.length) {
+            await connection.commit(); transaction = false;
+            return res.json({ success: true, data: { conversationId: existing[0].id } });
         }
-
-        // Tạo mới
-        const [result] = await db.query("INSERT INTO conversations (type) VALUES ('DIRECT')");
-        const convId = result.insertId;
-
-        await db.query(
+        const [result] = await connection.query("INSERT INTO conversations (type) VALUES ('DIRECT')");
+        await connection.query(
             'INSERT INTO conversation_members (conversation_id, user_id, role) VALUES (?, ?, ?), (?, ?, ?)',
-            [convId, userId, 'MEMBER', convId, targetUserId, 'MEMBER']
-        );
-
-        return res.status(201).json({ success: true, data: { conversationId: convId } });
+            [result.insertId, userId, 'MEMBER', result.insertId, target, 'MEMBER']);
+        await enqueue(connection,'conversation',result.insertId,'conversation_created:'+result.insertId,{members:[userId,target]});
+        await connection.commit(); transaction = false;
+        wake(req);
+        return res.status(201).json({ success: true, data: { conversationId: result.insertId } });
     } catch (error) {
-        console.error('GetOrCreateDirectChat error:', error);
+        if (transaction) await connection.rollback().catch(() => {});
+        console.error('Create direct chat:', error.code || error.name);
         return res.status(500).json({ success: false, message: 'Internal server error.' });
+    } finally {
+        if (locked) await connection.query('SELECT RELEASE_LOCK(?)', [pair]).catch(() => {});
+        if (connection) connection.release();
     }
 };
 
@@ -79,7 +89,7 @@ exports.createGroupChat = async (req, res) => {
     let connection;
     try {
         const userId = req.user.id;
-        const { title, memberIds } = req.body;
+        const { title, memberIds } = req.body || {};
 
         if (typeof title !== 'string' || !title.trim() || title.trim().length > 100 ||
             !Array.isArray(memberIds) || memberIds.length === 0 ||
@@ -122,13 +132,13 @@ exports.createGroupChat = async (req, res) => {
             }
         }
 
+        await enqueue(connection,'conversation',convId,'conversation_created:'+convId,{members:[userId,...members]});
         await connection.commit();
-        const io = req.app.get('io');
-        if (io) for (const id of [userId, ...members]) io.to(`user_${id}`).emit('conversation_changed');
+        wake(req);
 
         return res.status(201).json({ success: true, data: { conversationId: convId, title } });
     } catch (error) {
-        if (connection) await connection.rollback();
+        if (connection) await connection.rollback().catch(() => {});
         console.error('CreateGroupChat error:', error);
         return res.status(500).json({ success: false, message: 'Internal server error.' });
     } finally { if (connection) connection.release(); }
@@ -136,126 +146,131 @@ exports.createGroupChat = async (req, res) => {
 
 // Lấy tin nhắn trong cuộc trò chuyện
 exports.getMessages = async (req, res) => {
+    const conversationId = Number(req.params.conversationId);
+    const { afterId, limit } = req.query || {};
+    const after = afterId === undefined ? 0 : Number(afterId);
+    const pageSize = limit === undefined ? null : Number(limit);
+    if (!Number.isSafeInteger(conversationId) || conversationId <= 0 ||
+        !Number.isSafeInteger(after) || after < 0 ||
+        (pageSize !== null && (!Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100))) {
+        return res.status(400).json({ success: false, message: 'Invalid conversation or pagination.' });
+    }
     try {
-        const { conversationId } = req.params;
-        const userId = req.user.id;
-
-        // Kiểm tra quyền truy cập phòng chat
-        const [check] = await db.query(
-            'SELECT 1 FROM conversation_members WHERE conversation_id = ? AND user_id = ?',
-            [conversationId, userId]
-        );
-        if (check.length === 0) {
-            return res.status(403).json({ success: false, message: 'You are not a member of this conversation.' });
-        }
-
-        const [messages] = await db.query(
+        const [members] = await db.query('SELECT 1 FROM conversation_members WHERE conversation_id = ? AND user_id = ?',
+            [conversationId, req.user.id]);
+        if (!members.length) return res.status(403).json({ success: false, message: 'Not a conversation member.' });
+        const params = [conversationId, after];
+        if (pageSize !== null) params.push(pageSize + 1);
+        const [rows] = await db.query(
             `SELECT m.id, m.conversation_id, m.sender_id, m.message_type, m.content,
-                    m.file_url, m.file_name, m.file_size, m.created_at,
-                    u.full_name as sender_name, u.avatar_url as sender_avatar
-             FROM messages m
-             JOIN users u ON u.id = m.sender_id
-             WHERE m.conversation_id = ?
-             ORDER BY m.created_at ASC`,
-            [conversationId]
-        );
-
-        return res.status(200).json({ success: true, data: messages });
+                    m.file_url, m.file_name, m.file_size, m.created_at,m.edited_at,m.deleted_at,
+                    u.full_name AS sender_name, u.avatar_url AS sender_avatar
+             FROM messages m JOIN users u ON u.id=m.sender_id
+             WHERE m.conversation_id=? AND m.id>? ORDER BY m.id ASC${pageSize === null ? '' : ' LIMIT ?'}`, params);
+        const data = pageSize === null ? rows : rows.slice(0, pageSize);
+        const page = pageSize === null ? {} : {
+            hasMore: rows.length > pageSize, nextAfterId: data.length ? data[data.length - 1].id : after
+        };
+        return res.json({ success: true, data, ...page });
     } catch (error) {
-        console.error('GetMessages error:', error);
+        console.error('Get messages:', error.code || error.name);
         return res.status(500).json({ success: false, message: 'Internal server error.' });
     }
 };
 
 // Gửi tin nhắn (Text, Image, Video, Audio, File)
 exports.sendMessage = async (req, res) => {
-    let keepUpload = false;
-    try {
-        const { conversationId, content, messageType, clientMessageId, fileUrl: bodyFileUrl, fileName: bodyFileName } = req.body;
-        const userId = req.user.id;
-
-        const [membership] = await db.query(
-            'SELECT 1 FROM conversation_members WHERE conversation_id = ? AND user_id = ?',
-            [conversationId, userId]);
-        if (!membership.length) return res.status(403).json({ success: false, message: 'Not a conversation member.' });
-        const allowedTypes = ['TEXT', 'IMAGE', 'VIDEO', 'AUDIO', 'FILE', 'MOMENT'];
-        if (clientMessageId && (typeof clientMessageId !== 'string' || !/^[0-9a-f-]{36}$/i.test(clientMessageId))) {
-            return res.status(400).json({ success: false, message: 'Invalid client message ID.' });
-        }
-        if (!allowedTypes.includes(messageType || 'TEXT') ||
-            ((messageType || 'TEXT') === 'TEXT' && (typeof content !== 'string' || !content.trim())) ||
-            (['IMAGE', 'VIDEO', 'AUDIO', 'FILE'].includes(messageType) && !req.file)) {
-            return res.status(400).json({ success: false, message: 'Invalid message content or attachment.' });
-        }
-
-        let type = messageType || 'TEXT';
-        let fileUrl = bodyFileUrl || null;
-        let fileName = bodyFileName || null;
-        let fileSize = null;
-
-        if (req.file) {
-            fileUrl = `/uploads/${req.file.filename}`;
-            fileName = req.file.originalname;
-            fileSize = req.file.size;
-        }
-
-        const [result] = await db.query(
-            `INSERT INTO messages (conversation_id, sender_id, message_type, content, file_url, file_name, file_size, client_message_id)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)`,
-            [conversationId, userId, type, content || null, fileUrl, fileName, fileSize, clientMessageId || null]
-        );
-
-        const newMsgId = result.insertId;
-
-        // Lấy thông tin tin nhắn vừa tạo để trả về
-        const [savedMsg] = await db.query(
-            `SELECT m.*, u.full_name as sender_name, u.avatar_url as sender_avatar
-             FROM messages m JOIN users u ON u.id = m.sender_id
-             WHERE m.id = ?`,
-            [newMsgId]
-        );
-
-        keepUpload = !!req.file && savedMsg[0].file_url === `/uploads/${req.file.filename}`;
-
-        if (Number(savedMsg[0].conversation_id) !== Number(conversationId)) {
+    let connection, transaction = false, keepUpload = false;
+    const { conversationId: rawId, content, messageType = 'TEXT', clientMessageId, fileUrl, fileName } = req.body || {};
+    const conversationId = Number(rawId);
+    const userId = req.user.id;
+    async function replay() {
+        const [rows] = await db.query('SELECT m.*, u.full_name AS sender_name, u.avatar_url AS sender_avatar FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.sender_id=? AND m.client_message_id=?',
+            [userId, clientMessageId]);
+        if (!rows.length) throw new Error('Duplicate message could not be loaded');
+        if (Number(rows[0].conversation_id) !== conversationId) {
             return res.status(409).json({ success: false, message: 'Client message ID belongs to another conversation.' });
         }
-
-        // Cập nhật updated_at cho conversation
-        await db.query('UPDATE conversations SET updated_at = NOW() WHERE id = ?', [conversationId]);
-
-        // Emit from the server after persistence. Clients must not relay arbitrary messages.
-        const [members] = await db.query('SELECT user_id FROM conversation_members WHERE conversation_id = ?', [conversationId]);
-        const io = req.app.get('io');
-        if (io) for (const member of members) {
-            io.to(`user_${member.user_id}`).emit('new_message', savedMsg[0]);
-            io.to(`user_${member.user_id}`).emit('conversation_changed');
+        return res.json({ success: true, data: rows[0] });
+    }
+    try {
+        if (!Number.isSafeInteger(conversationId) || conversationId <= 0 ||
+            !['TEXT', 'IMAGE', 'VIDEO', 'AUDIO', 'FILE', 'MOMENT'].includes(messageType) ||
+            (clientMessageId !== undefined && (typeof clientMessageId !== 'string' ||
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clientMessageId))) ||
+            (content !== undefined && content !== null && (typeof content !== 'string' || Buffer.byteLength(content, 'utf8') > 65535)) ||
+            (messageType === 'TEXT' && (typeof content !== 'string' || !content.trim())) ||
+            (['IMAGE', 'VIDEO', 'AUDIO', 'FILE'].includes(messageType) && !req.file) ||
+            (req.file && ['IMAGE', 'VIDEO', 'AUDIO'].includes(messageType) &&
+                !req.file.mimetype.startsWith(messageType.toLowerCase() + '/')) ||
+            (fileName != null && (typeof fileName !== 'string' || fileName.length > 255)) ||
+            (req.file && (req.file.originalname.length > 255 || messageType==='MOMENT')) ||
+            (fileUrl != null && (typeof fileUrl !== 'string' || fileUrl.length > 255))) {
+            return res.status(400).json({ success: false, message: 'Invalid message content or attachment.' });
         }
-
-        const recipients = members.map(m => m.user_id).filter(id => Number(id) !== Number(userId));
-        req.app.locals?.pushChat?.(recipients, savedMsg[0]).catch(e => console.warn('Chat push:', e.code || e.name));
-        return res.status(201).json({ success: true, data: savedMsg[0] });
+        connection = await db.getConnection();
+        await connection.beginTransaction(); transaction = true;
+        await connection.query('SELECT id FROM conversations WHERE id=? FOR UPDATE',[conversationId]);
+        const [membership] = await connection.query(
+            'SELECT 1 FROM conversation_members WHERE conversation_id = ? AND user_id = ?', [conversationId, userId]);
+        if (!membership.length) {
+            await connection.rollback(); transaction = false;
+            return res.status(403).json({ success: false, message: 'Not a conversation member.' });
+        }
+        if (messageType==='MOMENT' && fileUrl && !req.file) {
+            const [photos]=await connection.query(
+                `SELECT 1 FROM locket_moments lm WHERE lm.image_url=? AND (lm.sender_id=? OR EXISTS(SELECT 1 FROM friendships f WHERE f.user_id=? AND f.friend_id=lm.sender_id AND f.status='ACCEPTED'))
+                 UNION ALL SELECT 1 FROM meetups m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id WHERE CONCAT('/api/meetups/',m.id,'/image')=? AND cm.user_id=? LIMIT 1`,
+                [fileUrl,userId,userId,fileUrl,userId]);
+            if(!photos.length){await connection.rollback();transaction=false;return res.status(403).json({success:false,message:'Image is not available to this account.'});}
+        }
+        let result;
+        try {
+            [result] = await connection.query(
+                `INSERT INTO messages (conversation_id, sender_id, message_type, content, file_url, file_name, file_size, client_message_id)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                [conversationId, userId, messageType, content || null,
+                    req.file ? '/uploads/' + req.file.filename : fileUrl || null,
+                    req.file ? req.file.originalname : fileName || null,
+                    req.file ? req.file.size : null, clientMessageId || null]);
+        } catch (error) {
+            if (error.code !== 'ER_DUP_ENTRY' || !clientMessageId) throw error;
+            await connection.rollback(); transaction = false;
+            connection.release(); connection = null;
+            return await replay(); // Unique key handles concurrent retries; no second broadcast/push.
+        }
+        const [messages] = await connection.query(
+            'SELECT m.*, u.full_name AS sender_name, u.avatar_url AS sender_avatar FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?',
+            [result.insertId]);
+        await connection.query('UPDATE conversations SET updated_at=NOW() WHERE id=?', [conversationId]);
+        const [members] = await connection.query('SELECT user_id FROM conversation_members WHERE conversation_id=?', [conversationId]);
+        await enqueue(connection,'chat',result.insertId,'chat:'+result.insertId);
+        keepUpload = !!req.file;
+        await connection.commit(); transaction = false;
+        wake(req);
+        return res.status(201).json({ success: true, data: messages[0] });
     } catch (error) {
-        console.error('SendMessage error:', error);
+        if (transaction) await connection.rollback().catch(() => {});
+        console.error('Send message:', error.code || error.name);
         return res.status(500).json({ success: false, message: 'Internal server error.' });
     } finally {
-        // Failed requests and idempotent retries must not leave unused attachments.
-        if (req.file && !keepUpload) require('node:fs').unlink(req.file.path, () => {});
+        if (connection) connection.release();
+        if (req.file && !keepUpload) {
+            await require('node:fs/promises').unlink(req.file.path).catch(() => {});
+        }
     }
 };
 
 exports.markRead = async (req, res) => {
     try {
         const conversationId = Number(req.params.conversationId);
-        const messageId = Number(req.body.messageId);
-        if (!Number.isInteger(messageId) || messageId <= 0) return res.status(400).json({ success: false });
+        const messageId = Number(req.body?.messageId);
+        if (!Number.isSafeInteger(conversationId) || conversationId <= 0 || !Number.isSafeInteger(messageId) || messageId <= 0) return res.status(400).json({ success: false });
         const [result] = await db.query(
             'UPDATE conversation_members SET last_read_message_id = GREATEST(last_read_message_id, ?) WHERE conversation_id = ? AND user_id = ? AND EXISTS (SELECT 1 FROM messages WHERE id = ? AND conversation_id = ?)',
             [messageId, conversationId, req.user.id, messageId, conversationId]);
         if (!result.affectedRows) return res.status(403).json({ success: false });
-        const io = req.app.get('io');
-        if (io) io.to(`user_${req.user.id}`).emit('conversation_changed');
+        notify(req, [req.user.id]);
         res.json({ success: true });
     } catch (error) {
         console.error('MarkRead error:', error);

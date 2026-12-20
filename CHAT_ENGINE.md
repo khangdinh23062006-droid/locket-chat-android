@@ -14,6 +14,8 @@
 
 ## Cập nhật database và chạy
 
+Backend hiện có lệnh `npm run db:setup` cho database mới và `npm run db:migrate` cho database đã có. Các lệnh theo dõi migration, nhận diện phần chat đã được thêm thủ công và cập nhật cả bảng vị trí/hẹn gặp/push. Ưu tiên hướng dẫn tại [backend/README.md](backend/README.md); phần SOURCE SQL bên dưới dành cho cách triển khai cũ.
+
 Database mới: dùng `backend/database/schema.sql` như hướng dẫn cũ.
 
 **Database đã tồn tại phải chạy migration một lần trước khi dùng server mới:**

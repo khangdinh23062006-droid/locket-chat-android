@@ -4,9 +4,11 @@ const db = require('../config/db');
 
 exports.register = async (req, res) => {
     try {
-        const { phoneNumber, password, fullName } = req.body;
+        const { phoneNumber, password, fullName } = req.body || {};
 
-        if (!phoneNumber || !password || !fullName) {
+        if (typeof phoneNumber !== 'string' || !/^[0-9]{10,15}$/.test(phoneNumber) ||
+            typeof password !== 'string' || password.length < 6 || Buffer.byteLength(password, 'utf8') > 72 ||
+            typeof fullName !== 'string' || !fullName.trim() || fullName.trim().length > 100) {
             return res.status(400).json({ success: false, message: 'Please provide phone number, password, and full name.' });
         }
 
@@ -23,7 +25,7 @@ exports.register = async (req, res) => {
         // Insert new user
         const [result] = await db.query(
             'INSERT INTO users (phone_number, password_hash, full_name) VALUES (?, ?, ?)',
-            [phoneNumber, passwordHash, fullName]
+            [phoneNumber, passwordHash, fullName.trim()]
         );
 
         const userId = result.insertId;
@@ -42,16 +44,17 @@ exports.register = async (req, res) => {
             }
         });
     } catch (error) {
-        console.error('Register error:', error);
+        if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ success: false, message: 'Phone number is already registered.' });
+        console.error('Register error:', error.code || error.name);
         return res.status(500).json({ success: false, message: 'Internal server error.' });
     }
 };
 
 exports.login = async (req, res) => {
     try {
-        const { phoneNumber, password } = req.body;
+        const { phoneNumber, password } = req.body || {};
 
-        if (!phoneNumber || !password) {
+        if (typeof phoneNumber !== 'string' || !/^[0-9]{10,15}$/.test(phoneNumber) || typeof password !== 'string' || !password || Buffer.byteLength(password, 'utf8') > 72) {
             return res.status(400).json({ success: false, message: 'Please provide phone number and password.' });
         }
 

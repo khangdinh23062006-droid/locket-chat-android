@@ -24,7 +24,7 @@ public class WidgetPhotoActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.photo_sender)).setText(LocketWidgetProvider.field(moment, "sender_name"));
         ((TextView) findViewById(R.id.photo_caption)).setText(LocketWidgetProvider.field(moment, "caption"));
         ImageView image = findViewById(R.id.photo);
-        Glide.with(this).load(ApiClient.resolveUrl(moment.get("image_url").getAsString()))
+        Glide.with(this).load(ApiClient.imageModel(moment.get("image_url").getAsString(), LocketWidgetProvider.session(this).getString("token", null)))
                 .diskCacheStrategy(DiskCacheStrategy.DATA).fitCenter().error(R.drawable.ic_orbit).into(image);
     }
 

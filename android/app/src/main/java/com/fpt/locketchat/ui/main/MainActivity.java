@@ -308,7 +308,7 @@ public class MainActivity extends AppCompatActivity {
                                 System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS));
                     } catch (java.time.DateTimeException ignored) {}
                 }
-                Glide.with(MainActivity.this).load(ApiClient.resolveUrl(data.get("image_url").getAsString()))
+                Glide.with(MainActivity.this).load(ApiClient.imageModel(data.get("image_url").getAsString()))
                         .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit).centerCrop().into(image);
             }
             @Override public void onFailure(Call<JsonObject> call, Throwable error) {
@@ -664,7 +664,7 @@ public class MainActivity extends AppCompatActivity {
             fullUrl = ApiClient.BASE_URL.replace("/api/", "") + fullUrl;
         }
         Glide.with(MainActivity.this)
-                .load(fullUrl)
+                .load(ApiClient.imageModel(fullUrl))
                 .placeholder(R.drawable.ic_launcher_foreground)
                 .error(R.drawable.ic_launcher_foreground)
                 .into(ivHistoryThumb);

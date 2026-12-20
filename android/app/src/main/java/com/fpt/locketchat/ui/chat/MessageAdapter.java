@@ -212,7 +212,7 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
             String fullUrl = ApiClient.resolveUrl(msg.getFileUrl());
             Glide.with(context)
-                    .load(fullUrl)
+                    .load(ApiClient.imageModel(fullUrl))
                     .placeholder(R.drawable.ic_launcher_foreground)
                     .into(ivImage);
         }
@@ -242,7 +242,7 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     player = next; playingId = msg.getId(); playingLabel = tvFileName;
                     tvFileName.setText("Đang tải âm thanh…");
                     try {
-                        next.setDataSource(fullUrl);
+                        next.setDataSource(context, Uri.parse(fullUrl), ApiClient.mediaHeaders(fullUrl));
                         next.setOnPreparedListener(mp -> {
                             if (player == mp) { mp.start(); tvFileName.setText("■ Dừng tin nhắn thoại"); }
                         });
@@ -273,8 +273,12 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         return true;
                     });
                     dialog.show();
-                    videoView.setVideoURI(Uri.parse(fullUrl));
+                    videoView.setVideoURI(Uri.parse(fullUrl), ApiClient.mediaHeaders(fullUrl));
                     videoView.setOnPreparedListener(mp -> videoView.start());
+                    return;
+                }
+                if (context instanceof android.app.Activity) {
+                    AttachmentViewer.open((android.app.Activity) context, fullUrl, msg.getFileName());
                     return;
                 }
                 browserIntent.setData(Uri.parse(fullUrl));

@@ -1,0 +1,69 @@
+CREATE TABLE IF NOT EXISTS space_documents (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ space_id INT NOT NULL,
+ uploader_id INT NOT NULL,
+ storage_name VARCHAR(255) NOT NULL,
+ file_name VARCHAR(255) NOT NULL,
+ file_size BIGINT NOT NULL,
+ mime_type VARCHAR(255) NOT NULL,
+ created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+ FOREIGN KEY (space_id) REFERENCES spaces(id) ON DELETE CASCADE,
+ FOREIGN KEY (uploader_id) REFERENCES users(id),
+ INDEX idx_space_doc (space_id,id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS space_events (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ space_id INT NOT NULL,
+ creator_id INT NOT NULL,
+ title VARCHAR(100) NOT NULL,
+ place VARCHAR(200) NOT NULL DEFAULT '',
+ starts_at DATETIME(3) NOT NULL,
+ ends_at DATETIME(3) NOT NULL,
+ created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+ FOREIGN KEY (space_id) REFERENCES spaces(id) ON DELETE CASCADE,
+ FOREIGN KEY (creator_id) REFERENCES users(id),
+ INDEX idx_space_event (space_id,starts_at)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS space_polls (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ space_id INT NOT NULL,
+ creator_id INT NOT NULL,
+ question VARCHAR(500) NOT NULL,
+ ends_at DATETIME(3) NULL,
+ closed_at DATETIME(3) NULL,
+ created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+ FOREIGN KEY (space_id) REFERENCES spaces(id) ON DELETE CASCADE,
+ FOREIGN KEY (creator_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS space_poll_options (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ poll_id INT NOT NULL,
+ label VARCHAR(200) NOT NULL,
+ UNIQUE KEY uq_poll_option (id,poll_id),
+ FOREIGN KEY (poll_id) REFERENCES space_polls(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS space_poll_votes (
+ poll_id INT NOT NULL,
+ user_id INT NOT NULL,
+ option_id INT NOT NULL,
+ PRIMARY KEY (poll_id,user_id),
+ FOREIGN KEY (poll_id) REFERENCES space_polls(id) ON DELETE CASCADE,
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY (option_id,poll_id) REFERENCES space_poll_options(id,poll_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS space_tasks (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ space_id INT NOT NULL,
+ creator_id INT NOT NULL,
+ assignee_id INT NULL,
+ title VARCHAR(100) NOT NULL,
+ description VARCHAR(2000) NOT NULL DEFAULT '',
+ status ENUM('TODO','IN_PROGRESS','DONE') NOT NULL DEFAULT 'TODO',
+ due_at DATETIME(3) NULL,
+ updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+ created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+ FOREIGN KEY (space_id) REFERENCES spaces(id) ON DELETE CASCADE,
+ FOREIGN KEY (creator_id) REFERENCES users(id),
+ FOREIGN KEY (assignee_id) REFERENCES users(id) ON DELETE SET NULL,
+ INDEX idx_space_task (space_id,id)
+) ENGINE=InnoDB;

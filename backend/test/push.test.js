@@ -34,3 +34,19 @@ test('photo push targets accepted friends and drops only invalid device registra
     assert.equal(delivered[1].data.image, '/uploads/a.jpg');
     assert.deepEqual(Array.from(queries.at(-1)[1]), ['old', 7]);
 });
+
+test('temporary FCM failures propagate to the persistent retry worker', async () => {
+    const queries=[];
+    const db={query:async(sql,args)=>{queries.push({sql,args});return [[{user_id:7,token:'retry-token'}]];}};
+    const router={use(){},put(){},delete(){}};
+    const modules={
+        express:{Router:()=>router},'./config/db':db,'./middlewares/auth.middleware':()=>{},
+        'firebase-admin/app':{initializeApp(){},applicationDefault(){}},
+        'firebase-admin/messaging':{getMessaging:()=>({sendEach:async()=>({responses:[{error:{code:'messaging/server-unavailable'}}]})})}
+    };
+    const sandbox={require:key=>modules[key],module:{},console,process:{env:{ORBIT_PUSH_ENABLED:'true'}}};
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/push.js'),'utf8'),sandbox);
+    const app={use(){},locals:{}};sandbox.module.exports(app);
+    await assert.rejects(app.locals.pushChat([7],{id:9,conversation_id:3,sender_name:'A'}),{code:'messaging/server-unavailable'});
+    assert.ok(!queries.some(q=>q.sql.startsWith('DELETE')));
+});

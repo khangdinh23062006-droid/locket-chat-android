@@ -1,6 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const db = require('./config/db');
+const {enqueue,wake}=require('./lib/outbox');
 const auth = require('./middlewares/auth.middleware');
 const path = require('path');
 const crypto = require('crypto');
@@ -69,28 +70,23 @@ router.post('/', upload.single('image'), async (req, res) => {
             `SELECT m.*, u.full_name AS sender_name, u.avatar_url AS sender_avatar
              FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.id=?`, [messageResult.insertId]);
         await connection.query('UPDATE conversations SET updated_at=NOW() WHERE id=?', [conversation]);
+        await enqueue(connection,'chat',messageResult.insertId,'chat:'+messageResult.insertId);
         await connection.commit();
         keep = true;
         res.status(201).json({id: result.insertId});
-        try {
-            const [members] = await db.query('SELECT user_id FROM conversation_members WHERE conversation_id=?', [conversation]);
-            const io = req.app.get('io');
-            if (io) for (const member of members) {
-                io.to(`user_${member.user_id}`).emit('new_message', messages[0]);
-                io.to(`user_${member.user_id}`).emit('conversation_changed');
-            }
-            if (req.app.locals.pushChat) {
-                await req.app.locals.pushChat(members.map(member => member.user_id)
-                    .filter(id => Number(id) !== Number(req.user.id)), messages[0]);
-            }
-        } catch (error) { console.warn('Meetup notification:', error.code); }
+        wake(req);
     } catch (error) {
         if (connection) await connection.rollback().catch(() => {});
         if (error.code === 'ER_DUP_ENTRY') {
-            const [existing] = await db.query(
-                'SELECT id FROM meetups WHERE creator_id=? AND client_request_id=?',
-                [req.user.id, req.body.clientRequestId]);
-            if (existing.length) return res.status(200).json({id: existing[0].id});
+            try {
+                const [existing] = await db.query(
+                    'SELECT m.id, m.conversation_id FROM meetups m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id WHERE m.creator_id=? AND m.client_request_id=? AND cm.user_id=?',
+                    [req.user.id, req.body.clientRequestId, req.user.id]);
+                if (existing.length) {
+                    if (Number(existing[0].conversation_id) !== Number(req.body.conversationId)) return res.sendStatus(409);
+                    return res.status(200).json({id: existing[0].id});
+                }
+            } catch (lookupError) { console.error('Meetup retry lookup:', lookupError.code); }
         }
         console.error('Create meetup:', error.code); if (!res.headersSent) res.sendStatus(500);
     } finally {

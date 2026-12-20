@@ -25,7 +25,7 @@ test('meetup creation checks membership and commits chat message together', asyn
         req.file = {mimetype:'image/jpeg', filename:'test.jpg', path:'test.jpg'}; next();
     }};
     const module = {exports:{}};
-    const fakeRequire = key => key === './config/db' ? db
+    const fakeRequire = key => key === './lib/outbox' ? require('../src/lib/outbox') : key === './config/db' ? db
         : key === './middlewares/auth.middleware' ? (req,res,next) => {req.user={id:1}; next();}
         : key === 'multer' ? Object.assign(() => middleware, {diskStorage: () => ({})})
         : key === 'fs' ? {unlink: (p, callback) => callback(), mkdirSync: () => {}} : require(key);
@@ -50,7 +50,7 @@ test('meetup image and responses are unavailable outside the conversation', asyn
     const db = {query: async () => [[]]};
     const middleware = {single: () => (req,res,next) => next()};
     const module = {exports:{}};
-    const mock = key => key === './config/db' ? db
+    const mock = key => key === './lib/outbox' ? require('../src/lib/outbox') : key === './config/db' ? db
         : key === './middlewares/auth.middleware' ? (req,res,next) => {req.user={id:99}; next();}
         : key === 'multer' ? Object.assign(() => middleware, {diskStorage: () => ({})})
         : key === 'fs' ? {unlink: (p, cb) => cb(), mkdirSync: () => {}} : require(key);

@@ -48,7 +48,7 @@ public class ConversationAdapter extends RecyclerView.Adapter<ConversationAdapte
         holder.tvName.setText(conv.getDisplayName());
         holder.tvLastMessage.setText(MessageFormat.preview(conv.getLastMessageType(), conv.getLastMessage()));
         holder.tvTime.setText(MessageFormat.time(conv.getLastMessageTime()));
-        Glide.with(context).load(ApiClient.resolveUrl(conv.getDisplayAvatar()))
+        Glide.with(context).load(ApiClient.imageModel(conv.getDisplayAvatar()))
                 .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit)
                 .circleCrop().into(holder.ivAvatar);
         holder.tvUnread.setVisibility(conv.getUnreadCount() > 0 ? View.VISIBLE : View.GONE);

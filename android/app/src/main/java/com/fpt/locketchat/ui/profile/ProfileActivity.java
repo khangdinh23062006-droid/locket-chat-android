@@ -69,7 +69,7 @@ public class ProfileActivity extends AppCompatActivity {
                         tvProfileName.setText(data.get("full_name").getAsString());
                         tvProfilePhone.setText(data.get("phone_number").getAsString());
                         if (data.has("avatar_url") && !data.get("avatar_url").isJsonNull()) {
-                            Glide.with(ProfileActivity.this).load(ApiClient.resolveUrl(data.get("avatar_url").getAsString()))
+                            Glide.with(ProfileActivity.this).load(ApiClient.imageModel(data.get("avatar_url").getAsString()))
                                     .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit).circleCrop()
                                     .into((ImageView) findViewById(R.id.ivProfileAvatar));
                         }

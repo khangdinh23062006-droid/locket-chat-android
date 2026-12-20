@@ -59,6 +59,13 @@ public final class ChatRepository implements ChatDataSource {
                     if (message.getConversationId() == conversationId) post(() -> accept(Collections.singletonList(message)));
                 } catch (RuntimeException ignored) {}
             });
+            socket.on("message_updated", args -> {
+                if (args.length == 0) return;
+                try {
+                    Message message = gson.fromJson(args[0].toString(), Message.class);
+                    if (message.getConversationId() == conversationId) post(() -> accept(Collections.singletonList(message)));
+                } catch (RuntimeException ignored) {}
+            });
             socket.connect();
         } catch (Exception e) { listener.connection(false); }
         refresh();

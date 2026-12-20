@@ -20,17 +20,25 @@ public class ApiClient {
 
     public static String resolveUrl(String path) {
         if (path == null || path.isEmpty()) return null;
-        return path.startsWith("http://") || path.startsWith("https://") ? path : getBaseHost() + path;
+        return path.startsWith("http://") || path.startsWith("https://") ? path : getBaseHost() + (path.startsWith("/") ? path : "/" + path);
     }
 
-    public static Object imageModel(String path) {
+    public static Object imageModel(String path) { return imageModel(path, authToken); }
+
+    public static Object imageModel(String path, String token) {
         String url = resolveUrl(path);
-        if (url != null && path != null && path.startsWith("/api/meetups/") && authToken != null) {
+        if (url != null && url.startsWith(getBaseHost() + "/") && token != null) {
             return new com.bumptech.glide.load.model.GlideUrl(url,
                     new com.bumptech.glide.load.model.LazyHeaders.Builder()
-                            .addHeader("Authorization", "Bearer " + authToken).build());
+                            .addHeader("Authorization", "Bearer " + token).build());
         }
         return url;
+    }
+
+    public static java.util.Map<String,String> mediaHeaders(String url) {
+        if (url != null && url.startsWith(getBaseHost() + "/") && authToken != null)
+            return java.util.Collections.singletonMap("Authorization", "Bearer " + authToken);
+        return java.util.Collections.emptyMap();
     }
 
     private static Retrofit retrofit = null;

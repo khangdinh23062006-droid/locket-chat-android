@@ -1,20 +1,17 @@
 const jwt = require('jsonwebtoken');
 
-const verifyToken = (req, res, next) => {
-    const authHeader = req.headers['authorization'];
-    if (!authHeader) {
+module.exports = (req, res, next) => {
+    const header = req.headers.authorization;
+    if (typeof header !== 'string' || !header.trim()) {
         return res.status(401).json({ success: false, message: 'Access denied. No token provided.' });
     }
-
-    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : authHeader;
-
+    const token = header.startsWith('Bearer ') ? header.slice(7) : header;
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'locket_chat_super_secret_jwt_key_2026');
-        req.user = decoded;
+        const user = jwt.verify(token, process.env.JWT_SECRET || 'locket_chat_super_secret_jwt_key_2026');
+        if (!user || !Number.isSafeInteger(user.id) || user.id <= 0) throw new Error('Invalid account');
+        req.user = user;
         next();
-    } catch (err) {
-        return res.status(403).json({ success: false, message: 'Invalid or expired token.' });
+    } catch (error) {
+        res.status(403).json({ success: false, message: 'Invalid or expired token.' });
     }
 };
-
-module.exports = verifyToken;
