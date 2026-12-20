@@ -20,6 +20,16 @@
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginStart="8dp" android:text="@string/chat_group" android:textAllCaps="false"
                 android:textColor="@color/orbit_primary" app:strokeColor="@color/orbit_outline" app:cornerRadius="16dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnSearchFriends"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="8dp" android:text="@string/search_add_friend" android:textAllCaps="false"
+                android:textColor="@color/orbit_primary" app:strokeColor="@color/orbit_outline" app:cornerRadius="16dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnFriendRequests"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="8dp" android:text="@string/friend_requests" android:textAllCaps="false"
+                android:textColor="@color/orbit_primary" app:strokeColor="@color/orbit_outline" app:cornerRadius="16dp" />
             <com.google.android.material.button.MaterialButton android:id="@+id/btnRefreshChats"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"

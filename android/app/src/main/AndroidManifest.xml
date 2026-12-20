@@ -41,17 +41,31 @@
         </provider>
         <activity android:name=".ui.meetups.MeetupsActivity" android:exported="false" android:theme="@style/Theme.Orbit.Chat" />
 
-        <!-- Splash / Login Activity -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.profile-files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/profile_file_paths" />
+        </provider>
+
         <activity
-            android:name=".ui.auth.LoginActivity"
+            android:name=".ui.auth.SplashActivity"
             android:exported="true"
-            android:theme="@style/Theme.Orbit.Auth"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@style/Theme.Orbit.Auth">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Orbit.Auth"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Main Screen (Camera / Locket & Conversations) -->
         <activity
@@ -70,6 +84,7 @@
         <activity
             android:name=".ui.profile.ProfileActivity"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize" />
 
         <activity android:name=".widget.WidgetPhotoActivity" android:exported="false" />

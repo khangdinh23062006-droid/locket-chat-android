@@ -34,17 +34,35 @@
                 </androidx.cardview.widget.CardView>
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:layout_marginStart="16dp" android:orientation="vertical">
-                    <TextView android:id="@+id/tvProfileName" android:layout_width="match_parent"
+                    <EditText android:id="@+id/tvProfileName" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="25sp"
-                        android:fontFamily="serif" android:maxLines="2" android:ellipsize="end" />
+                        android:fontFamily="serif" android:maxLines="2" android:ellipsize="end"
+                        android:background="@android:color/transparent" android:singleLine="true"
+                        android:inputType="textCapWords" android:padding="0dp" />
                     <TextView android:id="@+id/tvProfilePhone" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="6dp"
                         android:textColor="#D1E2D9" android:textSize="14sp" />
+                    <TextView android:id="@+id/tvProfileJoined" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="5dp"
+                        android:textColor="#D1E2D9" android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="24dp" android:text="@string/profile_card_caption"
                 android:textColor="#D1E2D9" android:textSize="13sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnChooseAvatar"
+                android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+                android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp"
+                android:text="@string/profile_choose_avatar" android:textAllCaps="false"
+                android:textSize="12sp" app:cornerRadius="14dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnCaptureAvatar"
+                android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+                android:layout_marginStart="6dp" android:insetTop="0dp" android:insetBottom="0dp"
+                android:text="@string/profile_capture_avatar" android:textAllCaps="false"
+                android:textSize="12sp" app:cornerRadius="14dp" />
         </LinearLayout>
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -73,7 +91,7 @@
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="6dp" android:text="@string/profile_settings_caption"
             android:textColor="@color/orbit_muted" android:textSize="14sp" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnToggleLanguage"
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSelectLanguage"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="16dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:text="@string/profile_change_language"

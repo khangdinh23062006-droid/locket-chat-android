@@ -66,6 +66,15 @@ public interface ApiService {
     @POST("users/friends")
     Call<JsonObject> addFriend(@Body JsonObject body);
 
+    @GET("users/friends/requests")
+    Call<JsonObject> getFriendRequests();
+
+    @POST("users/friends/requests")
+    Call<JsonObject> sendFriendRequest(@Body JsonObject body);
+
+    @POST("users/friends/requests/{userId}/{action}")
+    Call<JsonObject> respondFriendRequest(@Path("userId") int userId, @Path("action") String action);
+
     @PUT("users/profile")
     Call<JsonObject> updateProfile(@Body JsonObject body);
 
@@ -73,7 +82,8 @@ public interface ApiService {
     @PUT("users/profile")
     Call<JsonObject> updateProfile(
             @Part MultipartBody.Part avatar,
-            @Part("bio") RequestBody bio
+            @Part("bio") RequestBody bio,
+            @Part("fullName") RequestBody fullName
     );
 
     // Chat
