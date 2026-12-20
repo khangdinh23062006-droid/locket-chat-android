@@ -63,6 +63,9 @@ public interface ApiService {
     @GET("users/friends")
     Call<JsonObject> getFriends();
 
+    @POST("users/friends")
+    Call<JsonObject> addFriend(@Body JsonObject body);
+
     @GET("users/friends/requests")
     Call<JsonObject> getFriendRequests();
 
