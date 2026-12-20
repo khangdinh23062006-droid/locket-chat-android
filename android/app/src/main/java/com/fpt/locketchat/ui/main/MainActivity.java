@@ -1,7 +1,6 @@
 package com.fpt.locketchat.ui.main;
 
 import android.Manifest;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -43,7 +42,6 @@ import com.fpt.locketchat.data.model.Conversation;
 import com.fpt.locketchat.data.model.Moment;
 import com.fpt.locketchat.ui.profile.ProfileActivity;
 import com.fpt.locketchat.utils.FileUtils;
-import com.fpt.locketchat.utils.LocaleUtils;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -63,8 +61,6 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity {
-
-    @Override protected void attachBaseContext(Context base) { super.attachBaseContext(LocaleUtils.apply(base)); }
 
     // Views Container
     private RelativeLayout layoutCameraMode, layoutMomentsMode;
@@ -950,8 +946,6 @@ public class MainActivity extends AppCompatActivity {
         androidx.fragment.app.Fragment fragment = getSupportFragmentManager().findFragmentByTag("recent_chats");
         if (fragment instanceof RecentChatsFragment) ((RecentChatsFragment) fragment).refresh();
     }
-
-    public void refreshFriendsCount() { loadFriendsCount(); }
 
     private void loadFriendsCount() {
         ApiClient.getService().getFriends().enqueue(new Callback<JsonObject>() {
