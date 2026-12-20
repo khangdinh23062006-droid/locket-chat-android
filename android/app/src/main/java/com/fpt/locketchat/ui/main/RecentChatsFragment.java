@@ -66,7 +66,6 @@ public class RecentChatsFragment extends Fragment {
         view.findViewById(R.id.btnNewGroup).setOnClickListener(v -> chooseFriends(true));
         view.findViewById(R.id.btnNewDirect).setOnClickListener(v -> chooseFriends(false));
         view.findViewById(R.id.btnSearchFriends).setOnClickListener(v -> showFriendSearch());
-        view.findViewById(R.id.btnFriendRequests).setOnClickListener(v -> showFriendRequests());
         view.findViewById(R.id.btnRefreshChats).setOnClickListener(v -> refresh());
     }
     private void showFriendSearch() {
@@ -132,11 +131,9 @@ public class RecentChatsFragment extends Fragment {
                     row.addView(label);
                     Button action = new Button(requireContext());
                     boolean isFriend = "ACCEPTED".equalsIgnoreCase(friendship);
-                    boolean incoming = "RECEIVED".equalsIgnoreCase(friendship);
-                    boolean sent = "SENT".equalsIgnoreCase(friendship);
-                    action.setText(isFriend ? R.string.friend_already : incoming ? R.string.friend_request_accept : sent ? R.string.friend_pending : R.string.friend_add_action);
-                    action.setEnabled(!isFriend && !sent);
-                    action.setOnClickListener(v -> { if (incoming) respondFriendRequest(id, "accept", action); else addFriend(id, action); });
+                    action.setText(isFriend ? R.string.friend_already : R.string.friend_add_action);
+                    action.setEnabled(!isFriend);
+                    action.setOnClickListener(v -> addFriend(id, action));
                     row.addView(action); results.addView(row);
                 }
 
@@ -151,77 +148,12 @@ public class RecentChatsFragment extends Fragment {
 
                 if (!isAdded()) return;
                 if (response.success) {
-                    String status = response.body != null && response.body.has("status") ? response.body.get("status").getAsString() : "SENT";
-                    boolean accepted = "ACCEPTED".equals(status);
-                    action.setText(accepted ? R.string.friend_already : R.string.friend_pending);
-                    toast(getString(accepted ? R.string.friend_added : R.string.friend_request_sent));
+                    action.setText(R.string.friend_already);
+                    toast(getString(R.string.friend_added));
                     refreshFriendData();
                 } else { action.setEnabled(true); toast(getString(R.string.search_error)); }
 
         });
-    }
-
-    private void showFriendRequests() {
-        friendsModel.requests().observe(getViewLifecycleOwner(), response -> {
-
-                if (!isAdded()) return;
-                if (!response.success || response.body == null || !response.body.has("data")) { toast(getString(R.string.friend_request_failed)); return; }
-                JsonArray requests = response.body.getAsJsonArray("data");
-                if (requests == null || requests.size() == 0) {
-                    new AlertDialog.Builder(requireContext()).setTitle(R.string.friend_requests).setMessage(R.string.friend_request_none).setPositiveButton(R.string.dialog_close, null).show();
-                    return;
-                }
-                LinearLayout rows = new LinearLayout(requireContext()); rows.setOrientation(LinearLayout.VERTICAL);
-                int pad = padding(); rows.setPadding(pad, 0, pad, 0);
-                ScrollView requestsScroll = new ScrollView(requireContext()); requestsScroll.addView(rows);
-                AlertDialog dialog = new AlertDialog.Builder(requireContext()).setTitle(R.string.friend_requests).setView(requestsScroll)
-                        .setPositiveButton(R.string.dialog_close, null).create();
-                for (JsonElement element : requests) {
-                    JsonObject user = element.getAsJsonObject(); int id = user.get("id").getAsInt();
-                    String name = user.has("full_name") ? user.get("full_name").getAsString() : "";
-                    String phone = user.has("phone_number") ? user.get("phone_number").getAsString() : "";
-                    LinearLayout row = new LinearLayout(requireContext()); row.setGravity(Gravity.CENTER_VERTICAL);
-                    TextView label = new TextView(requireContext()); label.setText(name + "\n" + phone); label.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1));
-                    Button accept = new Button(requireContext()); accept.setText(R.string.friend_request_accept);
-                    Button reject = new Button(requireContext()); reject.setText(R.string.friend_request_reject);
-                    accept.setOnClickListener(v -> respondFriendRequest(id, "accept", accept));
-                    reject.setOnClickListener(v -> respondFriendRequest(id, "reject", reject));
-                    row.addView(label); row.addView(accept); row.addView(reject); rows.addView(row);
-                }
-                dialog.show();
-
-        });
-    }
-
-    private void respondFriendRequest(int userId, String action, Button button) {
-        button.setEnabled(false);
-        friendsModel.respond(userId, action).observe(getViewLifecycleOwner(), response -> {
-
-                if (!isAdded()) return;
-                if (response.success) {
-                    toast(getString(action.equals("accept") ? R.string.friend_added : R.string.friend_request_rejected));
-                    if ("accept".equals(action)) actionButtonAccepted(button);
-                    else if (button.getParent() instanceof LinearLayout) {
-                        View row = (View) button.getParent();
-                        if (row.getParent() instanceof LinearLayout) ((LinearLayout) row.getParent()).removeView(row);
-                    }
-                    refreshFriendData();
-                }
-                else { button.setEnabled(true); toast(getString(R.string.friend_request_failed)); }
-
-        });
-    }
-
-    private void actionButtonAccepted(Button button) {
-        button.setText(R.string.friend_already);
-        button.setEnabled(false);
-        if (button.getParent() instanceof LinearLayout) {
-            LinearLayout row = (LinearLayout) button.getParent();
-            for (int i = row.getChildCount() - 1; i >= 0; i--) {
-                View child = row.getChildAt(i);
-                if (child instanceof Button && child != button) row.removeViewAt(i);
-            }
-        }
     }
 
     private void refreshFriendData() {

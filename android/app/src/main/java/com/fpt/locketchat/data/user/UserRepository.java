@@ -21,9 +21,5 @@ public class UserRepository {
     }
     public Call<JsonObject> searchByPhone(String phone) { return api.searchByPhone(phone); }
     public Call<JsonObject> getFriends() { return api.getFriends(); }
-    public Call<JsonObject> getFriendRequests() { return api.getFriendRequests(); }
-    public Call<JsonObject> sendFriendRequest(JsonObject body) { return api.sendFriendRequest(body); }
-    public Call<JsonObject> respondFriendRequest(int userId, String action) {
-        return api.respondFriendRequest(userId, action);
-    }
+    public Call<JsonObject> addFriend(JsonObject body) { return api.addFriend(body); }
 }

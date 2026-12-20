@@ -24,13 +24,11 @@ public class FriendViewModel extends ViewModel {
 
     public LiveData<Result> search(String phone) { return request(users.searchByPhone(phone)); }
     public LiveData<Result> friends() { return request(users.getFriends()); }
-    public LiveData<Result> requests() { return request(users.getFriendRequests()); }
     public LiveData<Result> send(int id) {
         JsonObject body = new JsonObject();
         body.addProperty("friendId", id);
-        return request(users.sendFriendRequest(body));
+        return request(users.addFriend(body));
     }
-    public LiveData<Result> respond(int id, String action) { return request(users.respondFriendRequest(id, action)); }
 
     private LiveData<Result> request(Call<JsonObject> call) {
         MutableLiveData<Result> result = new MutableLiveData<>();

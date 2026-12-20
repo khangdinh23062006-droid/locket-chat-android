@@ -41,9 +41,11 @@ public class UserRepositoryTest {
         assertEquals("0912345678", arguments[0]);
     }
 
-    @Test public void acceptRequestUsesRequestedUserAndAction() {
-        assertSame(call, repository.respondFriendRequest(7, "accept"));
-        assertEquals("respondFriendRequest", method);
-        assertArrayEquals(new Object[]{7, "accept"}, arguments);
+    @Test public void addFriendUsesExistingBackendEndpoint() {
+        JsonObject request = new JsonObject();
+        request.addProperty("friendId", 7);
+        assertSame(call, repository.addFriend(request));
+        assertEquals("addFriend", method);
+        assertSame(request, arguments[0]);
     }
 }

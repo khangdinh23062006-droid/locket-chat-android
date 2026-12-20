@@ -18,6 +18,7 @@ import com.fpt.locketchat.utils.LocaleUtils;
 
 public class LoginActivity extends AppCompatActivity {
     private EditText name, phone, password;
+    private View nameContainer;
     private Button submit, toggle;
     private ProgressBar progress;
     private boolean register;
@@ -41,6 +42,7 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_login);
         register = state != null && state.getBoolean("register_mode");
         name = findViewById(R.id.etFullName);
+        nameContainer = findViewById(R.id.tilFullName);
         phone = findViewById(R.id.etPhone);
         password = findViewById(R.id.etPassword);
         submit = findViewById(R.id.btnLogin);
@@ -68,7 +70,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void updateMode() {
-        name.setVisibility(register ? View.VISIBLE : View.GONE);
+        nameContainer.setVisibility(register ? View.VISIBLE : View.GONE);
         submit.setText(register ? R.string.btn_register : R.string.btn_login);
         toggle.setText(register ? R.string.btn_login : R.string.btn_register);
     }
