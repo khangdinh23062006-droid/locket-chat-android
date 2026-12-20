@@ -28,6 +28,7 @@ import com.fpt.locketchat.R;
 import com.fpt.locketchat.data.api.ApiClient;
 import com.fpt.locketchat.data.user.SessionManager;
 import com.fpt.locketchat.ui.auth.LoginActivity;
+import com.fpt.locketchat.ui.auth.SplashActivity;
 import com.fpt.locketchat.utils.LocaleUtils;
 import com.google.gson.JsonObject;
 import java.io.File;
@@ -40,9 +41,12 @@ public class ProfileActivity extends AppCompatActivity {
     private ProfileViewModel model;
     private Uri selectedAvatar, pendingCamera;
     private boolean nameEdited, bioEdited, applying;
+    private boolean externalActivityActive;
+    private boolean leftProfileForAppSwitch;
 
     private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), uri -> {
+                externalActivityActive = false;
                 if (uri == null) return;
                 try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); }
                 catch (SecurityException ignored) {}
@@ -50,11 +54,13 @@ public class ProfileActivity extends AppCompatActivity {
             });
     private final ActivityResultLauncher<Uri> camera = registerForActivityResult(
             new ActivityResultContracts.TakePicture(), success -> {
+                externalActivityActive = false;
                 if (success && pendingCamera != null) showAvatar(pendingCamera);
                 pendingCamera = null;
             });
     private final ActivityResultLauncher<String> permission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
+                externalActivityActive = false;
                 if (granted) openCamera();
                 else toast(R.string.profile_camera_permission);
             });
@@ -114,11 +120,14 @@ public class ProfileActivity extends AppCompatActivity {
                 default: toast(R.string.profile_save_failed);
             }
         });
-        avatar.setOnClickListener(v -> picker.launch(new String[]{"image/*"}));
-        findViewById(R.id.btnChooseAvatar).setOnClickListener(v -> picker.launch(new String[]{"image/*"}));
+        avatar.setOnClickListener(v -> launchAvatarPicker());
+        findViewById(R.id.btnChooseAvatar).setOnClickListener(v -> launchAvatarPicker());
         findViewById(R.id.btnCaptureAvatar).setOnClickListener(v -> {
             if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) openCamera();
-            else permission.launch(Manifest.permission.CAMERA);
+            else {
+                externalActivityActive = true;
+                permission.launch(Manifest.permission.CAMERA);
+            }
         });
         save.setOnClickListener(v -> model.save(name.getText().toString().trim(), bio.getText().toString().trim(), selectedAvatar));
         language.setText("en".equals(prefs.getString("app_lang", "vi")) ? R.string.language_en : R.string.language_vi);
@@ -134,11 +143,35 @@ public class ProfileActivity extends AppCompatActivity {
         model.load();
     }
 
+    private void launchAvatarPicker() {
+        externalActivityActive = true;
+        picker.launch(new String[]{"image/*"});
+    }
+
+    @Override protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (!externalActivityActive && !isFinishing()) {
+            leftProfileForAppSwitch = true;
+            getSharedPreferences("locket_prefs", MODE_PRIVATE).edit()
+                    .putBoolean("return_home_on_resume", true).apply();
+        }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (leftProfileForAppSwitch && !externalActivityActive) {
+            leftProfileForAppSwitch = false;
+            finish();
+        }
+    }
+
     private void renderProfile(JsonObject data) {
         applying = true;
-        if (!nameEdited && data.has("full_name") && !data.get("full_name").isJsonNull())
+        // Do not replace an actively edited field while the IME is composing
+        // Vietnamese Telex input (for example, "vux" -> "vũ").
+        if (!nameEdited && !name.hasFocus() && data.has("full_name") && !data.get("full_name").isJsonNull())
             name.setText(data.get("full_name").getAsString());
-        if (!bioEdited && data.has("bio") && !data.get("bio").isJsonNull())
+        if (!bioEdited && !bio.hasFocus() && data.has("bio") && !data.get("bio").isJsonNull())
             bio.setText(data.get("bio").getAsString());
         if (data.has("phone_number") && !data.get("phone_number").isJsonNull())
             phone.setText(data.get("phone_number").getAsString());
@@ -154,6 +187,8 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void watch(EditText field, boolean isName) {
         field.setShowSoftInputOnFocus(true);
+        field.setFocusable(true);
+        field.setFocusableInTouchMode(true);
         field.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -161,15 +196,20 @@ public class ProfileActivity extends AppCompatActivity {
             }
             @Override public void afterTextChanged(Editable s) {}
         });
-        field.setOnClickListener(v -> {
-            field.requestFocus();
-            field.post(() -> {
-                if (!field.hasWindowFocus()) return;
-                WindowCompat.getInsetsController(getWindow(), field).show(WindowInsetsCompat.Type.ime());
-                InputMethodManager keyboard = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-                if (keyboard != null) keyboard.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT);
-            });
+        field.setOnTouchListener((view, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
+                field.requestFocus();
+                field.postDelayed(() -> showKeyboard(field), 120);
+            }
+            return false;
         });
+    }
+
+    private void showKeyboard(EditText field) {
+        if (isFinishing() || isDestroyed() || !field.hasFocus() || !field.hasWindowFocus()) return;
+        WindowCompat.getInsetsController(getWindow(), field).show(WindowInsetsCompat.Type.ime());
+        InputMethodManager keyboard = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (keyboard != null) keyboard.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT);
     }
 
     private void showAvatar(Uri uri) {
@@ -183,6 +223,7 @@ public class ProfileActivity extends AppCompatActivity {
             if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException();
             File image = File.createTempFile("avatar_", ".jpg", dir);
             pendingCamera = FileProvider.getUriForFile(this, getPackageName() + ".profile-files", image);
+            externalActivityActive = true;
             camera.launch(pendingCamera);
         } catch (Exception error) { pendingCamera = null; toast(R.string.profile_camera_unavailable); }
     }
@@ -195,7 +236,12 @@ public class ProfileActivity extends AppCompatActivity {
         menu.getMenu().add(0, 2, 1, R.string.language_en);
         menu.setOnMenuItemClickListener(item -> {
             String next = item.getItemId() == 1 ? "vi" : "en";
-            if (!next.equals(current)) { prefs.edit().putString("app_lang", next).apply(); recreate(); }
+            if (!next.equals(current)) {
+                prefs.edit().putString("app_lang", next).apply();
+                Intent restart = new Intent(this, SplashActivity.class);
+                restart.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(restart);
+            }
             return true;
         });
         menu.show();

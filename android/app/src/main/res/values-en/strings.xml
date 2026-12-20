@@ -82,6 +82,7 @@
     <string name="profile_load_error">Could not load your profile. Check your connection and reopen this page.</string>
     <string name="profile_save_error">Could not save. Check your connection and try again.</string>
     <string name="camera_retake">Retake</string>
+    <string name="camera_cancel">Cancel</string>
     <string name="camera_gallery">Choose a photo</string>
     <string name="camera_flip">Switch camera</string>
     <string name="camera_sending">Sending…</string>

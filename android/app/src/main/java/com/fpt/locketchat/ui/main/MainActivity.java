@@ -107,10 +107,13 @@ public class MainActivity extends AppCompatActivity {
     private ImageCapture imageCapture;
     private boolean isBackCamera = true;
     private File capturedFile = null;
+    private boolean externalPickerOrPermissionActive = false;
+    private boolean returnToHomeOnResume = false;
 
     // Permission Launcher
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                externalPickerOrPermissionActive = false;
                 if (isGranted) {
                     startCamera();
                 } else {
@@ -121,6 +124,7 @@ public class MainActivity extends AppCompatActivity {
     // Gallery Picker Launcher (Hỗ trợ máy ảo không có Camera hoặc chọn ảnh từ thư viện)
     private final ActivityResultLauncher<String> galleryPickerLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                externalPickerOrPermissionActive = false;
                 if (uri != null) {
                     try {
                         File tempFile = new File(getCacheDir(), "picked_moment_" + System.currentTimeMillis() + ".jpg");
@@ -334,7 +338,10 @@ public class MainActivity extends AppCompatActivity {
         updateNavigation(R.id.labelCamera);
         loadFriendsCount();
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startCamera();
-        else cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+        else {
+            externalPickerOrPermissionActive = true;
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+        }
     }
 
     private void showMomentsMode() {
@@ -825,7 +832,10 @@ public class MainActivity extends AppCompatActivity {
         });
 
         // Chọn ảnh từ Thư viện (Hỗ trợ máy ảo không có Webcam hoặc muốn dùng ảnh có sẵn)
-        btnGalleryPicker.setOnClickListener(v -> galleryPickerLauncher.launch("image/*"));
+        btnGalleryPicker.setOnClickListener(v -> {
+            externalPickerOrPermissionActive = true;
+            galleryPickerLauncher.launch("image/*");
+        });
 
         // Bấm nút chụp Locket to tròn viền vàng
         btnShutter.setOnClickListener(v -> takePhoto());
@@ -1007,12 +1017,30 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        android.content.SharedPreferences prefs = getSharedPreferences("locket_prefs", MODE_PRIVATE);
+        if (prefs.getBoolean("return_home_on_resume", false)) {
+            prefs.edit().remove("return_home_on_resume").apply();
+            returnToHomeOnResume = true;
+        }
+        if (returnToHomeOnResume) {
+            returnToHomeOnResume = false;
+            clearCapturedPhoto();
+            showHomeMode();
+        }
         loadConversations();
         loadFriendsCount();
         loadLatestHistoryThumbnail();
         if (findViewById(R.id.layoutHomeMode).getVisibility() == View.VISIBLE) loadHomeMoment();
         if (layoutCameraMode != null && layoutCameraMode.getVisibility() == View.VISIBLE) {
             startCamera();
+        }
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (!externalPickerOrPermissionActive) {
+            returnToHomeOnResume = true;
         }
     }
 
