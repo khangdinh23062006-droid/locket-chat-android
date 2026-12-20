@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
 import android.graphics.Outline;
 import android.net.Uri;
 import android.os.Bundle;
@@ -31,6 +32,7 @@ import androidx.camera.core.ImageCaptureException;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
+import androidx.exifinterface.media.ExifInterface;
 import androidx.cardview.widget.CardView;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -838,14 +840,19 @@ public class MainActivity extends AppCompatActivity {
             try {
                 cameraProvider = cameraProviderFuture.get();
 
+                int targetRotation = cameraPreview.getDisplay() == null
+                        ? getWindowManager().getDefaultDisplay().getRotation()
+                        : cameraPreview.getDisplay().getRotation();
                 Preview preview = new Preview.Builder()
                         .setTargetResolution(new android.util.Size(720, 720))
+                        .setTargetRotation(targetRotation)
                         .build();
                 preview.setSurfaceProvider(cameraPreview.getSurfaceProvider());
 
                 imageCapture = new ImageCapture.Builder()
                         .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
                         .setTargetResolution(new android.util.Size(1080, 1080))
+                        .setTargetRotation(targetRotation)
                         .build();
 
                 CameraSelector cameraSelector = isBackCamera
@@ -871,7 +878,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onImageSaved(@NonNull ImageCapture.OutputFileResults outputFileResults) {
                 // Hiển thị ảnh vừa chụp lên khung xem trước
-                Bitmap bitmap = BitmapFactory.decodeFile(capturedFile.getAbsolutePath());
+                Bitmap bitmap = decodeCapturedBitmap(capturedFile);
                 ivCapturedPhoto.setImageBitmap(bitmap);
                 ivCapturedPhoto.setVisibility(View.VISIBLE);
                 layoutCaption.setVisibility(View.VISIBLE);
@@ -884,6 +891,34 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(MainActivity.this, "Chụp ảnh lỗi: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private Bitmap decodeCapturedBitmap(File file) {
+        Bitmap bitmap = BitmapFactory.decodeFile(file.getAbsolutePath());
+        if (bitmap == null) return null;
+        try {
+            int orientation = new ExifInterface(file.getAbsolutePath()).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+            Matrix transform = new Matrix();
+            switch (orientation) {
+                case ExifInterface.ORIENTATION_FLIP_HORIZONTAL: transform.setScale(-1f, 1f); break;
+                case ExifInterface.ORIENTATION_ROTATE_180: transform.setRotate(180f); break;
+                case ExifInterface.ORIENTATION_FLIP_VERTICAL:
+                    transform.setRotate(180f); transform.postScale(-1f, 1f); break;
+                case ExifInterface.ORIENTATION_TRANSPOSE:
+                    transform.setRotate(90f); transform.postScale(-1f, 1f); break;
+                case ExifInterface.ORIENTATION_ROTATE_90: transform.setRotate(90f); break;
+                case ExifInterface.ORIENTATION_TRANSVERSE:
+                    transform.setRotate(270f); transform.postScale(-1f, 1f); break;
+                case ExifInterface.ORIENTATION_ROTATE_270: transform.setRotate(270f); break;
+                default: return bitmap;
+            }
+            Bitmap corrected = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), transform, true);
+            if (corrected != bitmap) bitmap.recycle();
+            return corrected;
+        } catch (Exception ignored) {
+            return bitmap;
+        }
     }
 
     private void clearCapturedPhoto() {
