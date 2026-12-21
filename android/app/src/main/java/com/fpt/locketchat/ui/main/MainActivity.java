@@ -5,10 +5,14 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.graphics.Outline;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.view.MotionEvent;
+import android.view.LayoutInflater;
 import android.view.ViewOutlineProvider;
 import android.widget.Button;
 import android.widget.EditText;
@@ -100,6 +104,7 @@ public class MainActivity extends AppCompatActivity {
     private ProcessCameraProvider cameraProvider;
     private ImageCapture imageCapture;
     private boolean isBackCamera = true;
+    private float cameraSwipeStartX, cameraSwipeStartY;
     private File capturedFile = null;
 
     // Permission Launcher
@@ -129,7 +134,7 @@ public class MainActivity extends AppCompatActivity {
                         inputStream.close();
 
                         capturedFile = tempFile;
-                        ivCapturedPhoto.setImageURI(uri);
+                        ivCapturedPhoto.setImageBitmap(normalizeMomentPhoto(tempFile));
                         ivCapturedPhoto.setVisibility(View.VISIBLE);
                         cameraPreview.setVisibility(View.GONE);
                         layoutCaption.setVisibility(View.VISIBLE);
@@ -156,8 +161,9 @@ public class MainActivity extends AppCompatActivity {
         loadLatestHistoryThumbnail();
         loadLatestHistoryThumbnail();
         setupNavigationTabs();
+        simplifyBottomNavigation();
         setupCamera();
-        showHomeMode();
+        showCameraMode();
     }
 
     private void initViews() {
@@ -267,6 +273,36 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void simplifyBottomNavigation() {
+        ((View) findViewById(R.id.btnTabProfile).getParent()).setVisibility(View.GONE);
+        ((View) findViewById(R.id.btnTabHome).getParent()).setVisibility(View.GONE);
+        ((View) btnTabHistory.getParent()).setVisibility(View.GONE);
+        LinearLayout dock = findViewById(R.id.bottomDock);
+        View chatTab = (View) btnTabChat.getParent().getParent();
+        dock.removeView(chatTab);
+        dock.addView(chatTab, 2);
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        if (layoutCameraMode != null && layoutCameraMode.getVisibility() == View.VISIBLE && capturedFile == null) {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                cameraSwipeStartX = event.getX(); cameraSwipeStartY = event.getY();
+            } else if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                float distance = 65 * getResources().getDisplayMetrics().density;
+                float dy = event.getY() - cameraSwipeStartY;
+                if (dy > distance && Math.abs(event.getX() - cameraSwipeStartX) < dy * 0.7f) {
+                    MotionEvent cancel = MotionEvent.obtain(event);
+                    cancel.setAction(MotionEvent.ACTION_CANCEL);
+                    super.dispatchTouchEvent(cancel);
+                    cancel.recycle();
+                    showMomentsMode();
+                    return true;
+                }
+            }
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
     private void showHomeMode() {
         if (cameraProvider != null) cameraProvider.unbindAll();
         findViewById(R.id.layoutHomeMode).setVisibility(View.VISIBLE);
@@ -339,7 +375,7 @@ public class MainActivity extends AppCompatActivity {
         layoutCameraMode.setVisibility(View.GONE);
         layoutMomentsMode.setVisibility(View.VISIBLE);
         layoutChatMode.setVisibility(View.GONE);
-        updateNavigation(R.id.labelHistory);
+        updateNavigation(R.id.labelCamera);
         if (btnTabCameraWrapper != null) {
             btnTabCameraWrapper.setBackground(null);
         }
@@ -405,21 +441,37 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
                 dialog.dismiss();
-                String[] names = new String[friends.size()];
+                View content = LayoutInflater.from(MainActivity.this).inflate(R.layout.dialog_friends, null);
+                LinearLayout list = content.findViewById(R.id.friendsDialogList);
+                AlertDialog friendsDialog = new AlertDialog.Builder(MainActivity.this).setView(content).create();
                 for (int i = 0; i < friends.size(); i++) {
                     JsonObject friend = friends.get(i).getAsJsonObject();
-                    names[i] = friend.get("full_name").getAsString() + " • "
-                            + friend.get("phone_number").getAsString();
+                    View row = LayoutInflater.from(MainActivity.this).inflate(R.layout.item_friend_picker, list, false);
+                    row.setBackgroundResource(R.drawable.bg_friend_row);
+                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    params.bottomMargin = (int) (10 * getResources().getDisplayMetrics().density);
+                    list.addView(row, params);
+                    ((TextView) row.findViewById(R.id.tvFriendPickerName)).setText(friend.get("full_name").getAsString());
+                    ((TextView) row.findViewById(R.id.tvFriendPickerName)).setTextColor(0xFFFFFFFF);
+                    String avatar = friend.has("avatar_url") && !friend.get("avatar_url").isJsonNull()
+                            ? friend.get("avatar_url").getAsString() : null;
+                    Glide.with(row).load(ApiClient.resolveUrl(avatar))
+                            .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit)
+                            .circleCrop().into((ImageView) row.findViewById(R.id.ivFriendPickerAvatar));
+                    row.setOnClickListener(v -> {
+                        friendsDialog.dismiss();
+                        openDirectChat(friend.get("id").getAsInt(), friend.get("full_name").getAsString());
+                    });
                 }
-                new AlertDialog.Builder(MainActivity.this)
-                        .setTitle(R.string.friend_select)
-                        .setItems(names, (d, index) -> {
-                            JsonObject friend = friends.get(index).getAsJsonObject();
-                            openDirectChat(friend.get("id").getAsInt(), friend.get("full_name").getAsString());
-                        })
-                        .setPositiveButton(R.string.friend_find, (d, which) -> showFriendSearch())
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show();
+                content.findViewById(R.id.btnDialogFindFriend).setOnClickListener(v -> {
+                    friendsDialog.dismiss(); showFriendSearch();
+                });
+                content.findViewById(R.id.btnDialogClose).setOnClickListener(v -> friendsDialog.dismiss());
+                friendsDialog.show();
+                friendsDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                friendsDialog.getWindow().setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.9f),
+                        android.view.WindowManager.LayoutParams.WRAP_CONTENT);
             }
 
             @Override
@@ -455,17 +507,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showFriendSearch() {
-        EditText phone = new EditText(this);
-        phone.setSingleLine();
-        phone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
-        phone.setHint(R.string.orbit_phone_label);
+        View content = LayoutInflater.from(this).inflate(R.layout.dialog_friend_search, null);
+        EditText phone = content.findViewById(R.id.etFriendSearchPhone);
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.friend_find)
-                .setView(phone)
-                .setPositiveButton(R.string.friend_search, null)
-                .setNegativeButton(android.R.string.cancel, null)
+                .setView(content)
                 .show();
-        Button search = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        dialog.getWindow().setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.9f),
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT);
+        content.findViewById(R.id.btnFriendSearchCancel).setOnClickListener(v -> dialog.dismiss());
+        Button search = content.findViewById(R.id.btnFriendSearchSubmit);
         search.setOnClickListener(v -> {
             String number = phone.getText().toString().trim();
             if (!com.fpt.locketchat.utils.ValidationUtils.isValidPhoneNumber(number)) {
@@ -582,9 +633,41 @@ public class MainActivity extends AppCompatActivity {
                         filterItems[i + 2] = "👤 " + name;
                     }
 
-                    new AlertDialog.Builder(MainActivity.this)
-                            .setTitle("Lọc khoảnh khắc theo người")
-                            .setItems(filterItems, (dialog, which) -> {
+                    View content = LayoutInflater.from(MainActivity.this).inflate(R.layout.dialog_moment_filter, null);
+                    LinearLayout list = content.findViewById(R.id.filterPeopleList);
+                    AlertDialog filterDialog = new AlertDialog.Builder(MainActivity.this).setView(content).create();
+                    for (int i = 0; i < filterItems.length; i++) {
+                        final int which = i;
+                        View row = LayoutInflater.from(MainActivity.this).inflate(R.layout.item_friend_picker, list, false);
+                        row.setBackgroundResource(R.drawable.bg_friend_row);
+                        TextView name = row.findViewById(R.id.tvFriendPickerName);
+                        name.setText(i == 0 ? "Mọi người" : i == 1 ? "Bạn (Chỉ khoảnh khắc của tôi)" : filterItems[i].substring(3));
+                        name.setTextColor(0xFFFFFFFF);
+                        String avatar = null;
+                        if (i >= 2) {
+                            JsonObject f = friends.get(i - 2).getAsJsonObject();
+                            if (f.has("avatar_url") && !f.get("avatar_url").isJsonNull()) avatar = f.get("avatar_url").getAsString();
+                        }
+                        Glide.with(row).load(ApiClient.resolveUrl(avatar)).placeholder(i == 0 ? R.drawable.ic_orbit : R.drawable.ic_orbit_profile)
+                                .error(R.drawable.ic_orbit_profile).circleCrop().into((ImageView) row.findViewById(R.id.ivFriendPickerAvatar));
+                        if (i == 1) {
+                            ImageView ownAvatar = row.findViewById(R.id.ivFriendPickerAvatar);
+                            ApiClient.getService().getMe().enqueue(new Callback<JsonObject>() {
+                                @Override public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                                    if (!response.isSuccessful() || response.body() == null || isDestroyed()) return;
+                                    JsonObject me = response.body().getAsJsonObject("data");
+                                    if (me != null && me.has("avatar_url") && !me.get("avatar_url").isJsonNull())
+                                        Glide.with(ownAvatar).load(ApiClient.resolveUrl(me.get("avatar_url").getAsString()))
+                                                .placeholder(R.drawable.ic_orbit_profile).circleCrop().into(ownAvatar);
+                                }
+                                @Override public void onFailure(Call<JsonObject> call, Throwable error) {}
+                            });
+                        }
+                        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+                        lp.bottomMargin = (int) (10 * getResources().getDisplayMetrics().density);
+                        list.addView(row, lp);
+                        row.setOnClickListener(v -> {
+                                filterDialog.dismiss();
                                 if (which == 0) {
                                     selectedFilterUserId = null;
                                     selectedFilterName = "Mọi người";
@@ -599,9 +682,12 @@ public class MainActivity extends AppCompatActivity {
                                 }
                                 tvFriendsCount.setText(selectedFilterName + " ⌄");
                                 loadFeedMoments(true);
-                            })
-                            .setNegativeButton("Hủy", null)
-                            .show();
+                        });
+                    }
+                    content.findViewById(R.id.btnFilterCancel).setOnClickListener(v -> filterDialog.dismiss());
+                    filterDialog.show();
+                    filterDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                    filterDialog.getWindow().setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.9f), -2);
                 }
             }
 
@@ -867,7 +953,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onImageSaved(@NonNull ImageCapture.OutputFileResults outputFileResults) {
                 // Hiển thị ảnh vừa chụp lên khung xem trước
-                Bitmap bitmap = BitmapFactory.decodeFile(capturedFile.getAbsolutePath());
+                Bitmap bitmap = normalizeMomentPhoto(capturedFile);
                 ivCapturedPhoto.setImageBitmap(bitmap);
                 ivCapturedPhoto.setVisibility(View.VISIBLE);
                 layoutCaption.setVisibility(View.VISIBLE);
@@ -880,6 +966,34 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(MainActivity.this, "Chụp ảnh lỗi: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private Bitmap normalizeMomentPhoto(File file) {
+        Bitmap source = BitmapFactory.decodeFile(file.getAbsolutePath());
+        if (source == null) return null;
+        try {
+            int orientation = new ExifInterface(file.getAbsolutePath()).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+            Matrix matrix = new Matrix();
+            switch (orientation) {
+                case ExifInterface.ORIENTATION_FLIP_HORIZONTAL: matrix.setScale(-1, 1); break;
+                case ExifInterface.ORIENTATION_ROTATE_180: matrix.setRotate(180); break;
+                case ExifInterface.ORIENTATION_FLIP_VERTICAL: matrix.setScale(1, -1); break;
+                case ExifInterface.ORIENTATION_TRANSPOSE: matrix.setRotate(90); matrix.postScale(-1, 1); break;
+                case ExifInterface.ORIENTATION_ROTATE_90: matrix.setRotate(90); break;
+                case ExifInterface.ORIENTATION_TRANSVERSE: matrix.setRotate(270); matrix.postScale(-1, 1); break;
+                case ExifInterface.ORIENTATION_ROTATE_270: matrix.setRotate(270); break;
+                default: return source;
+            }
+            Bitmap upright = Bitmap.createBitmap(source, 0, 0, source.getWidth(), source.getHeight(), matrix, true);
+            try (FileOutputStream output = new FileOutputStream(file)) {
+                upright.compress(Bitmap.CompressFormat.JPEG, 95, output);
+            }
+            if (upright != source) source.recycle();
+            return upright;
+        } catch (Exception error) {
+            return source;
+        }
     }
 
     private void clearCapturedPhoto() {
@@ -966,6 +1080,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        loadProfileAvatar();
         loadConversations();
         loadFriendsCount();
         loadLatestHistoryThumbnail();
@@ -973,6 +1088,23 @@ public class MainActivity extends AppCompatActivity {
         if (layoutCameraMode != null && layoutCameraMode.getVisibility() == View.VISIBLE) {
             startCamera();
         }
+    }
+
+    private void loadProfileAvatar() {
+        ApiClient.getService().getMe().enqueue(new Callback<JsonObject>() {
+            @Override public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (!response.isSuccessful() || response.body() == null || isFinishing() || isDestroyed()) return;
+                JsonObject user = response.body().getAsJsonObject("data");
+                if (user == null || !user.has("avatar_url") || user.get("avatar_url").isJsonNull()) return;
+                String url = user.get("avatar_url").getAsString();
+                if (url.isEmpty() || "default_avatar.png".equals(url)) return;
+                btnTopProfile.setPadding(0, 0, 0, 0);
+                Glide.with(MainActivity.this).load(ApiClient.resolveUrl(url))
+                        .circleCrop().placeholder(R.drawable.ic_orbit_profile)
+                        .error(R.drawable.ic_orbit_profile).into(btnTopProfile);
+            }
+            @Override public void onFailure(Call<JsonObject> call, Throwable error) {}
+        });
     }
 
     @Override

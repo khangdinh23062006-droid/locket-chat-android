@@ -13,6 +13,18 @@ function controller(db) {
 function response() {
     return { code: 200, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
 }
+test('chat list keeps message history and also shows friends without a conversation', async () => {
+    const history = [{ id: 7, type: 'DIRECT', target_user_id: 2, last_message: 'Chào', display_name: 'B' }];
+    const friends = [{ id: 2, full_name: 'B' }, { id: 3, full_name: 'C', phone_number: '0987654321' }];
+    const api = controller({ query: async sql => sql.includes('FROM conversations c') ? [history] : [friends] });
+    const res = response();
+    await api.getConversations({ user: { id: 1 } }, res);
+    assert.equal(res.code, 200);
+    assert.equal(res.body.data.length, 2);
+    assert.equal(res.body.data[0].last_message, 'Chào');
+    assert.equal(res.body.data[1].target_user_id, 3);
+    assert.equal(res.body.data[1].id, -3);
+});
 test('non-member cannot send or broadcast', async () => {
     let queries = 0;
     const api = controller({ query: async () => { queries++; return [[]]; } });

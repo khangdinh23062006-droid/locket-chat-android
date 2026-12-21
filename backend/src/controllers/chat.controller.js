@@ -20,14 +20,29 @@ exports.getConversations = async (req, res) => {
                      ELSE c.avatar_url END) as display_avatar,
                     (CASE WHEN c.type = 'DIRECT' THEN
                         (SELECT u.phone_number FROM conversation_members cm JOIN users u ON u.id = cm.user_id WHERE cm.conversation_id = c.id AND cm.user_id != ? LIMIT 1)
-                     ELSE NULL END) as target_phone
+                     ELSE NULL END) as target_phone,
+                    (CASE WHEN c.type = 'DIRECT' THEN
+                        (SELECT cm.user_id FROM conversation_members cm WHERE cm.conversation_id = c.id AND cm.user_id != ? LIMIT 1)
+                     ELSE NULL END) as target_user_id
              FROM conversations c
              JOIN conversation_members cm ON cm.conversation_id = c.id
              WHERE cm.user_id = ?
              ORDER BY COALESCE(last_message_time, c.created_at) DESC`,
-            [userId, userId, userId, userId]
+            [userId, userId, userId, userId, userId]
         );
-
+        const [friends] = await db.query(
+            `SELECT u.id, u.full_name, u.avatar_url, u.phone_number
+             FROM friendships f JOIN users u ON u.id = f.friend_id
+             WHERE f.user_id = ? AND f.status = 'ACCEPTED' ORDER BY u.full_name`, [userId]);
+        const existing = new Set(conversations.filter(c => c.type === 'DIRECT').map(c => Number(c.target_user_id)));
+        for (const friend of friends) {
+            if (!existing.has(Number(friend.id))) conversations.push({
+                id: -Number(friend.id), type: 'DIRECT', target_user_id: friend.id,
+                display_name: friend.full_name, display_avatar: friend.avatar_url,
+                target_phone: friend.phone_number, last_message: null,
+                last_message_type: null, last_message_time: null, unread_count: 0
+            });
+        }
         return res.status(200).json({ success: true, data: conversations });
     } catch (error) {
         console.error('GetConversations error:', error);

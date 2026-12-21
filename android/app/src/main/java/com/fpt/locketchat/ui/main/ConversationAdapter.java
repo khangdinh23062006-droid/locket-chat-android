@@ -18,8 +18,12 @@ import com.fpt.locketchat.data.api.ApiClient;
 import com.fpt.locketchat.utils.MessageFormat;
 import com.fpt.locketchat.data.model.Conversation;
 import com.fpt.locketchat.ui.chat.ChatActivity;
+import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.List;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class ConversationAdapter extends RecyclerView.Adapter<ConversationAdapter.ViewHolder> {
 
@@ -46,7 +50,7 @@ public class ConversationAdapter extends RecyclerView.Adapter<ConversationAdapte
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Conversation conv = list.get(position);
         holder.tvName.setText(conv.getDisplayName());
-        holder.tvLastMessage.setText(MessageFormat.preview(conv.getLastMessageType(), conv.getLastMessage()));
+        holder.tvLastMessage.setText(conv.getId() <= 0 ? "Chưa có tin nhắn • chạm để bắt đầu" : MessageFormat.preview(conv.getLastMessageType(), conv.getLastMessage()));
         holder.tvTime.setText(MessageFormat.time(conv.getLastMessageTime()));
         Glide.with(context).load(ApiClient.resolveUrl(conv.getDisplayAvatar()))
                 .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit)
@@ -56,10 +60,24 @@ public class ConversationAdapter extends RecyclerView.Adapter<ConversationAdapte
 
         // Bấm vào item -> Mở phòng Chat trực tiếp
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(context, ChatActivity.class);
-            intent.putExtra("conversation_id", conv.getId());
-            intent.putExtra("display_name", conv.getDisplayName());
-            context.startActivity(intent);
+            if (conv.getId() <= 0) {
+                JsonObject body = new JsonObject();
+                body.addProperty("targetUserId", conv.getTargetUserId());
+                ApiClient.getService().getOrCreateDirectChat(body).enqueue(new Callback<JsonObject>() {
+                    @Override public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        if (!response.isSuccessful() || response.body() == null || !response.body().has("data")) {
+                            Toast.makeText(context, "Không mở được cuộc trò chuyện", Toast.LENGTH_SHORT).show(); return;
+                        }
+                        int id = response.body().getAsJsonObject("data").get("conversationId").getAsInt();
+                        openChat(id, conv.getDisplayName());
+                    }
+                    @Override public void onFailure(Call<JsonObject> call, Throwable error) {
+                        Toast.makeText(context, "Không kết nối được máy chủ", Toast.LENGTH_SHORT).show();
+                    }
+                });
+                return;
+            }
+            openChat(conv.getId(), conv.getDisplayName());
         });
 
         // Nút Gọi Điện Nhanh (Chức năng sáng tạo Rubric)
@@ -73,6 +91,13 @@ public class ConversationAdapter extends RecyclerView.Adapter<ConversationAdapte
         } else {
             holder.btnQuickCall.setVisibility(View.GONE);
         }
+    }
+
+    private void openChat(int id, String title) {
+            Intent intent = new Intent(context, ChatActivity.class);
+            intent.putExtra("conversation_id", id);
+            intent.putExtra("display_name", title);
+            context.startActivity(intent);
     }
 
     @Override
