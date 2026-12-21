@@ -76,6 +76,19 @@ exports.getFeedMoments = async (req, res) => {
     try {
         const currentUserId = req.user.id;
         const filterUserId = req.query.userId;
+        if (req.query.calendarMonth !== undefined) {
+            const month = req.query.calendarMonth;
+            if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return res.status(400).json({ success: false });
+            const now = new Date();
+            const index = Number(month.slice(0, 4)) * 12 + Number(month.slice(5)) - 1;
+            const current = now.getFullYear() * 12 + now.getMonth();
+            if (index > current || index < current - 11) return res.status(400).json({ success: false });
+            const [photos] = await db.query(
+                `SELECT id, sender_id, image_url, caption, created_at FROM locket_moments
+                 WHERE sender_id = ? AND created_at >= ? AND created_at < DATE_ADD(?, INTERVAL 1 MONTH)
+                 ORDER BY created_at DESC`, [currentUserId, month + '-01', month + '-01']);
+            return res.json({ success: true, data: photos });
+        }
 
         let query = `
             SELECT lm.id, lm.sender_id, lm.image_url, lm.caption, lm.created_at,
