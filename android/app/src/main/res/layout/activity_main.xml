@@ -69,6 +69,12 @@
                 android:src="@drawable/ic_orbit_profile"
                 android:contentDescription="@string/orbit_nav_profile" />
         </androidx.cardview.widget.CardView>
+        <TextView android:id="@+id/tvUnseenMoments"
+            android:layout_width="28dp" android:layout_height="28dp"
+            android:layout_alignParentEnd="true" android:layout_alignParentTop="true"
+            android:layout_marginTop="2dp" android:gravity="center"
+            android:background="@drawable/bg_unseen_moments" android:textColor="#16342E"
+            android:textStyle="bold" android:textSize="12sp" android:visibility="gone" />
     </RelativeLayout>
 
     <ScrollView android:id="@+id/layoutHomeMode" android:layout_width="match_parent"

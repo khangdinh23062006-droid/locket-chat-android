@@ -124,6 +124,8 @@ public interface ApiService {
 
     @GET("locket/feed")
     Call<JsonObject> getFeedMoments(@Query("userId") Integer userId);
+    @GET("locket/feed")
+    Call<JsonObject> getCalendarMoments(@Query("calendarMonth") String month);
 
     @POST("locket/react")
     Call<JsonObject> reactMoment(@Body JsonObject body);
