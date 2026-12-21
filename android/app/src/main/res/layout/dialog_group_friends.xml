@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="24dp" android:background="@drawable/bg_friend_dialog">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="ORBIT · NHÓM" android:textColor="#D9BD88" android:textStyle="bold"
+        android:textSize="11sp" android:letterSpacing="0.12" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="Chọn thành viên nhóm"
+        android:textColor="#FFFFFF" android:textSize="23sp" android:textStyle="bold" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="5dp" android:text="Chọn ít nhất 2 người bạn"
+        android:textColor="#C8DED2" android:textSize="13sp" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="20dp" android:scrollbars="none">
+        <LinearLayout android:id="@+id/groupFriendsList" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
+    </ScrollView>
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnGroupContinue"
+        android:layout_width="match_parent" android:layout_height="52dp"
+        android:layout_marginTop="20dp" android:text="Tiếp tục" android:textAllCaps="false"
+        android:textColor="#16342E" android:insetTop="0dp" android:insetBottom="0dp"
+        android:backgroundTint="#D9BD88" />
+    <TextView android:id="@+id/btnGroupCancel" android:layout_width="match_parent"
+        android:layout_height="44dp" android:layout_marginTop="6dp" android:gravity="center"
+        android:text="@string/chat_cancel" android:textColor="#C8DED2"
+        android:textSize="14sp" android:clickable="true" />
+</LinearLayout>
