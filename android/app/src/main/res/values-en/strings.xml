@@ -1,4 +1,6 @@
 <resources>
+    <string name="profile_choose_avatar">Change photo</string>
+    <string name="profile_avatar_error">Cannot read photo or photo is larger than 5 MB.</string>
     <string name="app_name">Orbit</string>
     <string name="login_title">Sign in to Orbit</string>
     <string name="orbit_auth_eyebrow">CONNECT · SHARE · BELONG</string>
@@ -117,9 +119,11 @@
     <string name="location_yours">Your share</string>
     <string name="location_expires">Expires</string>
     <string name="location_refresh">Refresh</string>
-    <string name="chat_choose_one">Choose one person to chat with</string>
+    <string name="chat_choose_one">Friends list</string>
+    <string name="chat_cancel">Cancel</string>
     <string name="friend_chat">Private chat</string>
-    <string name="friend_select">Choose a friend</string>
+    <string name="friend_select">Friends list</string>
+    <string name="friends_dialog_hint">Tap a friend to open your conversation</string>
     <string name="friend_none">No friends yet. Find someone by phone number.</string>
     <plurals name="friends_count"><item quantity="one">%d friend</item><item quantity="other">%d friends</item></plurals>
     <string name="home_title">Home</string>

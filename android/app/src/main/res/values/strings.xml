@@ -1,4 +1,6 @@
 <resources>
+    <string name="profile_choose_avatar">Đổi ảnh</string>
+    <string name="profile_avatar_error">Không đọc được ảnh hoặc ảnh lớn hơn 5 MB.</string>
     <string name="app_name">Orbit</string>
     <string name="login_title">Đăng nhập Orbit</string>
     <string name="orbit_auth_eyebrow">KẾT NỐI · CHIA SẺ · ĐỒNG HÀNH</string>
@@ -117,9 +119,11 @@
     <string name="location_yours">Chia sẻ của bạn</string>
     <string name="location_expires">Hết hạn lúc</string>
     <string name="location_refresh">Làm mới</string>
-    <string name="chat_choose_one">Chọn một người để chat riêng</string>
+    <string name="chat_choose_one">Danh sách bạn bè</string>
+    <string name="chat_cancel">Hủy</string>
     <string name="friend_chat">Chat riêng</string>
-    <string name="friend_select">Chọn một người bạn</string>
+    <string name="friend_select">Danh sách bạn bè</string>
+    <string name="friends_dialog_hint">Chạm vào một người để mở cuộc trò chuyện</string>
     <string name="friend_none">Chưa có bạn bè. Hãy tìm bạn bằng số điện thoại.</string>
     <plurals name="friends_count"><item quantity="one">%d bạn</item><item quantity="other">%d bạn</item></plurals>
     <string name="home_title">Trang chủ</string>
