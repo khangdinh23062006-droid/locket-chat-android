@@ -66,6 +66,26 @@ public class ChatActivity extends AppCompatActivity {
             }
         }).get(ChatViewModel.class);
         ((TextView) findViewById(R.id.tvChatTitle)).setText(getIntent().getStringExtra("display_name"));
+        if (getIntent().getBooleanExtra("is_group", false)) {
+            View settings = findViewById(R.id.btnGroupSettings);
+            settings.setVisibility(View.VISIBLE);
+            settings.setOnClickListener(v -> new GroupSettings(this, conversationId).show());
+        } else if (!getIntent().hasExtra("is_group")) {
+            // Notification links do not include the conversation type.
+            com.fpt.locketchat.data.api.ApiClient.getService().groupSettings(conversationId)
+                    .enqueue(new retrofit2.Callback<com.google.gson.JsonObject>() {
+                public void onResponse(retrofit2.Call<com.google.gson.JsonObject> call,
+                                       retrofit2.Response<com.google.gson.JsonObject> response) {
+                    if (isFinishing() || isDestroyed() || !response.isSuccessful() || response.body() == null) return;
+                    View settings = findViewById(R.id.btnGroupSettings);
+                    settings.setVisibility(View.VISIBLE);
+                    settings.setOnClickListener(v -> new GroupSettings(ChatActivity.this, conversationId).show());
+                    ((TextView) findViewById(R.id.tvChatTitle)).setText(
+                            response.body().getAsJsonObject("data").get("title").getAsString());
+                }
+                public void onFailure(retrofit2.Call<com.google.gson.JsonObject> call, Throwable error) {}
+            });
+        }
         input = findViewById(R.id.etMessage);
         send = findViewById(R.id.btnSend);
         attach = findViewById(R.id.btnAttach);

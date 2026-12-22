@@ -77,7 +77,7 @@ public class ConversationAdapter extends RecyclerView.Adapter<ConversationAdapte
                 });
                 return;
             }
-            openChat(conv.getId(), conv.getDisplayName());
+            openChat(conv.getId(), conv.getDisplayName(), "GROUP".equals(conv.getType()));
         });
 
         // Nút Gọi Điện Nhanh (Chức năng sáng tạo Rubric)
@@ -94,9 +94,13 @@ public class ConversationAdapter extends RecyclerView.Adapter<ConversationAdapte
     }
 
     private void openChat(int id, String title) {
+            openChat(id, title, false);
+    }
+    private void openChat(int id, String title, boolean group) {
             Intent intent = new Intent(context, ChatActivity.class);
             intent.putExtra("conversation_id", id);
             intent.putExtra("display_name", title);
+            intent.putExtra("is_group", group);
             context.startActivity(intent);
     }
 

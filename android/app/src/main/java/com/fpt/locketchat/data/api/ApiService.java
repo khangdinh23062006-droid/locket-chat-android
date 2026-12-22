@@ -86,6 +86,13 @@ public interface ApiService {
     @POST("chat/group")
     Call<JsonObject> createGroupChat(@Body JsonObject body);
 
+    @GET("chat/groups/{id}/settings")
+    Call<JsonObject> groupSettings(@Path("id") int id);
+    @PUT("chat/groups/{id}/name")
+    Call<JsonObject> renameGroup(@Path("id") int id, @Body JsonObject body);
+    @POST("chat/groups/{id}/members")
+    Call<JsonObject> addGroupMember(@Path("id") int id, @Body JsonObject body);
+
     @GET("chat/conversations/{id}/messages")
     Call<JsonObject> getMessages(@Path("id") int conversationId);
 

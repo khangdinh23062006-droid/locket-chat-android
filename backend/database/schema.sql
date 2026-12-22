@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS users (
     phone_number VARCHAR(15) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     full_name VARCHAR(100) NOT NULL,
+    birth_date DATE NULL,
     avatar_url VARCHAR(255) DEFAULT 'default_avatar.png',
     bio VARCHAR(255) DEFAULT 'Hey there! I am using Locket Chat.',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

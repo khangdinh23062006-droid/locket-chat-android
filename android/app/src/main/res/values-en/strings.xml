@@ -160,4 +160,16 @@
     <string name="meetup_you">You</string>
     <string name="meetup_response_saved">Response saved</string>
     <string name="home_meetup_detail">Make plans with your people</string>
+    <string name="profile_details">Personal details</string>
+    <string name="profile_name">Full name</string>
+    <string name="profile_phone">Phone number</string>
+    <string name="profile_phone_used">This phone number is already in use</string>
+    <string name="profile_birth_date">Choose date of birth</string>
+    <string name="profile_clear_date">Clear date</string>
+    <string name="group_settings">Group settings</string>
+    <string name="group_rename">Rename group</string>
+    <string name="group_add_member">Add members</string>
+    <string name="group_no_friends">No friends available to add</string>
+    <string name="group_admin_only">Only the group admin can make changes</string>
+    <string name="group_update_error">Could not update group</string>
 </resources>

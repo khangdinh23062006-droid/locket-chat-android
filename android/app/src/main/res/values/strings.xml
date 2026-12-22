@@ -160,4 +160,16 @@
     <string name="meetup_you">Bạn</string>
     <string name="meetup_response_saved">Phản hồi đã lưu</string>
     <string name="home_meetup_detail">Lên kế hoạch cùng bạn bè</string>
+    <string name="profile_details">Thông tin cá nhân</string>
+    <string name="profile_name">Họ và tên</string>
+    <string name="profile_phone">Số điện thoại</string>
+    <string name="profile_phone_used">Số điện thoại đã được sử dụng</string>
+    <string name="profile_birth_date">Chọn ngày tháng năm sinh</string>
+    <string name="profile_clear_date">Xóa ngày sinh</string>
+    <string name="group_settings">Cài đặt nhóm</string>
+    <string name="group_rename">Đổi tên nhóm</string>
+    <string name="group_add_member">Thêm thành viên</string>
+    <string name="group_no_friends">Không có bạn bè nào để thêm</string>
+    <string name="group_admin_only">Chỉ trưởng nhóm có thể thay đổi</string>
+    <string name="group_update_error">Không thể cập nhật nhóm</string>
 </resources>

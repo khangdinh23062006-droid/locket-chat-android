@@ -915,19 +915,35 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void startCamera() {
+        if (cameraPreview == null) return;
+        // The viewport needs the measured preview dimensions.
+        if (cameraPreview.getWidth() == 0 || cameraPreview.getHeight() == 0) {
+            cameraPreview.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override public void onLayoutChange(View view, int left, int top, int right, int bottom,
+                                                      int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                    if (right <= left || bottom <= top) return;
+                    view.removeOnLayoutChangeListener(this);
+                    startCamera();
+                }
+            });
+            return;
+        }
         ListenableFuture<ProcessCameraProvider> cameraProviderFuture = ProcessCameraProvider.getInstance(this);
         cameraProviderFuture.addListener(() -> {
             try {
+                if (isFinishing() || isDestroyed() || cameraPreview.getDisplay() == null) return;
                 cameraProvider = cameraProviderFuture.get();
-
+                int rotation = cameraPreview.getDisplay().getRotation();
+                androidx.camera.core.ViewPort viewport = cameraPreview.getViewPort();
+                if (viewport == null) return;
                 Preview preview = new Preview.Builder()
-                        .setTargetResolution(new android.util.Size(720, 720))
+                        .setTargetRotation(rotation)
                         .build();
                 preview.setSurfaceProvider(cameraPreview.getSurfaceProvider());
 
                 imageCapture = new ImageCapture.Builder()
                         .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-                        .setTargetResolution(new android.util.Size(1080, 1080))
+                        .setTargetRotation(rotation)
                         .build();
 
                 CameraSelector cameraSelector = isBackCamera
@@ -935,7 +951,12 @@ public class MainActivity extends AppCompatActivity {
                         : CameraSelector.DEFAULT_FRONT_CAMERA;
 
                 cameraProvider.unbindAll();
-                cameraProvider.bindToLifecycle(this, cameraSelector, preview, imageCapture);
+                androidx.camera.core.UseCaseGroup useCases = new androidx.camera.core.UseCaseGroup.Builder()
+                        .setViewPort(viewport)
+                        .addUseCase(preview)
+                        .addUseCase(imageCapture)
+                        .build();
+                cameraProvider.bindToLifecycle(this, cameraSelector, useCases);
 
             } catch (ExecutionException | InterruptedException e) {
                 e.printStackTrace();
@@ -945,6 +966,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void takePhoto() {
         if (imageCapture == null) return;
+        if (cameraPreview.getDisplay() != null) {
+            imageCapture.setTargetRotation(cameraPreview.getDisplay().getRotation());
+        }
 
         capturedFile = new File(getCacheDir(), "locket_moment_" + System.currentTimeMillis() + ".jpg");
         ImageCapture.OutputFileOptions outputOptions = new ImageCapture.OutputFileOptions.Builder(capturedFile).build();
@@ -966,6 +990,15 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(MainActivity.this, "Chụp ảnh lỗi: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull android.content.res.Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        if (cameraPreview != null && layoutCameraMode != null && layoutCameraMode.getVisibility() == View.VISIBLE
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            cameraPreview.post(this::startCamera);
+        }
     }
 
     private Bitmap normalizeMomentPhoto(File file) {

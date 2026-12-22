@@ -57,7 +57,21 @@
         </LinearLayout>
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="32dp" android:text="@string/profile_about"
+            android:layout_marginTop="32dp" android:text="@string/profile_details"
+            android:textColor="@color/orbit_ink" android:textSize="24sp" android:fontFamily="serif" />
+        <EditText android:id="@+id/etProfileName" android:layout_width="match_parent" android:layout_height="54dp"
+            android:layout_marginTop="12dp" android:background="@drawable/bg_profile_field" android:padding="14dp"
+            android:hint="@string/profile_name" android:inputType="textPersonName|textCapWords" android:maxLength="100"
+            android:textColor="@color/orbit_ink" android:textColorHint="@color/orbit_muted" />
+        <EditText android:id="@+id/etProfilePhone" android:layout_width="match_parent" android:layout_height="54dp"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_profile_field" android:padding="14dp"
+            android:hint="@string/profile_phone" android:inputType="phone" android:maxLength="16"
+            android:textColor="@color/orbit_ink" android:textColorHint="@color/orbit_muted" />
+        <Button android:id="@+id/btnProfileBirthDate" android:layout_width="match_parent" android:layout_height="54dp"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_profile_field"
+            android:text="@string/profile_birth_date" android:textAllCaps="false" android:textColor="@color/orbit_ink" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="@string/profile_about"
             android:textColor="@color/orbit_ink" android:textSize="24sp" android:fontFamily="serif" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="6dp" android:text="@string/profile_about_caption"
