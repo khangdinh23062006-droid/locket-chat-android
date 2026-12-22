@@ -64,15 +64,35 @@ exports.addFriend = async (req,res)=>{
 // Cập nhật thông tin tài khoản
 exports.updateProfile = async (req, res) => {
     try {
-        const { fullName, bio } = req.body;
+        const { fullName, phoneNumber, birthDate, bio } = req.body;
         let avatarUrl = req.file ? `/uploads/${req.file.filename}` : undefined;
 
+        if (fullName !== undefined && (typeof fullName !== 'string' || !fullName.trim() || fullName.trim().length > 100)) {
+            return res.status(400).json({ success: false, message: 'Invalid full name.' });
+        }
+        if (phoneNumber !== undefined && (typeof phoneNumber !== 'string' || !/^\+?[0-9]{9,15}$/.test(phoneNumber.trim()))) {
+            return res.status(400).json({ success: false, message: 'Invalid phone number.' });
+        }
+        if (birthDate !== undefined && birthDate !== '' && !validBirthDate(birthDate)) {
+            return res.status(400).json({ success: false, message: 'Invalid birth date.' });
+        }
+        if (bio !== undefined && (typeof bio !== 'string' || bio.length > 255)) {
+            return res.status(400).json({ success: false, message: 'Invalid bio.' });
+        }
         let query = 'UPDATE users SET ';
         const params = [];
 
         if (fullName) {
             query += 'full_name = ?, ';
-            params.push(fullName);
+            params.push(fullName.trim());
+        }
+        if (phoneNumber !== undefined) {
+            query += 'phone_number = ?, ';
+            params.push(phoneNumber.trim());
+        }
+        if (birthDate !== undefined) {
+            query += 'birth_date = ?, ';
+            params.push(birthDate || null);
         }
         if (bio !== undefined) {
             query += 'bio = ?, ';
@@ -98,7 +118,17 @@ exports.updateProfile = async (req, res) => {
             data: { fullName, bio, avatarUrl }
         });
     } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({ success: false, message: 'Phone number already in use.' });
+        }
         console.error('UpdateProfile error:', error);
         return res.status(500).json({ success: false, message: 'Internal server error.' });
     }
 };
+
+function validBirthDate(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(value + 'T00:00:00Z');
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+        && value >= '1900-01-01' && date.getTime() <= Date.now();
+}

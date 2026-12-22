@@ -28,7 +28,9 @@ async function migrate(connection, { initialize = false, log = console.log } = {
         const directory = path.join(__dirname, '../../database/migrations');
         for (const file of (await fs.readdir(directory)).filter(file => /^\d+_.*\.sql$/.test(file)).sort()) {
             if (applied.has(file)) continue;
-            if (file === '005_delivery_and_messages.sql') {
+            if (file === '005_profile_birth_date.sql') {
+                if(!await hasColumn(connection,'users','birth_date')) await connection.query('ALTER TABLE users ADD COLUMN birth_date DATE NULL');
+            } else if (file === '005_delivery_and_messages.sql') {
                 for (const column of ['edited_at','deleted_at']) {
                     if (!await hasColumn(connection,'messages',column)) await connection.query('ALTER TABLE messages ADD COLUMN '+column+' DATETIME(3) NULL');
                 }

@@ -38,6 +38,19 @@ public class ChatActivity extends AppCompatActivity {
     private MessageAdapter adapter;
     private RecyclerView recycler;
     private MediaRecorder recorder;
+    private final android.os.Handler recordingHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private long recordingStarted;
+    private final Runnable updateWave = new Runnable() {
+        @Override public void run() {
+            if (recorder == null) return;
+            int amplitude;
+            try { amplitude = recorder.getMaxAmplitude(); } catch (IllegalStateException ignored) { return; }
+            ((RecordingWaveView) findViewById(R.id.recordingWave)).sample(amplitude);
+            long seconds = (android.os.SystemClock.elapsedRealtime() - recordingStarted) / 1000;
+            ((TextView) findViewById(R.id.recordingTimer)).setText(String.format(java.util.Locale.ROOT,"● %02d:%02d",seconds/60,seconds%60));
+            recordingHandler.postDelayed(this, 80);
+        }
+    };
     private File recording;
     private boolean copying;
     private final ExecutorService files = Executors.newSingleThreadExecutor();
@@ -50,6 +63,7 @@ public class ChatActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_chat);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         findViewById(R.id.btnChatBack).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         int conversationId = getIntent().getIntExtra("conversation_id", 0);
         if (conversationId <= 0) { finish(); return; }
@@ -72,6 +86,26 @@ public class ChatActivity extends AppCompatActivity {
             }
         }).get(ChatViewModel.class);
         ((TextView) findViewById(R.id.tvChatTitle)).setText(getIntent().getStringExtra("display_name"));
+        if (getIntent().getBooleanExtra("is_group", false)) {
+            View settings = findViewById(R.id.btnGroupSettings);
+            settings.setVisibility(View.VISIBLE);
+            settings.setOnClickListener(v -> new GroupSettings(this, conversationId).show());
+        } else if (!getIntent().hasExtra("is_group")) {
+            // Notification links do not include the conversation type.
+            com.fpt.locketchat.data.api.ApiClient.getService().groupSettings(conversationId)
+                    .enqueue(new retrofit2.Callback<com.google.gson.JsonObject>() {
+                public void onResponse(retrofit2.Call<com.google.gson.JsonObject> call,
+                                       retrofit2.Response<com.google.gson.JsonObject> response) {
+                    if (isFinishing() || isDestroyed() || !response.isSuccessful() || response.body() == null) return;
+                    View settings = findViewById(R.id.btnGroupSettings);
+                    settings.setVisibility(View.VISIBLE);
+                    settings.setOnClickListener(v -> new GroupSettings(ChatActivity.this, conversationId).show());
+                    ((TextView) findViewById(R.id.tvChatTitle)).setText(
+                            response.body().getAsJsonObject("data").get("title").getAsString());
+                }
+                public void onFailure(retrofit2.Call<com.google.gson.JsonObject> call, Throwable error) {}
+            });
+        }
         input = findViewById(R.id.etMessage);
         send = findViewById(R.id.btnSend);
         attach = findViewById(R.id.btnAttach);
@@ -162,7 +196,7 @@ public class ChatActivity extends AppCompatActivity {
         try {
             recording = File.createTempFile("voice_", ".aac", getCacheDir());
             recorder = new MediaRecorder();
-            recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            recorder.setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION);
             recorder.setOutputFormat(MediaRecorder.OutputFormat.AAC_ADTS);
             recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
             recorder.setAudioEncodingBitRate(64000);
@@ -173,6 +207,10 @@ public class ChatActivity extends AppCompatActivity {
                 if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) stopRecording(true);
             });
             recorder.prepare(); recorder.start();
+            recordingStarted = android.os.SystemClock.elapsedRealtime();
+            ((RecordingWaveView) findViewById(R.id.recordingWave)).reset();
+            findViewById(R.id.recordingPanel).setVisibility(View.VISIBLE);
+            recordingHandler.post(updateWave);
             status.setText("Đang ghi âm • thả để gửi (tối đa 2 phút)");
             updateButtons(false);
         } catch (Exception e) {
@@ -181,6 +219,8 @@ public class ChatActivity extends AppCompatActivity {
         }
     }
     private void stopRecording(boolean sendAudio) {
+        recordingHandler.removeCallbacks(updateWave);
+        findViewById(R.id.recordingPanel).setVisibility(View.GONE);
         if (recorder == null) return;
         try { recorder.stop(); } catch (RuntimeException e) { sendAudio = false; }
         recorder.release(); recorder = null;

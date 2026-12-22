@@ -21,7 +21,7 @@ npm start
 
 Chọn lệnh phù hợp; không cần chạy cả hai. Setup/migration giữ dữ liệu cũ, theo dõi phiên bản trong schema_migrations và khóa để tránh hai tiến trình migrate đồng thời. Migration 001 nhận diện cột/index đã thêm thủ công; 005 nhận diện từng cột edited_at/deleted_at để chạy lại an toàn nếu bị ngắt. MySQL DDL không rollback toàn bộ: sửa lỗi rồi chạy lại migration chưa hoàn tất. Setup không chèn tài khoản/tin nhắn mẫu; đăng ký tài khoản qua app.
 
-Các migration hiện có: 001 trạng thái đọc và UUID gửi tin; 002 thiết bị push; 003 vị trí; 004 hẹn gặp; 005 sửa/thu hồi tin và hàng đợi; 006 Không gian/bài viết/bình luận/thông báo; 007 tài liệu/sự kiện/bình chọn/công việc.
+Các migration hiện có: 001 trạng thái đọc và UUID gửi tin; 002 thiết bị push; 003 vị trí; 004 hẹn gặp; 005 sửa/thu hồi tin và hàng đợi; 005_profile_birth_date thêm ngày sinh (kiểm tra cột để chạy lại an toàn); 006 Không gian/bài viết/bình luận/thông báo; 007 tài liệu/sự kiện/bình chọn/công việc. Runner theo dõi tên file đầy đủ nên hai migration có tiền tố 005 vẫn được chạy riêng.
 
 - `GET /api/health`: 200 cho biết API còn chạy.
 - `GET /api/ready`: 200 khi database/schema sẵn sàng; 503 MIGRATION_REQUIRED hoặc DATABASE_UNAVAILABLE nếu cần xử lý.
@@ -153,8 +153,8 @@ Script dùng mysqld.exe đã cài, tạo dữ liệu dưới .tools, chọn cổ
 
 ## Kết quả đã xác nhận
 
-- 35 test backend mặc định qua.
-- 21 test tích hợp MySQL 8 thực qua: migration, rollback, phòng đồng thời, retry tin, quyền file/feed, nhóm, sửa/thu hồi, Không gian/công cụ, khôi phục lease và nhiều worker.
+- 40 test backend mặc định qua.
+- 24 test tích hợp MySQL 8 thực qua: migration, rollback, phòng đồng thời, retry tin, quyền file/feed, nhóm, sửa/thu hồi, Không gian/công cụ, khôi phục lease, nhiều worker, cập nhật hồ sơ, cài đặt nhóm và lịch ảnh.
 - Đã kiểm tra script MySQL độc lập tự dừng và dọn dữ liệu.
 - Android build debug và 19 unit test qua sau khi cập nhật tải media có JWT.
 - Chưa có Firebase service account/token thiết bị theo xác nhận của người dùng: kiểm tra retry bằng SDK giả lập đã qua; chưa gửi FCM thật. Database ứng dụng hiện có chưa được thay đổi; cần cấu hình .env và chạy db:migrate trước khi dùng backend mới.

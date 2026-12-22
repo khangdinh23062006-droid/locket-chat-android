@@ -239,6 +239,9 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     releasePlayer();
                     if (stopping) return;
                     MediaPlayer next = new MediaPlayer();
+                    next.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
                     player = next; playingId = msg.getId(); playingLabel = tvFileName;
                     tvFileName.setText("Đang tải âm thanh…");
                     try {

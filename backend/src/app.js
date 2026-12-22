@@ -14,6 +14,7 @@ function createApp({ database = db } = {}) {
     app.get('/api/health', (req, res) => res.json({ status: 'OK', message: 'Orbit API is running.' }));
     app.get('/api/ready', async (req, res) => {
         try {
+            await database.query('SELECT birth_date FROM users LIMIT 0');
             await database.query('SELECT last_read_message_id FROM conversation_members LIMIT 0');
             await database.query('SELECT client_message_id,edited_at,deleted_at FROM messages LIMIT 0');
             for (const table of ['push_devices', 'location_shares', 'meetups', 'meetup_responses','notification_jobs','spaces','space_members','space_posts','space_comments','user_notifications','space_documents','space_events','space_polls','space_tasks']) {

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="24dp" android:background="@drawable/bg_friend_dialog">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="ORBIT · NHÓM" android:textColor="#D9BD88" android:textStyle="bold"
+        android:textSize="11sp" android:letterSpacing="0.12" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="Đặt tên nhóm"
+        android:textColor="#FFFFFF" android:textSize="23sp" android:textStyle="bold" />
+    <EditText android:id="@+id/etGroupName" android:layout_width="match_parent"
+        android:layout_height="56dp" android:layout_marginTop="24dp"
+        android:background="@drawable/bg_friend_row" android:paddingHorizontal="18dp"
+        android:hint="Tên nhóm" android:inputType="textCapWords" android:singleLine="true"
+        android:maxLength="100" android:textColor="#FFFFFF" android:textColorHint="#C8DED2" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnGroupCreate"
+        android:layout_width="match_parent" android:layout_height="52dp"
+        android:layout_marginTop="22dp" android:text="Tạo nhóm" android:textAllCaps="false"
+        android:textColor="#16342E" android:insetTop="0dp" android:insetBottom="0dp"
+        android:backgroundTint="#D9BD88" />
+    <TextView android:id="@+id/btnGroupNameCancel" android:layout_width="match_parent"
+        android:layout_height="44dp" android:layout_marginTop="6dp" android:gravity="center"
+        android:text="@string/chat_cancel" android:textColor="#C8DED2"
+        android:textSize="14sp" android:clickable="true" />
+</LinearLayout>

@@ -165,6 +165,7 @@ final class LocationSharing {
                         shareId = response.body().get("id").getAsLong();
                         shareVersion++;
                         toast(R.string.location_active);
+                        refreshShares(null);
                     } else toast(R.string.location_error);
                 }
                 @Override public void onFailure(Call<JsonObject> call, Throwable error) {
@@ -201,6 +202,7 @@ final class LocationSharing {
                     return;
                 }
                 JsonArray shares = response.body().getAsJsonArray("data");
+                renderShares(shares);
                 long own = 0;
                 for (com.google.gson.JsonElement item : shares) {
                     JsonObject share = item.getAsJsonObject();
@@ -230,6 +232,7 @@ final class LocationSharing {
                     shareId = 0;
                     shareVersion++;
                     toast(R.string.location_stopped);
+                    refreshShares(null);
                 } else toast(R.string.location_error);
             }
             @Override public void onFailure(Call<Void> call, Throwable error) {
@@ -237,6 +240,31 @@ final class LocationSharing {
                 toast(R.string.location_error);
             }
         });
+    }
+
+    private void renderShares(JsonArray shares) {
+        View panel = activity.findViewById(R.id.locationSharesPanel);
+        android.widget.LinearLayout rows = activity.findViewById(R.id.locationSharesRows);
+        rows.removeAllViews();
+        panel.setVisibility(shares.size() == 0 ? View.GONE : View.VISIBLE);
+        for (com.google.gson.JsonElement item : shares) {
+            JsonObject share = item.getAsJsonObject();
+            boolean own = share.get("owner_id").getAsInt() == userId;
+            String name = own ? "Bạn" : share.has("owner_name") && !share.get("owner_name").isJsonNull()
+                    ? share.get("owner_name").getAsString() : "Thành viên";
+            com.google.android.material.button.MaterialButton button = new com.google.android.material.button.MaterialButton(activity);
+            button.setText(name + " · Xem trên bản đồ ↗");
+            button.setAllCaps(false);
+            button.setOnClickListener(v -> openMap(share));
+            rows.addView(button);
+            if (own) {
+                TextView stop = new TextView(activity);
+                stop.setText("Dừng chia sẻ vị trí"); stop.setTextColor(activity.getColor(R.color.orbit_primary));
+                int padding = (int)(12 * activity.getResources().getDisplayMetrics().density);
+                stop.setPadding(padding,padding,padding,padding);
+                stop.setOnClickListener(v -> stop()); rows.addView(stop);
+            }
+        }
     }
 
     private void showShares(JsonArray shares) {
@@ -265,8 +293,16 @@ final class LocationSharing {
         double lat = share.get("latitude").getAsDouble();
         double lon = share.get("longitude").getAsDouble();
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:" + lat + "," + lon + "?q=" + lat + "," + lon));
-        if (intent.resolveActivity(activity.getPackageManager()) != null) activity.startActivity(intent);
-        else toast(R.string.location_no_map);
+        try {
+            activity.startActivity(intent);
+        } catch (android.content.ActivityNotFoundException noMap) {
+            try {
+                activity.startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://www.google.com/maps/search/?api=1&query=" + lat + "," + lon)));
+            } catch (android.content.ActivityNotFoundException noBrowser) {
+                toast(R.string.location_no_map);
+            }
+        }
     }
 
     private void toast(int text) {

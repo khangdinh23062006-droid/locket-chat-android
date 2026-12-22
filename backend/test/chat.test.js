@@ -15,6 +15,8 @@ function fixture(options = {}) {
         release() { calls.push('release'); },
         async query(sql, args) {
             calls.push({ sql, args });
+            if(options.listFixture && sql.includes('FROM conversations c')) return [[{id:7,type:'DIRECT',target_user_id:2,last_message:'Chào',display_name:'B'}]];
+            if(options.listFixture && sql.includes('FROM friendships f JOIN users')) return [[{id:2,full_name:'B'},{id:3,full_name:'C',phone_number:'0987654321'}]];
             if(sql.startsWith('SELECT id FROM conversations WHERE')) return [[{id:7}]];
             if (sql.includes('GET_LOCK')) return [[{ acquired: options.busy ? 0 : 1 }]];
             if (sql.includes('RELEASE_LOCK')) return [[{ released: 1 }]];
@@ -163,4 +165,11 @@ test('read acknowledgement remains monotonic and scoped to a message in the room
     assert.equal(f.res.code,200);
     assert.match(f.calls[0].sql,/GREATEST/); assert.match(f.calls[0].sql,/EXISTS/);
     assert.deepEqual(Array.from(f.calls[0].args),[9,7,1,9,7]);
+});
+
+test('chat list keeps history and shows friends without a conversation',async()=>{
+    const f=fixture({listFixture:true});await f.api.getConversations(f.req,f.res);
+    assert.equal(f.res.code,200);assert.equal(f.res.body.data.length,2);
+    assert.equal(f.res.body.data[0].last_message,'Chào');
+    assert.equal(f.res.body.data[1].target_user_id,3);assert.equal(f.res.body.data[1].id,-3);
 });

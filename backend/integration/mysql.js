@@ -37,7 +37,7 @@ test('MySQL + HTTP + Socket.IO integration',{timeout:60000},async t=>{
         await migrate(admin,{initialize:true,log(){}});
         await migrate(admin,{log(){}});
         const [versions]=await admin.query('SELECT name FROM schema_migrations');
-        assert.equal(versions.length,7);
+        assert.equal(versions.length,8);
     });
     process.env.DB_NAME=name;
     process.env.ORBIT_PUSH_ENABLED='false';
@@ -306,7 +306,38 @@ test('MySQL + HTTP + Socket.IO integration',{timeout:60000},async t=>{
         await migrate(admin,{initialize:true,log(){}});
         const [[after]]=await admin.query('SELECT (SELECT COUNT(*) FROM users) AS users,(SELECT COUNT(*) FROM messages) AS messages,(SELECT COUNT(*) FROM spaces) AS spaces');
         assert.deepEqual(after,before);
-        const [versions]=await admin.query('SELECT name FROM schema_migrations');assert.equal(versions.length,7);
+        const [versions]=await admin.query('SELECT name FROM schema_migrations');assert.equal(versions.length,8);
+    });
+
+    await t.test('main profile fields save and remain readable through auth/me',async()=>{
+        const updated=await request('/users/profile',users[0].token,{fullName:'Profile Tester',phoneNumber:'0933333333',birthDate:'2000-04-12',bio:'Merged profile'},'PUT');
+        assert.equal(updated.status,200);
+        const profile=await request('/auth/me',users[0].token,undefined,'GET');
+        assert.equal(profile.status,200);assert.equal(profile.body.data.birth_date,'2000-04-12');
+        assert.equal(profile.body.data.phone_number,'0933333333');assert.equal(profile.body.data.full_name,'Profile Tester');
+        assert.equal((await request('/users/profile',users[0].token,{birthDate:'2000-02-31'},'PUT')).status,400);
+        assert.equal((await request('/users/profile',users[0].token,{phoneNumber:'0900000002'},'PUT')).status,409);
+        assert.equal((await request('/auth/login',null,{phoneNumber:'0933333333',password:'test-password-123'})).status,200);
+    });
+    await t.test('main group settings endpoints work with the existing management APIs',async()=>{
+        const created=await request('/chat/group',users[0].token,{title:'UI settings',memberIds:[users[1].user.id,users[2].user.id]});
+        const prefix='/chat/groups/'+created.body.data.conversationId;
+        assert.equal((await request(prefix+'/name',users[1].token,{title:'Wrong'},'PUT')).status,403);
+        assert.equal((await request(prefix+'/name',users[0].token,{title:'UI renamed'},'PUT')).status,200);
+        assert.equal((await request('/users/friends',users[0].token,{friendId:users[5].user.id})).status,200);
+        assert.equal((await request(prefix+'/members',users[0].token,{memberId:users[5].user.id})).status,200);
+        const settings=await request(prefix+'/settings',users[0].token,undefined,'GET');
+        assert.equal(settings.body.data.title,'UI renamed');assert.equal(settings.body.data.role,'ADMIN');
+        assert.ok(settings.body.data.memberIds.includes(users[5].user.id));
+        assert.equal((await request(prefix+'/members',users[0].token,{memberId:users[5].user.id})).status,409);
+    });
+    await t.test('main photo calendar returns only the signed-in users photos for allowed months',async()=>{
+        const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+        const calendar=await request('/locket/feed?calendarMonth='+month,users[0].token,undefined,'GET');
+        assert.equal(calendar.status,200);assert.ok(calendar.body.data.length>0);
+        assert.ok(calendar.body.data.every(photo=>photo.sender_id===users[0].user.id));
+        assert.equal((await request('/locket/feed?calendarMonth=bad',users[0].token,undefined,'GET')).status,400);
+        assert.equal((await request('/locket/feed?calendarMonth=2000-01',users[0].token,undefined,'GET')).status,400);
     });
 
 });

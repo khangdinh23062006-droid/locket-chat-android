@@ -9,6 +9,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.*;
 import com.fpt.locketchat.R;
+import com.bumptech.glide.Glide;
 import com.fpt.locketchat.data.api.ApiClient;
 import com.fpt.locketchat.data.local.ChatStore;
 import com.fpt.locketchat.data.model.*;
@@ -119,56 +120,94 @@ public class RecentChatsFragment extends Fragment {
                 User[] friends = gson.fromJson(response.body().get("data"), User[].class);
                 if (friends.length < (group ? 2 : 1)) { toast(group ? "Cần ít nhất 2 bạn để tạo nhóm" : "Hãy thêm bạn trước"); return; }
                 String[] names = new String[friends.length];
-                for (int i = 0; i < names.length; i++) {
-                    String phone = friends[i].getPhoneNumber();
-                    names[i] = friends[i].getFullName() + (phone == null || phone.isEmpty() ? "" : " • " + phone);
-                }
+                for (int i = 0; i < names.length; i++) names[i] = friends[i].getFullName();
                 if (!group) {
-                    new AlertDialog.Builder(requireContext()).setTitle(R.string.chat_choose_one)
-                            .setItems(names, (dialog, index) -> {
+                    ArrayAdapter<User> friendAdapter = new ArrayAdapter<User>(requireContext(), R.layout.item_friend_picker, friends) {
+                        @NonNull @Override public View getView(int position, View convertView, @NonNull ViewGroup parent) {
+                            View row = convertView != null ? convertView : LayoutInflater.from(getContext()).inflate(R.layout.item_friend_picker, parent, false);
+                            User friend = getItem(position);
+                            ((TextView) row.findViewById(R.id.tvFriendPickerName)).setText(friend.getFullName());
+                            Glide.with(row).load(ApiClient.resolveUrl(friend.getAvatarUrl()))
+                                    .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit)
+                                    .circleCrop().into((ImageView) row.findViewById(R.id.ivFriendPickerAvatar));
+                            return row;
+                        }
+                    };
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                            .setTitle(R.string.chat_choose_one)
+                            .setAdapter(friendAdapter, (dialog, index) -> {
                                 JsonObject body = new JsonObject(); body.addProperty("targetUserId", friends[index].getId());
                                 openRequest(ApiClient.getService().getOrCreateDirectChat(body), friends[index].getFullName());
-                            }).show();
+                            }).setNegativeButton(R.string.chat_cancel, null).show();
                     return;
                 }
                 boolean[] selected = new boolean[friends.length];
-                AlertDialog dialog = new AlertDialog.Builder(requireContext()).setTitle("Chọn thành viên nhóm")
-                        .setMultiChoiceItems(names, selected, (d, index, checked) -> selected[index] = checked)
-                        .setNegativeButton("Hủy", null).setPositiveButton("Tiếp tục", null).create();
-                dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                View content = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_group_friends, null);
+                LinearLayout list = content.findViewById(R.id.groupFriendsList);
+                AlertDialog dialog = new AlertDialog.Builder(requireContext()).setView(content).create();
+                for (int i = 0; i < friends.length; i++) {
+                    final int index = i;
+                    View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_friend_picker, list, false);
+                    row.setBackgroundResource(R.drawable.bg_friend_row);
+                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    params.bottomMargin = (int) (10 * getResources().getDisplayMetrics().density);
+                    list.addView(row, params);
+                    TextView name = row.findViewById(R.id.tvFriendPickerName);
+                    name.setText(friends[i].getFullName()); name.setTextColor(0xFFFFFFFF);
+                    Glide.with(row).load(ApiClient.resolveUrl(friends[i].getAvatarUrl()))
+                            .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit)
+                            .circleCrop().into((ImageView) row.findViewById(R.id.ivFriendPickerAvatar));
+                    CheckBox check = new CheckBox(requireContext());
+                    check.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFD9BD88));
+                    check.setClickable(false);
+                    ((LinearLayout) row).addView(check);
+                    row.setOnClickListener(v -> { selected[index] = !selected[index]; check.setChecked(selected[index]); });
+                }
+                content.findViewById(R.id.btnGroupCancel).setOnClickListener(v -> dialog.dismiss());
+                content.findViewById(R.id.btnGroupContinue).setOnClickListener(v -> {
                     JsonArray ids = new JsonArray();
                     for (int i = 0; i < friends.length; i++) if (selected[i]) ids.add(friends[i].getId());
                     if (ids.size() < 2) { toast("Chọn ít nhất 2 bạn"); return; }
                     dialog.dismiss();
                     nameGroup(ids);
-                }));
+                });
                 dialog.show();
+                dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                dialog.getWindow().setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.9f),
+                        android.view.WindowManager.LayoutParams.WRAP_CONTENT);
             }
             @Override public void onFailure(Call<JsonObject> call, Throwable error) { if (isAdded()) toast("Không có kết nối để tải danh bạ"); }
         });
     }
     private void nameGroup(JsonArray ids) {
-        EditText name = new EditText(requireContext());
-        name.setHint("Tên nhóm (tối đa 100 ký tự)");
-        name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(100)});
-        AlertDialog dialog = new AlertDialog.Builder(requireContext()).setTitle("Đặt tên nhóm").setView(name)
-                .setNegativeButton("Hủy", null).setPositiveButton("Tạo nhóm", null).create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+        View content = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_group_name, null);
+        EditText name = content.findViewById(R.id.etGroupName);
+        AlertDialog dialog = new AlertDialog.Builder(requireContext()).setView(content).create();
+        content.findViewById(R.id.btnGroupNameCancel).setOnClickListener(v -> dialog.dismiss());
+        content.findViewById(R.id.btnGroupCreate).setOnClickListener(v -> {
             String title = name.getText().toString().trim();
             if (title.isEmpty()) { name.setError("Nhập tên nhóm"); return; }
             JsonObject body = new JsonObject(); body.addProperty("title", title); body.add("memberIds", ids);
             dialog.dismiss();
-            openRequest(ApiClient.getService().createGroupChat(body), title);
-        }));
+                    openRequest(ApiClient.getService().createGroupChat(body), title, true);
+        });
         dialog.show();
+        dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        dialog.getWindow().setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.9f),
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT);
     }
     private void openRequest(Call<JsonObject> call, String title) {
+        openRequest(call, title, false);
+    }
+    private void openRequest(Call<JsonObject> call, String title, boolean group) {
         call.enqueue(new Callback<JsonObject>() {
             @Override public void onResponse(Call<JsonObject> c, Response<JsonObject> response) {
                 if (!isAdded() || getView() == null) return;
                 if (!response.isSuccessful() || response.body() == null) { toast("Không tạo được phòng (" + response.code() + ")"); return; }
                 int id = response.body().getAsJsonObject("data").get("conversationId").getAsInt();
-                startActivity(new Intent(requireContext(), ChatActivity.class).putExtra("conversation_id", id).putExtra("display_name", title));
+                startActivity(new Intent(requireContext(), ChatActivity.class).putExtra("conversation_id", id)
+                        .putExtra("display_name", title).putExtra("is_group", group));
                 refresh();
             }
             @Override public void onFailure(Call<JsonObject> c, Throwable e) { if (isAdded()) toast("Không kết nối được máy chủ"); }

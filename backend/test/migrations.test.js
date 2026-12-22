@@ -26,7 +26,7 @@ function database({initialized = true, failMeetups = false} = {}) {
 }
 test('fresh setup initializes all feature schemas without demo data or a hard-coded database',async()=>{
     const db=database({initialized:false}); await migrate(db,{initialize:true,log(){}});
-    assert.equal(db.applied.size,7);
+    assert.equal(db.applied.size,8);
     assert.ok(db.calls.some(s=>s.includes('CREATE TABLE IF NOT EXISTS meetups')));
     assert.ok(!db.calls.some(s=>/CREATE DATABASE|^USE |INSERT INTO users|INSERT INTO messages/.test(s)));
 });
@@ -34,7 +34,7 @@ test('migration is repeatable and tolerates a previously applied manual chat mig
     const db=database(); await migrate(db,{log(){}});
     assert.ok(!db.calls.some(s=>s.startsWith('ALTER TABLE') && /last_read_message_id|client_message_id/.test(s)));
     db.calls.length=0; await migrate(db,{log(){}});
-    assert.equal(db.applied.size,7);
+    assert.equal(db.applied.size,8);
     assert.ok(!db.calls.some(s=>s.startsWith('ALTER TABLE')||s.includes('CREATE TABLE IF NOT EXISTS meetups')));
 });
 test('failed DDL is not recorded and releases the schema lock for retry',async()=>{

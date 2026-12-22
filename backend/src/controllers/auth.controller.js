@@ -98,7 +98,7 @@ exports.login = async (req, res) => {
 exports.getMe = async (req, res) => {
     try {
         const [users] = await db.query(
-            'SELECT id, phone_number, full_name, avatar_url, bio, created_at FROM users WHERE id = ?',
+            "SELECT id, phone_number, full_name, avatar_url, bio, DATE_FORMAT(birth_date, '%Y-%m-%d') AS birth_date, created_at FROM users WHERE id = ?",
             [req.user.id]
         );
 
