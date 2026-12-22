@@ -12,11 +12,28 @@ final class RtcPeer {
         if(!initialized) { PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(context).createInitializationOptions()); initialized=true; }
     }
     interface Events { void signal(JSONObject data); void connected(); void failed(); void remote(VideoTrack track); }
-    final EglBase egl = EglBase.create();
+    static final class SharedAudio {
+        final EglBase egl = EglBase.create();
+        final PeerConnectionFactory factory;
+        final AudioSource source;
+        final AudioTrack track;
+        SharedAudio(Context context) {
+            initialize(context);
+            org.webrtc.audio.JavaAudioDeviceModule adm = org.webrtc.audio.JavaAudioDeviceModule.builder(context).createAudioDeviceModule();
+            try { factory = PeerConnectionFactory.builder().setAudioDeviceModule(adm)
+                    .setVideoEncoderFactory(new DefaultVideoEncoderFactory(egl.getEglBaseContext(), true, true))
+                    .setVideoDecoderFactory(new DefaultVideoDecoderFactory(egl.getEglBaseContext())).createPeerConnectionFactory(); }
+            finally { adm.release(); }
+            source=factory.createAudioSource(new MediaConstraints()); track=factory.createAudioTrack("orbit_audio",source);
+        }
+        void close() { track.dispose(); source.dispose(); factory.dispose(); egl.release(); }
+    }
+    final EglBase egl;
+    private final SharedAudio media;
+    private final boolean ownsMedia;
     private final Events events;
     private final PeerConnectionFactory factory;
     private PeerConnection peer;
-    private AudioSource audioSource;
     private AudioTrack audio;
     private VideoSource videoSource;
     private VideoTrack video;
@@ -28,14 +45,12 @@ final class RtcPeer {
     private volatile boolean closed;
 
     RtcPeer(Context context, boolean withVideo, JSONArray servers, Events events) throws Exception {
+        this(context,withVideo,servers,events,null);
+    }
+    RtcPeer(Context context, boolean withVideo, JSONArray servers, Events events, SharedAudio shared) throws Exception {
         this.events = events;
-        initialize(context);
-        org.webrtc.audio.JavaAudioDeviceModule adm = org.webrtc.audio.JavaAudioDeviceModule.builder(context).createAudioDeviceModule();
-        try {
-            factory = PeerConnectionFactory.builder().setAudioDeviceModule(adm)
-                    .setVideoEncoderFactory(new DefaultVideoEncoderFactory(egl.getEglBaseContext(), true, true))
-                    .setVideoDecoderFactory(new DefaultVideoDecoderFactory(egl.getEglBaseContext())).createPeerConnectionFactory();
-        } finally { adm.release(); }
+        ownsMedia=shared==null; media=ownsMedia?new SharedAudio(context):shared;
+        factory=media.factory; egl=media.egl; audio=media.track;
         try {
             List<PeerConnection.IceServer> ice = new ArrayList<>();
             for (int i=0;i<servers.length();i++) {
@@ -66,7 +81,6 @@ final class RtcPeer {
                 public void onTrack(RtpTransceiver transceiver) { if(transceiver.getReceiver().track() instanceof VideoTrack) events.remote((VideoTrack)transceiver.getReceiver().track()); }
             });
             if(peer==null) throw new IllegalStateException("Peer connection unavailable");
-            audioSource=factory.createAudioSource(new MediaConstraints()); audio=factory.createAudioTrack("orbit_audio",audioSource);
             peer.addTrack(audio, Collections.singletonList("orbit"));
             if(withVideo) {
                 CameraEnumerator enumerator=new Camera2Enumerator(context);
@@ -123,8 +137,8 @@ final class RtcPeer {
         if(closed) return; closed=true;
         if(camera!=null) { try { camera.stopCapture(); } catch(InterruptedException e) { Thread.currentThread().interrupt(); } camera.dispose(); }
         if(peer!=null) { peer.close(); peer.dispose(); }
-        if(video!=null) video.dispose(); if(audio!=null) audio.dispose();
-        if(videoSource!=null) videoSource.dispose(); if(audioSource!=null) audioSource.dispose();
-        if(texture!=null) texture.dispose(); factory.dispose(); egl.release();
+        if(video!=null) video.dispose();
+        if(videoSource!=null) videoSource.dispose();
+        if(texture!=null) texture.dispose(); if(ownsMedia) media.close();
     }
 }

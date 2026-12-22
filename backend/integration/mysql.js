@@ -340,7 +340,7 @@ test('MySQL + HTTP + Socket.IO integration',{timeout:60000},async t=>{
         assert.equal((await request('/locket/feed?calendarMonth=2000-01',users[0].token,undefined,'GET')).status,400);
     });
 
-    await t.test('call signaling authorizes real direct memberships and rejects group calls',async()=>{
+    await t.test('call signaling authorizes real direct memberships and rejects group calls on direct endpoint',async()=>{
         async function connect(user) {
             const socket=client(base,{auth:{token:user.token},transports:['websocket'],forceNew:true,reconnection:false}); sockets.push(socket);
             await new Promise((resolve,reject)=>{socket.once('connect',resolve);socket.once('connect_error',reject);});
@@ -355,6 +355,24 @@ test('MySQL + HTTP + Socket.IO integration',{timeout:60000},async t=>{
         assert.equal((await emit(callee,'call:accept',{callId:call.callId})).ok,true);
         assert.equal((await emit(caller,'call:end',{callId:call.callId})).ok,true);
         caller.disconnect();callee.disconnect();stranger.disconnect();
+    });
+
+    await t.test('group voice calls use real memberships and survive creator leaving',async()=>{
+        function emit(socket,event,body) { return new Promise((resolve,reject)=>socket.timeout(2500).emit(event,body,(error,reply)=>error?reject(error):resolve(reply))); }
+        async function connect(user) {
+            const socket=client(base,{auth:{token:user.token},transports:['websocket'],forceNew:true,reconnection:false}); sockets.push(socket);
+            await new Promise((resolve,reject)=>{socket.once('connect',resolve);socket.once('connect_error',reject);});
+            await emit(socket,'call:presence',{available:true});return socket;
+        }
+        const group=await request('/chat/group',users[0].token,{title:'Group voice',memberIds:[users[1].user.id,users[2].user.id]});
+        const room=group.body.data.conversationId, peers=await Promise.all(users.slice(0,4).map(connect));
+        const call=await emit(peers[0],'groupcall:start',{conversationId:room}); assert.equal(call.ok,true);
+        assert.equal((await emit(peers[3],'groupcall:start',{conversationId:room})).code,'FORBIDDEN');
+        for(const peer of peers.slice(1,3)) assert.equal((await emit(peer,'groupcall:accept',{callId:call.callId})).ok,true);
+        assert.equal((await emit(peers[0],'groupcall:end',{callId:call.callId})).ok,true);
+        assert.equal((await emit(peers[1],'groupcall:signal',{callId:call.callId,toUserId:users[2].user.id,data:{type:'offer',sdp:'group-test'}})).ok,true);
+        assert.equal((await emit(peers[1],'groupcall:end',{callId:call.callId})).ok,true);
+        for(const peer of peers) peer.disconnect();
     });
 
 });

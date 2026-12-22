@@ -87,7 +87,11 @@ public class ChatActivity extends AppCompatActivity {
         }).get(ChatViewModel.class);
         ((TextView) findViewById(R.id.tvChatTitle)).setText(getIntent().getStringExtra("display_name"));
         View callButtons = findViewById(R.id.callButtons);
-        callButtons.setVisibility(getIntent().getBooleanExtra("is_group", false) ? View.GONE : View.VISIBLE);
+        callButtons.setVisibility(View.VISIBLE);
+        if (getIntent().getBooleanExtra("is_group", false)) {
+            ((Button) findViewById(R.id.btnVoiceCall)).setText("Gọi / tham gia nhóm");
+            findViewById(R.id.btnVideoCall).setVisibility(View.GONE);
+        }
         findViewById(R.id.btnVoiceCall).setOnClickListener(v -> openCall(conversationId, false));
         findViewById(R.id.btnVideoCall).setOnClickListener(v -> openCall(conversationId, true));
         if (getIntent().getBooleanExtra("is_group", false)) {
@@ -101,6 +105,10 @@ public class ChatActivity extends AppCompatActivity {
                 public void onResponse(retrofit2.Call<com.google.gson.JsonObject> call,
                                        retrofit2.Response<com.google.gson.JsonObject> response) {
                     if (isFinishing() || isDestroyed() || !response.isSuccessful() || response.body() == null) return;
+                    getIntent().putExtra("is_group", true);
+                    getIntent().putExtra("display_name", response.body().getAsJsonObject("data").get("title").getAsString());
+                    ((Button) findViewById(R.id.btnVoiceCall)).setText("Gọi / tham gia nhóm");
+                    findViewById(R.id.btnVideoCall).setVisibility(View.GONE);
                     View settings = findViewById(R.id.btnGroupSettings);
                     settings.setVisibility(View.VISIBLE);
                     settings.setOnClickListener(v -> new GroupSettings(ChatActivity.this, conversationId).show());
@@ -240,6 +248,7 @@ public class ChatActivity extends AppCompatActivity {
         if (recorder != null) stopRecording(false);
         startActivity(new android.content.Intent(this, com.fpt.locketchat.calls.CallActivity.class)
                 .putExtra("conversation_id", conversationId).putExtra("video", video)
+                .putExtra("is_group", getIntent().getBooleanExtra("is_group", false))
                 .putExtra("display_name", getIntent().getStringExtra("display_name")));
     }
     @Override protected void onResume() { super.onResume(); if (model != null) model.setActive(true); if (locationSharing != null) locationSharing.resume(); }

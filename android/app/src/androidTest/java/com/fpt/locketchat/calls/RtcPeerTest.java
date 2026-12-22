@@ -18,6 +18,34 @@ import static org.junit.Assert.*;
 public class RtcPeerTest {
     @Test public void audioPeersConnectAndRelease() throws Exception { loopback(false); }
     @Test public void videoPeersExchangeFramesAndRelease() throws Exception { loopback(true); }
+    @Test public void threeAudioMembersConnectUsingOneMicrophonePerMember() throws Exception {
+        Context context=InstrumentationRegistry.getInstrumentation().getTargetContext();
+        InstrumentationRegistry.getInstrumentation().getUiAutomation().grantRuntimePermission(context.getPackageName(),Manifest.permission.RECORD_AUDIO);
+        Handler main=new Handler(Looper.getMainLooper()); GroupAudio[] mesh=new GroupAudio[3];
+        CountDownLatch ready=new CountDownLatch(1), connected=new CountDownLatch(6), closed=new CountDownLatch(1);
+        AtomicReference<Throwable> error=new AtomicReference<>();
+        main.post(()->{
+            try {
+                JSONArray roster=new JSONArray(); for(int i=1;i<=3;i++) roster.put(RtcPeer.json("userId",i,"name","Member "+i));
+                for(int i=0;i<3;i++) {
+                    final int self=i+1;
+                    mesh[i]=new GroupAudio(context,self,new JSONArray(),new GroupAudio.Events() {
+                        public void signal(int to,JSONObject data) { if(!"connected".equals(data.optString("type"))) main.post(()->{ try { mesh[to-1].receive(self,data); } catch(Exception e) { error.set(e); } }); }
+                        public void connected() { connected.countDown(); }
+                        public void failed() { error.set(new AssertionError("Group peer failed")); }
+                    });
+                }
+                for(GroupAudio group:mesh) group.roster(roster);
+            } catch(Throwable e) { error.set(e); } finally { ready.countDown(); }
+        });
+        try {
+            assertTrue(ready.await(20,TimeUnit.SECONDS)); assertNull(error.get());
+            assertTrue("Group links did not connect",connected.await(30,TimeUnit.SECONDS)); assertNull(error.get());
+        } finally {
+            main.post(()->{ try { for(GroupAudio group:mesh) if(group!=null) { group.mute(true); group.mute(false); group.close(); group.close(); } } finally { closed.countDown(); } });
+            assertTrue(closed.await(15,TimeUnit.SECONDS));
+        }
+    }
 
     private void loopback(boolean video) throws Exception {
         Context context=InstrumentationRegistry.getInstrumentation().getTargetContext();

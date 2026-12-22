@@ -22,6 +22,7 @@ module.exports = function configureCalls(io, { database = require('../config/db'
         call.timer = setTimeout(() => end(call, reason), ms);
         call.timer.unref();
     };
+    require('./group-call.socket')(io, { database, busy, ready, iceServers, ringMs, connectMs });
     io.on('connection', socket => {
         socket.on('call:presence', (body, ack) => {
             if (body?.available === true) ready.add(socket.id); else ready.delete(socket.id);
