@@ -190,7 +190,7 @@ public class RecentChatsFragment extends Fragment {
             if (title.isEmpty()) { name.setError("Nhập tên nhóm"); return; }
             JsonObject body = new JsonObject(); body.addProperty("title", title); body.add("memberIds", ids);
             dialog.dismiss();
-            openRequest(ApiClient.getService().createGroupChat(body), title);
+                    openRequest(ApiClient.getService().createGroupChat(body), title, true);
         });
         dialog.show();
         dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
@@ -198,12 +198,16 @@ public class RecentChatsFragment extends Fragment {
                 android.view.WindowManager.LayoutParams.WRAP_CONTENT);
     }
     private void openRequest(Call<JsonObject> call, String title) {
+        openRequest(call, title, false);
+    }
+    private void openRequest(Call<JsonObject> call, String title, boolean group) {
         call.enqueue(new Callback<JsonObject>() {
             @Override public void onResponse(Call<JsonObject> c, Response<JsonObject> response) {
                 if (!isAdded() || getView() == null) return;
                 if (!response.isSuccessful() || response.body() == null) { toast("Không tạo được phòng (" + response.code() + ")"); return; }
                 int id = response.body().getAsJsonObject("data").get("conversationId").getAsInt();
-                startActivity(new Intent(requireContext(), ChatActivity.class).putExtra("conversation_id", id).putExtra("display_name", title));
+                startActivity(new Intent(requireContext(), ChatActivity.class).putExtra("conversation_id", id)
+                        .putExtra("display_name", title).putExtra("is_group", group));
                 refresh();
             }
             @Override public void onFailure(Call<JsonObject> c, Throwable e) { if (isAdded()) toast("Không kết nối được máy chủ"); }

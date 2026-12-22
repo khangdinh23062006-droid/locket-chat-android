@@ -36,6 +36,9 @@ public class ProfileActivity extends AppCompatActivity {
 
     private TextView tvProfileName, tvProfilePhone, tvProfileStatus;
     private EditText etProfileBio;
+    private EditText etProfileName, etProfilePhone;
+    private Button btnProfileBirthDate;
+    private String birthDate = "";
     private Button btnSaveProfile, btnToggleLanguage, btnLogoutProfile;
     private ImageView ivProfileAvatar;
     private Uri pendingAvatar;
@@ -67,6 +70,9 @@ public class ProfileActivity extends AppCompatActivity {
         tvProfileStatus = findViewById(R.id.tvProfileStatus);
         ivProfileAvatar = findViewById(R.id.ivProfileAvatar);
         etProfileBio = findViewById(R.id.etProfileBio);
+        etProfileName = findViewById(R.id.etProfileName);
+        etProfilePhone = findViewById(R.id.etProfilePhone);
+        btnProfileBirthDate = findViewById(R.id.btnProfileBirthDate);
         btnSaveProfile = findViewById(R.id.btnSaveProfile);
         btnToggleLanguage = findViewById(R.id.btnToggleLanguage);
         btnLogoutProfile = findViewById(R.id.btnLogoutProfile);
@@ -77,7 +83,7 @@ public class ProfileActivity extends AppCompatActivity {
         tvProfileName.setText(prefs.getString("user_name", "Locket User"));
         tvProfilePhone.setText(prefs.getString("user_phone", ""));
 
-        etProfileBio.setEnabled(false);
+        setFieldsEnabled(false);
         btnSaveProfile.setEnabled(false);
         ApiClient.getService().getMe().enqueue(new Callback<JsonObject>() {
             @Override
@@ -87,12 +93,17 @@ public class ProfileActivity extends AppCompatActivity {
                     if (data != null) {
                         tvProfileName.setText(data.get("full_name").getAsString());
                         tvProfilePhone.setText(data.get("phone_number").getAsString());
+                        etProfileName.setText(data.get("full_name").getAsString());
+                        etProfilePhone.setText(data.get("phone_number").getAsString());
+                        birthDate = data.has("birth_date") && !data.get("birth_date").isJsonNull()
+                                ? data.get("birth_date").getAsString() : "";
+                        showBirthDate();
                         if (pendingAvatar == null && data.has("avatar_url") && !data.get("avatar_url").isJsonNull()) {
                             Glide.with(ProfileActivity.this).load(ApiClient.resolveUrl(data.get("avatar_url").getAsString()))
                                     .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit).circleCrop()
                                     .into(ivProfileAvatar);
                         }
-                        etProfileBio.setEnabled(true);
+                        setFieldsEnabled(true);
                         btnSaveProfile.setEnabled(true);
                         if (data.has("bio") && !data.get("bio").isJsonNull()) {
                             etProfileBio.setText(data.get("bio").getAsString());
@@ -118,27 +129,39 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
+        btnProfileBirthDate.setOnClickListener(v -> chooseBirthDate());
         findViewById(R.id.cardAvatarPicker).setOnClickListener(v -> avatarPicker.launch("image/*"));
         // Cập nhật Bio
         btnSaveProfile.setOnClickListener(v -> {
             String newBio = etProfileBio.getText().toString().trim();
-            if (pendingAvatar != null) {
-                uploadAvatar(newBio);
-                return;
-            }
+            String name = etProfileName.getText().toString().trim();
+            String phone = etProfilePhone.getText().toString().trim();
+            if (name.isEmpty()) { etProfileName.setError(getString(R.string.profile_name)); return; }
+            if (!phone.matches("\\+?[0-9]{9,15}")) { etProfilePhone.setError(getString(R.string.profile_phone)); return; }
             JsonObject body = new JsonObject();
             body.addProperty("bio", newBio);
+            body.addProperty("fullName", name);
+            body.addProperty("phoneNumber", phone);
+            body.addProperty("birthDate", birthDate);
 
             btnSaveProfile.setEnabled(false);
-            etProfileBio.setEnabled(false);
+            setFieldsEnabled(false);
             tvProfileStatus.setVisibility(View.GONE);
             ApiClient.getService().updateProfile(body).enqueue(new Callback<JsonObject>() {
                 @Override
                 public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                     if (isFinishing() || isDestroyed()) return;
                     btnSaveProfile.setEnabled(true);
-                    etProfileBio.setEnabled(true);
-                    if (response.isSuccessful()) Toast.makeText(ProfileActivity.this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
+                    setFieldsEnabled(true);
+                    if (response.isSuccessful()) {
+                        tvProfileName.setText(name);
+                        tvProfilePhone.setText(phone);
+                        getSharedPreferences("locket_prefs", MODE_PRIVATE).edit()
+                                .putString("user_name", name).putString("user_phone", phone).apply();
+                        if (pendingAvatar != null) { uploadAvatar(newBio); return; }
+                        Toast.makeText(ProfileActivity.this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
+                    }
+                    else if (response.code() == 409) etProfilePhone.setError(getString(R.string.profile_phone_used));
                     else showProfileError(response.code() == 401 || response.code() == 403
                             ? R.string.friend_session : R.string.profile_save_error);
                 }
@@ -147,7 +170,7 @@ public class ProfileActivity extends AppCompatActivity {
                 public void onFailure(Call<JsonObject> call, Throwable t) {
                     if (isFinishing() || isDestroyed()) return;
                     btnSaveProfile.setEnabled(true);
-                    etProfileBio.setEnabled(true);
+                    setFieldsEnabled(true);
                     showProfileError(R.string.profile_save_error);
                 }
             });
@@ -170,6 +193,38 @@ public class ProfileActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         });
+    }
+
+    private void setFieldsEnabled(boolean enabled) {
+        etProfileBio.setEnabled(enabled);
+        etProfileName.setEnabled(enabled);
+        etProfilePhone.setEnabled(enabled);
+        btnProfileBirthDate.setEnabled(enabled);
+    }
+
+    private void showBirthDate() {
+        btnProfileBirthDate.setText(birthDate.isEmpty() ? getString(R.string.profile_birth_date) : birthDate);
+    }
+
+    private void chooseBirthDate() {
+        java.util.Calendar now = java.util.Calendar.getInstance();
+        int year = now.get(java.util.Calendar.YEAR) - 18;
+        int month = now.get(java.util.Calendar.MONTH);
+        int day = now.get(java.util.Calendar.DAY_OF_MONTH);
+        if (!birthDate.isEmpty()) {
+            try {
+                String[] parts = birthDate.split("-");
+                year = Integer.parseInt(parts[0]); month = Integer.parseInt(parts[1]) - 1; day = Integer.parseInt(parts[2]);
+            } catch (RuntimeException ignored) {}
+        }
+        android.app.DatePickerDialog picker = new android.app.DatePickerDialog(this, (view, y, m, d) -> {
+            birthDate = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d);
+            showBirthDate();
+        }, year, month, day);
+        picker.getDatePicker().setMaxDate(now.getTimeInMillis());
+        picker.setButton(android.content.DialogInterface.BUTTON_NEUTRAL, getString(R.string.profile_clear_date),
+                (dialog, which) -> { birthDate = ""; showBirthDate(); });
+        picker.show();
     }
 
     @Override protected void onSaveInstanceState(Bundle outState) {
