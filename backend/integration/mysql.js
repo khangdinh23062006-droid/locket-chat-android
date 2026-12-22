@@ -340,4 +340,21 @@ test('MySQL + HTTP + Socket.IO integration',{timeout:60000},async t=>{
         assert.equal((await request('/locket/feed?calendarMonth=2000-01',users[0].token,undefined,'GET')).status,400);
     });
 
+    await t.test('call signaling authorizes real direct memberships and rejects group calls',async()=>{
+        async function connect(user) {
+            const socket=client(base,{auth:{token:user.token},transports:['websocket'],forceNew:true,reconnection:false}); sockets.push(socket);
+            await new Promise((resolve,reject)=>{socket.once('connect',resolve);socket.once('connect_error',reject);});
+            await emit(socket,'call:presence',{available:true});return socket;
+        }
+        function emit(socket,event,body) { return new Promise((resolve,reject)=>socket.timeout(2500).emit(event,body,(error,reply)=>error?reject(error):resolve(reply))); }
+        const caller=await connect(users[0]),callee=await connect(users[1]),stranger=await connect(users[3]);
+        assert.equal((await emit(stranger,'call:start',{conversationId:direct,mode:'audio'})).code,'FORBIDDEN');
+        const group=await request('/chat/group',users[0].token,{title:'No group calling',memberIds:[users[1].user.id,users[2].user.id]});
+        assert.equal((await emit(caller,'call:start',{conversationId:group.body.data.conversationId,mode:'video'})).code,'FORBIDDEN');
+        const call=await emit(caller,'call:start',{conversationId:direct,mode:'audio'});assert.equal(call.ok,true);
+        assert.equal((await emit(callee,'call:accept',{callId:call.callId})).ok,true);
+        assert.equal((await emit(caller,'call:end',{callId:call.callId})).ok,true);
+        caller.disconnect();callee.disconnect();stranger.disconnect();
+    });
+
 });

@@ -153,8 +153,10 @@ Script dùng mysqld.exe đã cài, tạo dữ liệu dưới .tools, chọn cổ
 
 ## Kết quả đã xác nhận
 
-- 40 test backend mặc định qua.
-- 24 test tích hợp MySQL 8 thực qua: migration, rollback, phòng đồng thời, retry tin, quyền file/feed, nhóm, sửa/thu hồi, Không gian/công cụ, khôi phục lease, nhiều worker, cập nhật hồ sơ, cài đặt nhóm và lịch ảnh.
+Tính năng gọi thoại/video 1–1: xem [cấu hình, giới hạn và kiểm thử](../docs/audio-video-calls.md).
+
+- 48 test backend mặc định qua, gồm 8 test tín hiệu cuộc gọi.
+- 25 test tích hợp MySQL 8 thực qua: migration, rollback, phòng đồng thời, retry tin, quyền file/feed, nhóm, sửa/thu hồi, Không gian/công cụ, khôi phục lease, nhiều worker, cập nhật hồ sơ, cài đặt nhóm, lịch ảnh và quyền gọi trong hội thoại.
 - Đã kiểm tra script MySQL độc lập tự dừng và dọn dữ liệu.
 - Android build debug và 19 unit test qua sau khi cập nhật tải media có JWT.
 - Chưa có Firebase service account/token thiết bị theo xác nhận của người dùng: kiểm tra retry bằng SDK giả lập đã qua; chưa gửi FCM thật. Database ứng dụng hiện có chưa được thay đổi; cần cấu hình .env và chạy db:migrate trước khi dùng backend mới.

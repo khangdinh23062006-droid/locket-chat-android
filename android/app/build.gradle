@@ -34,6 +34,7 @@ android {
 }
 
 dependencies {
+    implementation 'io.github.webrtc-sdk:android:144.7559.05'
     implementation 'com.google.firebase:firebase-messaging:24.0.3'
 
     // AndroidX & UI

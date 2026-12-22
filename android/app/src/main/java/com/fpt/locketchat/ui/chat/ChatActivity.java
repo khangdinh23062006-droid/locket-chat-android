@@ -86,6 +86,10 @@ public class ChatActivity extends AppCompatActivity {
             }
         }).get(ChatViewModel.class);
         ((TextView) findViewById(R.id.tvChatTitle)).setText(getIntent().getStringExtra("display_name"));
+        View callButtons = findViewById(R.id.callButtons);
+        callButtons.setVisibility(getIntent().getBooleanExtra("is_group", false) ? View.GONE : View.VISIBLE);
+        findViewById(R.id.btnVoiceCall).setOnClickListener(v -> openCall(conversationId, false));
+        findViewById(R.id.btnVideoCall).setOnClickListener(v -> openCall(conversationId, true));
         if (getIntent().getBooleanExtra("is_group", false)) {
             View settings = findViewById(R.id.btnGroupSettings);
             settings.setVisibility(View.VISIBLE);
@@ -231,6 +235,12 @@ public class ChatActivity extends AppCompatActivity {
             else recording.delete();
         }
         recording = null;
+    }
+    private void openCall(int conversationId, boolean video) {
+        if (recorder != null) stopRecording(false);
+        startActivity(new android.content.Intent(this, com.fpt.locketchat.calls.CallActivity.class)
+                .putExtra("conversation_id", conversationId).putExtra("video", video)
+                .putExtra("display_name", getIntent().getStringExtra("display_name")));
     }
     @Override protected void onResume() { super.onResume(); if (model != null) model.setActive(true); if (locationSharing != null) locationSharing.resume(); }
     @Override protected void onPause() {
