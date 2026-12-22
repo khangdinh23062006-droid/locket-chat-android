@@ -52,8 +52,9 @@ router.get('/conversations/:id', async (req, res) => {
         const [members] = await db.query('SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?', [id, req.user.id]);
         if (!members.length) return res.sendStatus(404);
         const [shares] = await db.query(
-            `SELECT s.id,s.owner_id,s.latitude,s.longitude,s.updated_at,s.expires_at
+            `SELECT s.id,s.owner_id,s.latitude,s.longitude,s.updated_at,s.expires_at,u.full_name AS owner_name
              FROM location_shares s
+             JOIN users u ON u.id=s.owner_id
              JOIN conversation_members cm ON cm.conversation_id=s.conversation_id AND cm.user_id=s.owner_id
              WHERE s.conversation_id=? AND s.stopped_at IS NULL AND s.expires_at>UTC_TIMESTAMP(3)`, [id]);
         res.json({data: shares});

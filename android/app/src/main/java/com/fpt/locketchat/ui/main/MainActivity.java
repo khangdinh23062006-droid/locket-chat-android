@@ -89,6 +89,12 @@ public class MainActivity extends AppCompatActivity {
     // Moments Feed Views
     private ViewPager2 vpMomentsFeed;
     private MomentFeedAdapter momentAdapter;
+    private List<Moment> visibleMoments = new java.util.ArrayList<>();
+    private boolean openUnseenOnLoad;
+    private boolean browsingUnseen;
+    private int unseenPosition;
+    private float unseenTouchY;
+    private int unseenTouchPosition;
     private LinearLayout layoutEmptyMoments;
     private Integer selectedFilterUserId = null;
     private String selectedFilterName = "Mọi người";
@@ -161,9 +167,17 @@ public class MainActivity extends AppCompatActivity {
         loadLatestHistoryThumbnail();
         loadLatestHistoryThumbnail();
         setupNavigationTabs();
+        findViewById(R.id.tvUnseenMoments).setOnClickListener(v -> {
+            selectedFilterUserId = null;
+            selectedFilterName = "Mọi người";
+            openUnseenOnLoad = true;
+            loadFeedMoments(true);
+        });
         simplifyBottomNavigation();
         setupCamera();
         showCameraMode();
+        openUnseenOnLoad = true;
+        loadFeedMoments(true);
     }
 
     private void initViews() {
@@ -208,6 +222,14 @@ public class MainActivity extends AppCompatActivity {
         momentAdapter = new MomentFeedAdapter(this, myUserId);
         vpMomentsFeed.setOrientation(ViewPager2.ORIENTATION_VERTICAL);
         vpMomentsFeed.setAdapter(momentAdapter);
+        vpMomentsFeed.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override public void onPageSelected(int position) {
+                if (browsingUnseen) {
+                    if (position > unseenPosition) rememberVisibleMoment(unseenPosition);
+                    unseenPosition = position;
+                } else rememberVisibleMoment(position);
+            }
+        });
 
         // Lắng nghe bình luận và thả cảm xúc React trên khoảnh khắc
         momentAdapter.setListener(new MomentFeedAdapter.OnMomentActionListener() {
@@ -280,10 +302,46 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout dock = findViewById(R.id.bottomDock);
         View chatTab = (View) btnTabChat.getParent().getParent();
         dock.removeView(chatTab);
-        dock.addView(chatTab, 2);
+        dock.addView(chatTab);
+        LinearLayout calendarTab = new LinearLayout(this);
+        calendarTab.setOrientation(LinearLayout.VERTICAL);
+        calendarTab.setGravity(android.view.Gravity.CENTER);
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.drawable.ic_calendar_dots);
+        icon.setColorFilter(0xFFB2C7BC);
+        int iconSize = (int) (24 * getResources().getDisplayMetrics().density);
+        calendarTab.addView(icon, new LinearLayout.LayoutParams(iconSize,iconSize));
+        TextView label = new TextView(this);
+        label.setText("Lịch ảnh"); label.setTextColor(0xFFB2C7BC); label.setTextSize(11);
+        calendarTab.setContentDescription("Lịch ảnh");
+        dock.addView(calendarTab, 0, new LinearLayout.LayoutParams(0,-1,1));
+        calendarTab.setOnClickListener(v -> startActivity(new Intent(this, PhotoCalendarActivity.class)));
+        findViewById(R.id.labelCamera).setVisibility(View.GONE);
+        findViewById(R.id.labelChat).setVisibility(View.GONE);
+        btnTabCamera.setImageResource(R.drawable.ic_home);
+        btnTabCamera.setContentDescription("Trang chụp ảnh");
+        RelativeLayout.LayoutParams dockParams = (RelativeLayout.LayoutParams) dock.getLayoutParams();
+        dockParams.width = (int) (210 * getResources().getDisplayMetrics().density);
+        dockParams.height = (int) (62 * getResources().getDisplayMetrics().density);
+        dockParams.addRule(RelativeLayout.CENTER_HORIZONTAL);
+        dockParams.bottomMargin = (int) (10 * getResources().getDisplayMetrics().density);
+        dock.setLayoutParams(dockParams);
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        if (browsingUnseen && layoutMomentsMode.getVisibility() == View.VISIBLE) {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                unseenTouchY = event.getY(); unseenTouchPosition = unseenPosition;
+            }
+            if (event.getActionMasked() == MotionEvent.ACTION_UP &&
+                    unseenTouchPosition == visibleMoments.size() - 1 &&
+                    unseenTouchY - event.getY() > 60 * getResources().getDisplayMetrics().density) {
+                rememberVisibleMoment(unseenPosition);
+                browsingUnseen = false;
+                showCameraMode();
+                return true;
+            }
+        }
         if (layoutCameraMode != null && layoutCameraMode.getVisibility() == View.VISIBLE && capturedFile == null) {
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
                 cameraSwipeStartX = event.getX(); cameraSwipeStartY = event.getY();
@@ -354,6 +412,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showCameraMode() {
+        browsingUnseen = false;
         findViewById(R.id.layoutHomeMode).setVisibility(View.GONE);
         layoutCameraMode.setVisibility(View.VISIBLE);
         layoutMomentsMode.setVisibility(View.GONE);
@@ -368,6 +427,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showMomentsMode() {
+        browsingUnseen = false;
         findViewById(R.id.layoutHomeMode).setVisibility(View.GONE);
         if (cameraProvider != null) {
             cameraProvider.unbindAll();
@@ -711,6 +771,34 @@ public class MainActivity extends AppCompatActivity {
                         JsonArray data = body.getAsJsonArray("data");
                         Type listType = new TypeToken<List<Moment>>() {}.getType();
                         List<Moment> moments = new Gson().fromJson(data, listType);
+                        visibleMoments = moments != null ? moments : new java.util.ArrayList<>();
+                        if (openUnseenOnLoad) {
+                            openUnseenOnLoad = false;
+                            int userId = getSharedPreferences("locket_prefs", MODE_PRIVATE).getInt("user_id", 0);
+                            android.content.SharedPreferences seen = getSharedPreferences("seen_moments_" + userId, MODE_PRIVATE);
+                            List<Moment> unseen = new java.util.ArrayList<>();
+                            for (Moment candidate : visibleMoments)
+                                if (candidate.getSenderId() != userId && !seen.getBoolean("moment_" + candidate.getId(), false)) unseen.add(candidate);
+                            visibleMoments = unseen.isEmpty() ? visibleMoments : unseen;
+                            momentAdapter.setData(visibleMoments);
+                            browsingUnseen = !unseen.isEmpty();
+                            unseenPosition = 0;
+                            updateUnseenBadge();
+                            for (int i = 0; i < visibleMoments.size(); i++) {
+                                Moment moment = visibleMoments.get(i);
+                                if (moment.getSenderId() != userId && !seen.getBoolean("moment_" + moment.getId(), false)) {
+                                    if (cameraProvider != null) cameraProvider.unbindAll();
+                                    layoutCameraMode.setVisibility(View.GONE);
+                                    layoutChatMode.setVisibility(View.GONE);
+                                    layoutMomentsMode.setVisibility(View.VISIBLE);
+                                    layoutEmptyMoments.setVisibility(View.GONE);
+                                    tvFriendsCount.setText("Mọi người ⌄");
+                                    updateNavigation(R.id.labelCamera);
+                                    vpMomentsFeed.setCurrentItem(i, false);
+                                    return;
+                                }
+                            }
+                        }
                         momentAdapter.setData(moments);
 
                         // Cập nhật ảnh đại diện khoảnh khắc mới nhất vào nút Lịch sử (Chuẩn Ảnh 2)
@@ -729,6 +817,7 @@ public class MainActivity extends AppCompatActivity {
                                     int safePos = Math.max(0, Math.min(currentPos, moments.size() - 1));
                                     vpMomentsFeed.setCurrentItem(safePos, false);
                                 }
+                                rememberVisibleMoment(vpMomentsFeed.getCurrentItem());
                             }
                         }
                     }
@@ -743,6 +832,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // Cập nhật ảnh khoảnh khắc mới nhất thu nhỏ vào nút Lịch sử (Chuẩn Ảnh 2)
+    private void rememberVisibleMoment(int position) {
+        if (layoutMomentsMode.getVisibility() != View.VISIBLE || position < 0 || position >= visibleMoments.size()) return;
+        int userId = getSharedPreferences("locket_prefs", MODE_PRIVATE).getInt("user_id", 0);
+        Moment moment = visibleMoments.get(position);
+        getSharedPreferences("seen_moments_" + userId, MODE_PRIVATE).edit()
+                .putBoolean("moment_" + moment.getId(), true).apply();
+        updateUnseenBadge();
+    }
+
+    private void updateUnseenBadge() {
+        int userId = getSharedPreferences("locket_prefs", MODE_PRIVATE).getInt("user_id", 0);
+        android.content.SharedPreferences seen = getSharedPreferences("seen_moments_" + userId, MODE_PRIVATE);
+        int count = 0;
+        for (Moment moment : visibleMoments)
+            if (moment.getSenderId() != userId && !seen.getBoolean("moment_" + moment.getId(), false)) count++;
+        TextView badge = findViewById(R.id.tvUnseenMoments);
+        badge.setText(String.valueOf(count));
+        badge.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        badge.setContentDescription(count + " ảnh mới chưa xem");
+    }
+
     private void updateHistoryThumbnail(String imageUrl) {
         if (ivHistoryThumb == null || imageUrl == null || imageUrl.trim().isEmpty()) return;
         String fullUrl = imageUrl;
