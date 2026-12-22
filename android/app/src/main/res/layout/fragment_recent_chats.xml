@@ -1,38 +1,115 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/orbit_background">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="16dp"
-        android:text="@string/orbit_nav_chat" android:textColor="@color/orbit_ink"
-        android:textSize="26sp" android:textStyle="bold" />
-    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:scrollbars="none" android:fillViewport="true">
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:paddingStart="16dp" android:paddingEnd="16dp" android:gravity="center_vertical">
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnNewDirect"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/chat_new" android:textAllCaps="false" android:textColor="@color/orbit_surface"
-                app:backgroundTint="@color/orbit_primary" app:cornerRadius="16dp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnNewGroup"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:orientation="vertical">
+
+    <!-- Editorial Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:text="@string/orbit_nav_chat"
+            android:textColor="@color/orbit_ink"
+            android:textSize="30sp" />
+
+        <TextView
+            android:id="@+id/tvRecentStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/orbit_muted"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- Action Pill Strip -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="20dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNewDirect"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/chat_new"
+                android:textAllCaps="false"
+                android:textColor="@color/orbit_on_primary"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/orbit_primary"
+                app:cornerRadius="22dp"
+                app:elevation="0dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNewGroup"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:text="@string/chat_group" android:textAllCaps="false"
-                android:textColor="@color/orbit_primary" app:strokeColor="@color/orbit_outline" app:cornerRadius="16dp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnRefreshChats"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/chat_group"
+                android:textAllCaps="false"
+                android:textColor="@color/orbit_ink"
+                android:textSize="13sp"
+                app:backgroundTint="@color/orbit_surface"
+                app:cornerRadius="22dp"
+                app:strokeColor="@color/orbit_outline"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRefreshChats"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:text="@string/chat_refresh" android:textAllCaps="false"
-                android:textColor="@color/orbit_primary" app:strokeColor="@color/orbit_outline" app:cornerRadius="16dp" />
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/chat_refresh"
+                android:textAllCaps="false"
+                android:textColor="@color/orbit_muted"
+                android:textSize="13sp"
+                app:backgroundTint="@color/orbit_surface"
+                app:cornerRadius="22dp"
+                app:strokeColor="@color/orbit_outline"
+                app:strokeWidth="1dp" />
         </LinearLayout>
     </HorizontalScrollView>
-    <TextView android:id="@+id/tvRecentStatus" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:paddingStart="20dp" android:paddingEnd="20dp"
-        android:paddingTop="8dp" android:paddingBottom="8dp" android:textColor="@color/orbit_muted"
-        android:accessibilityLiveRegion="polite" />
-    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvConversations"
-        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="12dp"
-        android:clipToPadding="false" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvConversations"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="14dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="108dp" />
 </LinearLayout>

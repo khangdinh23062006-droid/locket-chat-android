@@ -124,7 +124,8 @@ public class RecentChatsFragment extends Fragment {
                     names[i] = friends[i].getFullName() + (phone == null || phone.isEmpty() ? "" : " • " + phone);
                 }
                 if (!group) {
-                    new AlertDialog.Builder(requireContext()).setTitle(R.string.chat_choose_one)
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Orbit_Dialog)
+                            .setTitle(R.string.chat_choose_one)
                             .setItems(names, (dialog, index) -> {
                                 JsonObject body = new JsonObject(); body.addProperty("targetUserId", friends[index].getId());
                                 openRequest(ApiClient.getService().getOrCreateDirectChat(body), friends[index].getFullName());
@@ -132,7 +133,8 @@ public class RecentChatsFragment extends Fragment {
                     return;
                 }
                 boolean[] selected = new boolean[friends.length];
-                AlertDialog dialog = new AlertDialog.Builder(requireContext()).setTitle("Chọn thành viên nhóm")
+                AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Orbit_Dialog)
+                        .setTitle("Chọn thành viên nhóm")
                         .setMultiChoiceItems(names, selected, (d, index, checked) -> selected[index] = checked)
                         .setNegativeButton("Hủy", null).setPositiveButton("Tiếp tục", null).create();
                 dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
@@ -148,10 +150,22 @@ public class RecentChatsFragment extends Fragment {
         });
     }
     private void nameGroup(JsonArray ids) {
+        LinearLayout container = new LinearLayout(requireContext());
+        int pad = (int) (20 * requireContext().getResources().getDisplayMetrics().density);
+        container.setPadding(pad, pad / 2, pad, pad / 2);
         EditText name = new EditText(requireContext());
+        name.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) (54 * requireContext().getResources().getDisplayMetrics().density)));
+        name.setBackgroundResource(R.drawable.bg_orbit_input);
+        int hPad = (int) (16 * requireContext().getResources().getDisplayMetrics().density);
+        name.setPadding(hPad, 0, hPad, 0);
+        name.setTextColor(requireContext().getColor(R.color.orbit_ink));
+        name.setHintTextColor(requireContext().getColor(R.color.orbit_muted));
         name.setHint("Tên nhóm (tối đa 100 ký tự)");
+        name.setSingleLine(true);
         name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(100)});
-        AlertDialog dialog = new AlertDialog.Builder(requireContext()).setTitle("Đặt tên nhóm").setView(name)
+        container.addView(name);
+        AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Orbit_Dialog)
+                .setTitle("Đặt tên nhóm").setView(container)
                 .setNegativeButton("Hủy", null).setPositiveButton("Tạo nhóm", null).create();
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String title = name.getText().toString().trim();

@@ -1,14 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widgetMeetupRoot" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/bg_home_feature" android:orientation="vertical" android:padding="16dp"
-    android:gravity="center_vertical">
-    <ImageView android:id="@+id/widgetMeetupImage" android:layout_width="48dp" android:layout_height="48dp"
-        android:src="@drawable/ic_orbit" android:scaleType="centerCrop" android:contentDescription="@string/moment_photo" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/meetup_open" android:textColor="#D0E4D8" android:textSize="12sp" android:textStyle="bold" />
-    <TextView android:id="@+id/widgetMeetupTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:text="@string/meetup_empty" android:textColor="#FFFFFF"
-        android:textSize="17sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" />
-    <TextView android:id="@+id/widgetMeetupDetails" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" android:textColor="#D0E4D8" android:textSize="13sp" android:maxLines="2" android:ellipsize="end" />
+    android:id="@+id/widgetMeetupRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_home_feature"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <ImageView
+        android:id="@+id/widgetMeetupImage"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:contentDescription="@string/moment_photo"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_orbit" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/meetup_open"
+        android:textColor="#E8C684"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widgetMeetupTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="@string/meetup_empty"
+        android:textColor="#F5F7FA"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widgetMeetupDetails"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textColor="#9AA4B8"
+        android:textSize="12sp" />
 </LinearLayout>

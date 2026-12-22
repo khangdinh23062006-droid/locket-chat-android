@@ -5,29 +5,31 @@
     android:layout_height="wrap_content"
     android:gravity="start"
     android:orientation="vertical"
-    android:paddingVertical="4dp">
+    android:paddingVertical="5dp">
 
-    <!-- Bong bóng tin nhắn Text -->
+    <!-- Elevated Midnight Glass Received Text Bubble -->
     <TextView
         android:id="@+id/tvReceivedMessage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:maxWidth="280dp"
         android:background="@drawable/bg_orbit_message_received"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="8dp"
+        android:lineSpacingExtra="2dp"
+        android:maxWidth="280dp"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="10dp"
         android:text="Nội dung nhận..."
         android:textColor="@color/orbit_ink"
-        android:textSize="14sp" />
+        android:textSize="15sp" />
 
-    <!-- Bong bóng tin nhắn Hình ảnh -->
+    <!-- Received Image Bubble -->
     <androidx.cardview.widget.CardView
         android:id="@+id/cardReceivedImage"
-        android:layout_width="220dp"
-        android:layout_height="220dp"
+        android:layout_width="230dp"
+        android:layout_height="230dp"
         android:visibility="gone"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="2dp">
+        app:cardBackgroundColor="@color/orbit_surface_elevated"
+        app:cardCornerRadius="22dp"
+        app:cardElevation="0dp">
 
         <ImageView
             android:id="@+id/ivReceivedImage"
@@ -36,7 +38,7 @@
             android:scaleType="centerCrop" />
     </androidx.cardview.widget.CardView>
 
-    <!-- Khung hiển thị bình luận Khoảnh khắc Locket (Chuẩn Ảnh 1) -->
+    <!-- Moment Reply Card -->
     <LinearLayout
         android:id="@+id/layoutReceivedMomentReply"
         android:layout_width="wrap_content"
@@ -48,9 +50,9 @@
         <androidx.cardview.widget.CardView
             android:layout_width="260dp"
             android:layout_height="260dp"
-            android:backgroundTint="#1A1A1A"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="2dp">
+            app:cardBackgroundColor="@color/orbit_surface_elevated"
+            app:cardCornerRadius="26dp"
+            app:cardElevation="0dp">
 
             <RelativeLayout
                 android:layout_width="match_parent"
@@ -62,26 +64,25 @@
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop" />
 
-                <!-- Badge người sở hữu khoảnh khắc ở góc trên ảnh -->
                 <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="26dp"
+                    android:layout_height="28dp"
                     android:layout_alignParentStart="true"
                     android:layout_alignParentTop="true"
-                    android:layout_margin="10dp"
-                    android:background="@drawable/bg_pill_friends"
+                    android:layout_margin="12dp"
+                    android:background="@drawable/bg_widget_chip"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="8dp">
+                    android:paddingHorizontal="10dp">
 
                     <TextView
                         android:id="@+id/tvReceivedMomentBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
                         android:text="Khoảnh khắc"
-                        android:textColor="#FFFFFF"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:textColor="@color/orbit_ink"
+                        android:textSize="11sp" />
                 </LinearLayout>
             </RelativeLayout>
         </androidx.cardview.widget.CardView>
@@ -91,35 +92,37 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:maxWidth="260dp"
             android:background="@drawable/bg_orbit_message_received"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="8dp"
+            android:maxWidth="260dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
             android:textColor="@color/orbit_ink"
             android:textSize="14sp" />
     </LinearLayout>
 
-    <!-- Bong bóng tin nhắn File tài liệu -->
+    <!-- Received File / Audio / Video Bubble -->
     <LinearLayout
         android:id="@+id/layoutReceivedFile"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:maxWidth="260dp"
         android:background="@drawable/bg_orbit_message_received"
         android:gravity="center_vertical"
+        android:maxWidth="268dp"
         android:orientation="horizontal"
-        android:padding="10dp"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="12dp"
         android:visibility="gone">
 
         <ImageView
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@android:drawable/ic_menu_save" />
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@drawable/ic_file_doc"
+            app:tint="@color/orbit_primary" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="10dp"
             android:orientation="vertical">
 
             <TextView
@@ -127,16 +130,17 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="middle"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
                 android:text="document.pdf"
                 android:textColor="@color/orbit_ink"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvReceivedFileSize"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:text="1.2 MB"
                 android:textColor="@color/orbit_muted"
                 android:textSize="11sp" />

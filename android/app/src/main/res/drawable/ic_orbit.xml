@@ -1,14 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="64dp" android:height="64dp"
-    android:viewportWidth="64" android:viewportHeight="64">
-    <path android:fillColor="#215B50"
-        android:pathData="M18,0H46Q64,0 64,18V46Q64,64 46,64H18Q0,64 0,46V18Q0,0 18,0Z" />
-    <path android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFF"
-        android:strokeWidth="3" android:strokeLineCap="round"
-        android:pathData="M45,19C53,24 49,37 38,45C27,53 14,52 12,44C10,36 18,25 29,19C36,15 42,16 45,19Z" />
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M32,25A7,7 0,1 0,32 39A7,7 0,1 0,32 25" />
-    <path android:fillColor="#E8CB91"
-        android:pathData="M48,14A5,5 0,1 0,48 24A5,5 0,1 0,48 14" />
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Obsidian Squircle Base -->
+    <path
+        android:fillColor="#141923"
+        android:pathData="M18,1H46Q63,1 63,18V46Q63,63 46,63H18Q1,63 1,46V18Q1,1 18,1Z" />
+    <!-- Subtle Champagne Rim -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#59E8C684"
+        android:strokeWidth="1.5"
+        android:pathData="M18,1.75H46Q62.25,1.75 62.25,18V46Q62.25,62.25 46,62.25H18Q1.75,62.25 1.75,46V18Q1.75,1.75 18,1.75Z" />
+    <!-- Outer Orbital Ring -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#E8C684"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:pathData="M46,18.5C54,24 49.5,38 38,46C26.5,54 13.5,52.5 11.5,44.5C9.5,36.5 17.5,25 29,18.5C36.5,14.5 43,15.5 46,18.5Z" />
+    <!-- Inner Pearl Core -->
+    <path
+        android:fillColor="#F5F7FA"
+        android:pathData="M32,24.5A7.5,7.5 0,1 0,32 39.5A7.5,7.5 0,1 0,32 24.5" />
+    <!-- Champagne Moon Satellite -->
+    <path
+        android:fillColor="#F5DEB0"
+        android:pathData="M48.5,13.5A4.8,4.8 0,1 0,48.5 23.1A4.8,4.8 0,1 0,48.5 13.5" />
 </vector>

@@ -53,6 +53,24 @@ public class LoginActivity extends AppCompatActivity {
         isRegisterMode = savedInstanceState != null && savedInstanceState.getBoolean("register_mode");
         updateAuthMode();
         setupListeners();
+        playEntranceAnimation();
+    }
+
+    private void playEntranceAnimation() {
+        View hero = findViewById(R.id.authHeroCard);
+        View form = findViewById(R.id.authFormCard);
+        if (hero != null) {
+            hero.setAlpha(0f);
+            hero.setTranslationY(24f);
+            hero.animate().alpha(1f).translationY(0f).setDuration(380)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        }
+        if (form != null) {
+            form.setAlpha(0f);
+            form.setTranslationY(32f);
+            form.animate().alpha(1f).translationY(0f).setStartDelay(100).setDuration(420)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        }
     }
 
     private void initViews() {
@@ -102,6 +120,11 @@ public class LoginActivity extends AppCompatActivity {
         btnToggleRegister.setOnClickListener(v -> {
             isRegisterMode = !isRegisterMode;
             updateAuthMode();
+            View form = findViewById(R.id.authFormCard);
+            if (form != null) {
+                form.setAlpha(0.75f);
+                form.animate().alpha(1f).setDuration(220).start();
+            }
         });
 
         btnLogin.setOnClickListener(v -> handleAuthAction());

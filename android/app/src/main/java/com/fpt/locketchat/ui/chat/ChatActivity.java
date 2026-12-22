@@ -96,13 +96,21 @@ public class ChatActivity extends AppCompatActivity {
             if (!sending && !input.getText().toString().equals(model.draft())) input.setText(model.draft());
         });
         model.progress().observe(this, value -> progress.setProgress(value));
-        model.connected().observe(this, connected -> status.setText(connected ? "Đã kết nối" : "Offline • đang xem tin đã lưu"));
+        model.connected().observe(this, connected -> {
+            status.setText(connected ? "Đã kết nối" : "Offline • đang xem tin đã lưu");
+            View dot = findViewById(R.id.viewConnectionDot);
+            if (dot != null) {
+                dot.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                        getColor(connected ? R.color.orbit_emerald : R.color.orbit_primary)));
+            }
+        });
         model.error().observe(this, message -> {
             error.setText(message);
             error.setVisibility(message == null || message.isEmpty() ? View.GONE : View.VISIBLE);
         });
         send.setOnClickListener(v -> model.sendText());
-        attach.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle("Đính kèm")
+        attach.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Orbit_Dialog)
+                .setTitle("Đính kèm")
                 .setItems(new String[]{"Hình ảnh", "Video", "Tài liệu (PDF, DOCX, ZIP)"}, (dialog, which) ->
                         picker.launch(which == 0 ? new String[]{"image/*"} : which == 1 ? new String[]{"video/*"}
                                 : new String[]{"application/pdf", "application/msword",
@@ -168,6 +176,10 @@ public class ChatActivity extends AppCompatActivity {
             });
             recorder.prepare(); recorder.start();
             status.setText("Đang ghi âm • thả để gửi (tối đa 2 phút)");
+            mic.setColorFilter(getColor(R.color.orbit_error));
+            mic.animate().scaleX(1.22f).scaleY(1.22f).setDuration(150).start();
+            View dot = findViewById(R.id.viewConnectionDot);
+            if (dot != null) dot.setBackgroundTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.orbit_error)));
             updateButtons(false);
         } catch (Exception e) {
             stopRecording(false);
@@ -178,7 +190,13 @@ public class ChatActivity extends AppCompatActivity {
         if (recorder == null) return;
         try { recorder.stop(); } catch (RuntimeException e) { sendAudio = false; }
         recorder.release(); recorder = null;
-        status.setText(Boolean.TRUE.equals(model.connected().getValue()) ? "Đã kết nối" : "Offline");
+        boolean isConn = Boolean.TRUE.equals(model.connected().getValue());
+        status.setText(isConn ? "Đã kết nối" : "Offline");
+        mic.setColorFilter(getColor(R.color.orbit_muted));
+        mic.animate().scaleX(1f).scaleY(1f).setDuration(150).start();
+        View dot = findViewById(R.id.viewConnectionDot);
+        if (dot != null) dot.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                getColor(isConn ? R.color.orbit_emerald : R.color.orbit_primary)));
         updateButtons(Boolean.TRUE.equals(model.sending().getValue()));
         if (recording != null) {
             if (sendAudio && recording.length() > 0) model.sendFile(recording, "AUDIO", "audio/aac");

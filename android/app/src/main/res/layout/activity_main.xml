@@ -3,10 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#142D29">
+    android:background="@drawable/bg_obsidian_canvas"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <!-- ================================================================ -->
-    <!-- 1. TOP HEADER (Giao diện mới Locket: Friends Pill ở giữa, Avatar ở phải) -->
+    <!-- 1. LUXURY TOP HEADER -->
     <!-- ================================================================ -->
     <RelativeLayout
         android:id="@+id/topBar"
@@ -15,141 +17,393 @@
         android:layout_alignParentTop="true"
         android:paddingHorizontal="20dp">
 
-        <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent"
-            android:layout_alignParentStart="true" android:gravity="center_vertical"
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignParentStart="true"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
-            <ImageView android:layout_width="36dp" android:layout_height="36dp"
-                android:src="@drawable/ic_orbit" android:importantForAccessibility="no" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:text="@string/app_name" android:textColor="#FFFFFF"
-                android:textSize="21sp" android:fontFamily="sans-serif-medium" />
+
+            <ImageView
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_orbit" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="serif"
+                android:letterSpacing="0.03"
+                android:text="@string/app_name"
+                android:textColor="@color/orbit_ink"
+                android:textSize="22sp" />
         </LinearLayout>
 
-        <!-- Pill Center: Danh sách bạn bè + Huy hiệu số lượng -->
+        <!-- Frosted Obsidian Friends / Filter Pill -->
         <LinearLayout
             android:id="@+id/pillFriendsCount"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
-            android:layout_toStartOf="@id/cardTopProfile"
-            android:layout_marginEnd="12dp"
             android:layout_centerVertical="true"
+            android:layout_marginEnd="10dp"
+            android:layout_toStartOf="@id/cardTopProfile"
             android:background="@drawable/bg_pill_friends"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="14dp">
+
+            <View
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_gold_dot" />
 
             <TextView
                 android:id="@+id/tvFriendsCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
                 android:text="@string/friends_title"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="@color/orbit_ink"
+                android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- Avatar / Hồ sơ cá nhân ở góc PHẢI (Chuẩn Giao diện Mới Locket) -->
+        <!-- Gold-Ringed Profile Trigger -->
         <androidx.cardview.widget.CardView
             android:id="@+id/cardTopProfile"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
-            android:backgroundTint="#34564D"
-            app:cardCornerRadius="19dp"
+            app:cardBackgroundColor="@android:color/transparent"
+            app:cardCornerRadius="21dp"
             app:cardElevation="0dp">
 
             <ImageView
                 android:id="@+id/btnTopProfile"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:background="@drawable/bg_avatar_gold_ring"
                 android:clickable="true"
+                android:contentDescription="@string/orbit_nav_profile"
                 android:focusable="true"
+                android:padding="10dp"
                 android:scaleType="centerInside"
-                android:padding="9dp"
                 android:src="@drawable/ic_orbit_profile"
-                android:contentDescription="@string/orbit_nav_profile" />
+                app:tint="@color/orbit_primary" />
         </androidx.cardview.widget.CardView>
     </RelativeLayout>
 
-    <ScrollView android:id="@+id/layoutHomeMode" android:layout_width="match_parent"
-        android:layout_height="match_parent" android:layout_above="@id/bottomDock"
-        android:layout_below="@id/topBar" android:fillViewport="true" android:background="@color/orbit_background"
+    <!-- ================================================================ -->
+    <!-- 2. EDITORIAL BENTO HOME MODE -->
+    <!-- ================================================================ -->
+    <ScrollView
+        android:id="@+id/layoutHomeMode"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/topBar"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="none"
         android:visibility="gone">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:paddingHorizontal="22dp" android:paddingTop="24dp" android:paddingBottom="32dp">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/home_editorial_eyebrow" android:textSize="11sp" android:textStyle="bold"
-                android:letterSpacing="0.12" android:textColor="@color/orbit_primary" />
-            <TextView android:id="@+id/homeGreeting" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:textColor="@color/orbit_ink" android:textSize="32sp"
-                android:fontFamily="serif" android:lineSpacingExtra="2dp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" android:text="@string/home_editorial_subtitle"
-                android:textColor="@color/orbit_muted" android:textSize="14sp" />
 
-            <FrameLayout android:id="@+id/homeMoment" android:layout_width="match_parent" android:layout_height="252dp"
-                android:layout_marginTop="24dp" android:background="@drawable/bg_home_feature" android:clipToOutline="true"
-                android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                <ImageView android:id="@+id/homeMomentImage" android:layout_width="match_parent" android:layout_height="match_parent"
-                    android:scaleType="centerInside" android:src="@drawable/ic_orbit" android:contentDescription="@string/moment_photo" />
-                <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_widget_scrim" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|start"
-                    android:layout_margin="16dp" android:background="@drawable/bg_widget_chip" android:paddingHorizontal="12dp"
-                    android:paddingVertical="7dp" android:text="@string/home_recent" android:textColor="#FFFFFF" android:textSize="12sp" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
-                    android:orientation="vertical" android:padding="20dp">
-                    <TextView android:id="@+id/homeMomentTime" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:textColor="#D0E6D7" android:textSize="12sp" />
-                    <TextView android:id="@+id/homeMomentTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp" android:text="@string/home_moment_loading" android:textColor="#FFFFFF"
-                        android:textSize="23sp" android:fontFamily="serif" android:maxLines="1" android:ellipsize="end" />
-                    <TextView android:id="@+id/homeMomentCaption" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp" android:textColor="#E1EEE6" android:textSize="13sp"
-                        android:maxLines="2" android:ellipsize="end" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="116dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_gold_dot" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.16"
+                    android:text="@string/home_editorial_eyebrow"
+                    android:textColor="@color/orbit_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/homeGreeting"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="serif"
+                android:lineSpacingExtra="2dp"
+                android:textColor="@color/orbit_ink"
+                android:textSize="33sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/home_editorial_subtitle"
+                android:textColor="@color/orbit_muted"
+                android:textSize="14sp" />
+
+            <!-- Cinema Hero Latest Moment Showcase -->
+            <FrameLayout
+                android:id="@+id/homeMoment"
+                android:layout_width="match_parent"
+                android:layout_height="290dp"
+                android:layout_marginTop="22dp"
+                android:background="@drawable/bg_home_feature"
+                android:clickable="true"
+                android:clipToOutline="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground">
+
+                <ImageView
+                    android:id="@+id/homeMomentImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/moment_photo"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_orbit" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_widget_scrim" />
+
+                <!-- Frosted Live Badge -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|start"
+                    android:layout_margin="16dp"
+                    android:background="@drawable/bg_widget_chip"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="13dp"
+                    android:paddingVertical="7dp">
+
+                    <View
+                        android:layout_width="6dp"
+                        android:layout_height="6dp"
+                        android:layout_marginEnd="7dp"
+                        android:background="@drawable/bg_gold_dot" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/home_recent"
+                        android:textColor="@color/orbit_ink"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:orientation="vertical"
+                    android:padding="22dp">
+
+                    <TextView
+                        android:id="@+id/homeMomentTime"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.06"
+                        android:textColor="@color/orbit_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/homeMomentTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:fontFamily="serif"
+                        android:maxLines="1"
+                        android:text="@string/home_moment_loading"
+                        android:textColor="@color/orbit_ink"
+                        android:textSize="25sp" />
+
+                    <TextView
+                        android:id="@+id/homeMomentCaption"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="#D0D7E3"
+                        android:textSize="13sp" />
                 </LinearLayout>
             </FrameLayout>
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="28dp" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:text="@string/home_spaces_title" android:textColor="@color/orbit_ink" android:textSize="24sp" android:fontFamily="serif" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/home_spaces_eyebrow" android:textColor="@color/orbit_muted" android:textSize="11sp" />
+            <!-- Section Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="serif"
+                    android:text="@string/home_spaces_title"
+                    android:textColor="@color/orbit_ink"
+                    android:textSize="24sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.14"
+                    android:text="@string/home_spaces_eyebrow"
+                    android:textColor="@color/orbit_subtle"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="horizontal">
-                <LinearLayout android:id="@+id/homeCamera" android:layout_width="0dp" android:layout_weight="1" android:layout_height="160dp"
-                    android:background="@drawable/bg_home_action_dark" android:orientation="vertical" android:padding="17dp"
-                    android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                    <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_orbit_camera"
-                        android:padding="9dp" android:background="@drawable/bg_home_icon_light" android:importantForAccessibility="no" />
-                    <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_camera_title"
-                        android:textColor="#FFFFFF" android:textSize="18sp" android:fontFamily="serif" android:maxLines="2" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                        android:text="@string/home_camera_action" android:textColor="#E5C993" android:textSize="12sp" />
+
+            <!-- Luxury Bento Action Grid -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/homeCamera"
+                    android:layout_width="0dp"
+                    android:layout_height="174dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_home_action_dark"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_home_icon_light"
+                        android:importantForAccessibility="no"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_orbit_camera"
+                        app:tint="@color/orbit_primary" />
+
+                    <Space
+                        android:layout_width="1dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:maxLines="2"
+                        android:text="@string/home_camera_title"
+                        android:textColor="@color/orbit_ink"
+                        android:textSize="18sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/home_camera_action"
+                        android:textColor="@color/orbit_primary"
+                        android:textSize="12sp" />
                 </LinearLayout>
-                <LinearLayout android:id="@+id/homeMeetups" android:layout_width="0dp" android:layout_weight="1" android:layout_height="160dp"
-                    android:layout_marginStart="12dp" android:background="@drawable/bg_home_action_sand" android:orientation="vertical" android:padding="17dp"
-                    android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                    <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_orbit_calendar"
-                        android:padding="9dp" android:background="@drawable/bg_home_icon_sand" android:importantForAccessibility="no" />
-                    <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/meetup_open"
-                        android:textColor="@color/orbit_ink" android:textSize="18sp" android:fontFamily="serif" android:maxLines="2" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                        android:text="@string/home_meetup_short" android:textColor="@color/orbit_muted" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+
+                <LinearLayout
+                    android:id="@+id/homeMeetups"
+                    android:layout_width="0dp"
+                    android:layout_height="174dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_home_action_sand"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_home_icon_sand"
+                        android:importantForAccessibility="no"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_orbit_calendar" />
+
+                    <Space
+                        android:layout_width="1dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="serif"
+                        android:maxLines="2"
+                        android:text="@string/meetup_open"
+                        android:textColor="@color/orbit_ink"
+                        android:textSize="18sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/home_meetup_short"
+                        android:textColor="@color/orbit_muted"
+                        android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
-            <com.google.android.material.button.MaterialButton android:id="@+id/homeChats"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="56dp"
-                android:layout_marginTop="14dp" android:insetTop="0dp" android:insetBottom="0dp" android:text="@string/home_open_chats"
-                android:textAllCaps="false" android:textColor="@color/orbit_primary" app:strokeColor="@color/orbit_outline" app:cornerRadius="18dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/homeChats"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginTop="14dp"
+                android:fontFamily="sans-serif-medium"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/home_open_chats"
+                android:textAllCaps="false"
+                android:textColor="@color/orbit_ink"
+                android:textSize="15sp"
+                app:backgroundTint="@color/orbit_surface"
+                app:cornerRadius="20dp"
+                app:icon="@drawable/ic_chat"
+                app:iconGravity="textStart"
+                app:iconPadding="10dp"
+                app:iconTint="@color/orbit_primary"
+                app:strokeColor="@color/orbit_outline"
+                app:strokeWidth="1dp" />
         </LinearLayout>
     </ScrollView>
 
     <!-- ================================================================ -->
-    <!-- 2. CONTAINER 1: GIAO DIỆN CHỤP ẢNH LOCKET (Chính) -->
+    <!-- 3. LEICA-INSPIRED CAMERA MODE -->
     <!-- ================================================================ -->
     <RelativeLayout
         android:id="@+id/layoutCameraMode"
@@ -157,9 +411,10 @@
         android:layout_height="match_parent"
         android:layout_above="@id/bottomDock"
         android:layout_below="@id/topBar"
+        android:paddingBottom="8dp"
         android:visibility="visible">
 
-        <!-- Khung Viewfinder Camera bo góc lớn 32dp đặc trưng Locket -->
+        <!-- Precision 32dp Rounded Viewfinder -->
         <androidx.cardview.widget.CardView
             android:id="@+id/cardViewfinder"
             android:layout_width="match_parent"
@@ -167,10 +422,10 @@
             android:layout_above="@id/shutterControlsLayout"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="4dp"
-            android:layout_marginBottom="16dp"
-            android:backgroundTint="#161616"
+            android:layout_marginBottom="14dp"
             android:clipToOutline="true"
-            app:cardCornerRadius="24dp"
+            app:cardBackgroundColor="#06080B"
+            app:cardCornerRadius="32dp"
             app:cardElevation="0dp"
             app:cardPreventCornerOverlap="false">
 
@@ -181,32 +436,49 @@
                 android:clipToOutline="true"
                 app:implementationMode="compatible" />
 
-            <!-- Chế độ xem ảnh vừa chụp (Preview & Caption) -->
+            <!-- Captured Photo Preview -->
             <ImageView
                 android:id="@+id/ivCapturedPhoto"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:contentDescription="@string/moment_photo"
                 android:scaleType="centerCrop"
                 android:visibility="gone" />
 
+            <!-- Floating Frosted Retake Pill -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRetakeMoment"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_gravity="top|end" android:layout_margin="12dp"
-                android:text="@string/camera_retake" android:textAllCaps="false"
-                android:textColor="@color/orbit_surface" app:strokeColor="@color/orbit_surface"
-                app:backgroundTint="#D9214B40" app:cornerRadius="14dp" android:visibility="gone" />
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="14dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/camera_retake"
+                android:textAllCaps="false"
+                android:textColor="@color/orbit_ink"
+                android:textSize="13sp"
+                android:visibility="gone"
+                app:backgroundTint="#CC0D1119"
+                app:cornerRadius="21dp"
+                app:strokeColor="#4DE8C684"
+                app:strokeWidth="1dp" />
 
-            <!-- Ô nhập Caption khi chụp ảnh xong -->
+            <!-- Floating Glass Caption Capsule -->
             <LinearLayout
                 android:id="@+id/layoutCaption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom"
-                android:background="#AA000000"
+                android:layout_margin="14dp"
+                android:background="@drawable/bg_caption_glass"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="12dp"
+                android:paddingStart="16dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="6dp"
                 android:visibility="gone">
 
                 <EditText
@@ -216,78 +488,82 @@
                     android:layout_weight="1"
                     android:background="@android:color/transparent"
                     android:hint="@string/caption_hint"
-                    android:maxLength="255"
                     android:inputType="textCapSentences|text"
+                    android:maxLength="255"
                     android:singleLine="true"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#CCCCCC"
+                    android:textColor="@color/orbit_ink"
+                    android:textColorHint="@color/orbit_muted"
                     android:textSize="14sp" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSendMoment"
                     android:layout_width="wrap_content"
                     android:layout_height="44dp"
-                    android:backgroundTint="@color/orbit_primary"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="18dp"
                     android:text="@string/btn_send"
-                    android:textColor="@color/orbit_surface"
-                    android:textStyle="bold" />
+                    android:textAllCaps="false"
+                    android:textColor="@color/orbit_on_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/orbit_primary"
+                    app:cornerRadius="22dp"
+                    app:elevation="0dp" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- Bộ nút điều khiển Camera (Thư viện - Nút chụp to viền vàng - Đổi Camera) -->
+        <!-- Precision Camera Controls -->
         <RelativeLayout
             android:id="@+id/shutterControlsLayout"
             android:layout_width="match_parent"
-            android:layout_height="100dp"
+            android:layout_height="96dp"
             android:layout_above="@id/layoutHistoryPill"
-            android:paddingHorizontal="36dp"
-            android:paddingBottom="10dp">
+            android:paddingHorizontal="40dp"
+            android:paddingBottom="6dp">
 
-            <!-- Nút chọn ảnh từ thư viện (Trái) -->
             <ImageButton
                 android:id="@+id/btnGalleryPicker"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
                 android:layout_alignParentStart="true"
                 android:layout_centerVertical="true"
                 android:background="@drawable/bg_orbit_camera_action"
-                android:padding="12dp"
-                android:src="@drawable/ic_gallery"
-                android:contentDescription="@string/camera_gallery" />
+                android:contentDescription="@string/camera_gallery"
+                android:padding="13dp"
+                android:src="@drawable/ic_gallery" />
 
-            <!-- NÚT CHỤP TRÒN TO VIỀN VÀNG LOCKET (Chính giữa) -->
             <ImageView
                 android:id="@+id/btnShutter"
-                android:layout_width="84dp"
-                android:layout_height="84dp"
+                android:layout_width="86dp"
+                android:layout_height="86dp"
                 android:layout_centerInParent="true"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
+                android:contentDescription="@string/btn_capture"
                 android:focusable="true"
-                android:src="@drawable/bg_shutter_ring"
-                android:contentDescription="@string/btn_capture" />
+                android:src="@drawable/bg_shutter_ring" />
 
-            <!-- Nút chuyển Camera Trước / Sau (Phải) -->
             <ImageButton
                 android:id="@+id/btnFlipCamera"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
                 android:background="@drawable/bg_orbit_camera_action"
-                android:padding="12dp"
-                android:src="@drawable/ic_camera_flip"
-                android:contentDescription="@string/camera_flip" />
+                android:contentDescription="@string/camera_flip"
+                android:padding="13dp"
+                android:src="@drawable/ic_camera_flip" />
         </RelativeLayout>
 
-        <!-- Thanh "Lịch sử ⌄" dạng viên thuốc nhỏ bên dưới nút chụp (Chuẩn Locket Mới) -->
+        <!-- Floating History Capsule -->
         <LinearLayout
             android:id="@+id/layoutHistoryPill"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="36dp"
             android:layout_alignParentBottom="true"
             android:layout_centerHorizontal="true"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="4dp"
             android:background="@drawable/bg_pill_history"
             android:clickable="true"
             android:focusable="true"
@@ -295,40 +571,43 @@
             android:orientation="horizontal">
 
             <androidx.cardview.widget.CardView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:backgroundTint="#444444"
-                app:cardCornerRadius="10dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                app:cardBackgroundColor="@color/orbit_surface_elevated"
+                app:cardCornerRadius="11dp"
                 app:cardElevation="0dp">
 
                 <ImageView
                     android:id="@+id/ivHistoryThumb"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/ic_launcher_foreground" />
+                    android:src="@drawable/ic_orbit" />
             </androidx.cardview.widget.CardView>
 
             <TextView
                 android:id="@+id/tvHistoryLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
+                android:fontFamily="sans-serif-medium"
                 android:text="Lịch sử"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textColor="@color/orbit_ink"
+                android:textSize="12sp" />
 
             <ImageView
                 android:layout_width="14dp"
                 android:layout_height="14dp"
                 android:layout_marginStart="4dp"
-                android:src="@drawable/ic_chevron_down" />
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chevron_down"
+                app:tint="@color/orbit_primary" />
         </LinearLayout>
     </RelativeLayout>
 
     <!-- ================================================================ -->
-    <!-- 3. CONTAINER 2: GIAO DIỆN XEM LẠI KHOẢNH KHẮC (Moments Feed) -->
+    <!-- 4. CINEMA MOMENTS FEED MODE -->
     <!-- ================================================================ -->
     <RelativeLayout
         android:id="@+id/layoutMomentsMode"
@@ -345,118 +624,266 @@
 
         <LinearLayout
             android:id="@+id/layoutEmptyMoments"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
+            android:layout_marginHorizontal="32dp"
+            android:background="@drawable/bg_orbit_conversation"
             android:gravity="center"
             android:orientation="vertical"
+            android:padding="28dp"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:src="@drawable/ic_gallery"
-                app:tint="#666666" />
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_home_icon_light"
+                android:importantForAccessibility="no"
+                android:padding="14dp"
+                android:src="@drawable/ic_gallery" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
+                android:fontFamily="serif"
                 android:text="Chưa có khoảnh khắc nào"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textColor="@color/orbit_ink"
+                android:textSize="20sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Hãy chụp ảnh hoặc chọn ảnh từ thư viện"
-                android:textColor="#888888"
-                android:textSize="12sp" />
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="Hãy chụp ảnh hoặc chọn ảnh từ thư viện để chia sẻ cùng vòng tròn của bạn"
+                android:textColor="@color/orbit_muted"
+                android:textSize="13sp" />
         </LinearLayout>
     </RelativeLayout>
 
     <!-- ================================================================ -->
-    <!-- 4. CONTAINER 3: GIAO DIỆN NHẮN TIN CHAT & TÌM KIẾM BẠN BÈ -->
+    <!-- 5. RECENT CHATS MODE -->
     <!-- ================================================================ -->
     <LinearLayout
         android:id="@+id/layoutChatMode"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@id/bottomDock"
         android:layout_below="@id/topBar"
         android:orientation="vertical"
         android:visibility="gone">
 
-        <FrameLayout android:id="@+id/recentChatsContainer"
-            android:layout_width="match_parent" android:layout_height="match_parent" />
+        <FrameLayout
+            android:id="@+id/recentChatsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
     </LinearLayout>
 
+    <!-- Subtle Obsidian Fade Veil Under Floating Dock -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="104dp"
+        android:layout_alignParentBottom="true"
+        android:background="@drawable/bg_dock_backdrop_fade"
+        android:clickable="false"
+        android:focusable="false" />
 
+    <!-- ================================================================ -->
+    <!-- 6. FLOATING OBSIDIAN GLASS DOCK -->
+    <!-- ================================================================ -->
     <LinearLayout
         android:id="@+id/bottomDock"
         android:layout_width="match_parent"
-        android:layout_height="76dp"
+        android:layout_height="72dp"
         android:layout_alignParentBottom="true"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="12dp"
         android:background="@drawable/bg_bottom_dock"
+        android:elevation="16dp"
         android:gravity="center"
         android:orientation="horizontal"
         android:paddingHorizontal="8dp">
 
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
-            <ImageButton android:id="@+id/btnTabHome" android:layout_width="48dp" android:layout_height="44dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/home_title" android:src="@drawable/ic_home" app:tint="@color/orbit_surface" />
-            <TextView android:id="@+id/labelHome" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/home_title" android:textColor="@color/orbit_surface" android:textSize="11sp" />
-        </LinearLayout>
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
-            <ImageButton android:id="@+id/btnTabHistory" android:layout_width="48dp" android:layout_height="44dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/orbit_nav_moments" android:src="@drawable/ic_grid_feed"
-                app:tint="@color/orbit_surface" />
-            <TextView android:id="@+id/labelHistory" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/orbit_nav_moments" android:textColor="@color/orbit_surface" android:textSize="11sp" />
-        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/navItemHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
 
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
-            <FrameLayout android:id="@+id/btnTabCameraWrapper" android:layout_width="48dp" android:layout_height="44dp">
-                <ImageButton android:id="@+id/btnTabCamera" android:layout_width="match_parent" android:layout_height="match_parent"
+            <FrameLayout
+                android:id="@+id/btnTabHomeWrapper"
+                android:layout_width="48dp"
+                android:layout_height="36dp">
+
+                <ImageButton
+                    android:id="@+id/btnTabHome"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/orbit_nav_camera" android:src="@drawable/ic_orbit_camera"
-                    app:tint="@color/orbit_surface" />
+                    android:contentDescription="@string/home_title"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_home"
+                    app:tint="@color/orbit_muted" />
             </FrameLayout>
-            <TextView android:id="@+id/labelCamera" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/orbit_nav_camera" android:textColor="@color/orbit_surface" android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/labelHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/home_title"
+                android:textColor="@color/orbit_muted"
+                android:textSize="10sp" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
-            <FrameLayout android:id="@+id/btnTabChatWrapper" android:layout_width="48dp" android:layout_height="44dp">
-                <ImageButton android:id="@+id/btnTabChat" android:layout_width="match_parent" android:layout_height="match_parent"
+        <LinearLayout
+            android:id="@+id/navItemHistory"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/btnTabHistoryWrapper"
+                android:layout_width="48dp"
+                android:layout_height="36dp">
+
+                <ImageButton
+                    android:id="@+id/btnTabHistory"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/orbit_nav_chat" android:src="@drawable/ic_chat"
-                    app:tint="@color/orbit_surface" />
-                <TextView android:id="@+id/tvChatBadge" android:layout_width="18dp" android:layout_height="18dp"
-                    android:layout_gravity="end|top" android:background="@drawable/bg_badge_yellow"
-                    android:gravity="center" android:textColor="#000000" android:textSize="10sp" android:visibility="gone" />
+                    android:contentDescription="@string/orbit_nav_moments"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_grid_feed"
+                    app:tint="@color/orbit_muted" />
             </FrameLayout>
-            <TextView android:id="@+id/labelChat" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/orbit_nav_chat" android:textColor="@color/orbit_surface" android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/labelHistory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/orbit_nav_moments"
+                android:textColor="@color/orbit_muted"
+                android:textSize="10sp" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent"
-            android:layout_weight="1" android:orientation="vertical" android:gravity="center">
-            <ImageButton android:id="@+id/btnTabProfile" android:layout_width="48dp" android:layout_height="44dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/orbit_nav_profile" android:src="@drawable/ic_orbit_profile"
-                app:tint="#B2C7BC" android:padding="10dp" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/orbit_nav_profile" android:textColor="#B2C7BC" android:textSize="11sp" />
+        <LinearLayout
+            android:id="@+id/navItemCamera"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/btnTabCameraWrapper"
+                android:layout_width="50dp"
+                android:layout_height="36dp">
+
+                <ImageButton
+                    android:id="@+id/btnTabCamera"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/orbit_nav_camera"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_orbit_camera"
+                    app:tint="@color/orbit_muted" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/labelCamera"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/orbit_nav_camera"
+                android:textColor="@color/orbit_muted"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navItemChat"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/btnTabChatWrapper"
+                android:layout_width="48dp"
+                android:layout_height="36dp">
+
+                <ImageButton
+                    android:id="@+id/btnTabChat"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/orbit_nav_chat"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_chat"
+                    app:tint="@color/orbit_muted" />
+
+                <TextView
+                    android:id="@+id/tvChatBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="18dp"
+                    android:layout_gravity="end|top"
+                    android:background="@drawable/bg_badge_yellow"
+                    android:gravity="center"
+                    android:minWidth="18dp"
+                    android:paddingHorizontal="4dp"
+                    android:textColor="@color/orbit_on_primary"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/labelChat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/orbit_nav_chat"
+                android:textColor="@color/orbit_muted"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navItemProfile"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="48dp"
+                android:layout_height="36dp">
+
+                <ImageButton
+                    android:id="@+id/btnTabProfile"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/orbit_nav_profile"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_orbit_profile"
+                    app:tint="@color/orbit_muted" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/orbit_nav_profile"
+                android:textColor="@color/orbit_muted"
+                android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
 </RelativeLayout>

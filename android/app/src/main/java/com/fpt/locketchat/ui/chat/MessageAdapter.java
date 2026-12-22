@@ -34,7 +34,7 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private MediaPlayer player;
     private TextView playingLabel;
     private int playingId = -1;
-    private android.app.AlertDialog videoDialog;
+    private androidx.appcompat.app.AlertDialog videoDialog;
     private android.widget.VideoView activeVideo;
 
     public void releasePlayer() {
@@ -49,8 +49,11 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private void metadata(View view) {
         TextView time = new TextView(context);
         time.setTag("message_metadata");
-        time.setTextSize(10);
-        time.setTextColor(android.graphics.Color.GRAY);
+        time.setTextSize(11);
+        time.setTextColor(0xFF6B768B);
+        int topPad = (int) (4 * context.getResources().getDisplayMetrics().density);
+        int sidePad = (int) (4 * context.getResources().getDisplayMetrics().density);
+        time.setPadding(sidePad, topPad, sidePad, 0);
         ((LinearLayout) view).addView(time);
     }
 
@@ -263,7 +266,8 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     android.widget.MediaController controls = new android.widget.MediaController(context);
                     controls.setAnchorView(videoView);
                     videoView.setMediaController(controls);
-                    android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(context).setTitle("Video")
+                    androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_Orbit_Dialog)
+                            .setTitle("Video")
                             .setView(container).setNegativeButton("Đóng", null).create();
                     activeVideo = videoView;
                     videoDialog = dialog;

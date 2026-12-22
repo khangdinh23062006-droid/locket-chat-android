@@ -1,41 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="#142D29"
-    android:paddingHorizontal="20dp" android:paddingTop="16dp" android:paddingBottom="24dp">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_obsidian_canvas"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="24dp">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp"
-        android:orientation="horizontal" android:gravity="center_vertical">
-        <ImageButton android:id="@+id/close_photo" android:layout_width="44dp" android:layout_height="44dp"
-            android:background="@drawable/bg_widget_chip" android:src="@drawable/ic_photo_close"
-            android:padding="12dp" android:contentDescription="@string/chat_back" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:layout_marginStart="14dp" android:text="@string/photo_viewer_title"
-            android:textColor="#FFFFFF" android:textSize="16sp" android:fontFamily="sans-serif-medium" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/app_name" android:textColor="#C8DED2" android:textSize="13sp"
-            android:fontFamily="sans-serif-medium" />
+    <!-- Top Cinema Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/close_photo"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_profile_back"
+            android:contentDescription="@string/chat_back"
+            android:padding="11dp"
+            android:src="@drawable/ic_photo_close" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:fontFamily="serif"
+            android:text="@string/photo_viewer_title"
+            android:textColor="@color/orbit_ink"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill_glass"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:text="@string/app_name"
+            android:textColor="@color/orbit_primary"
+            android:textSize="12sp" />
     </LinearLayout>
 
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:layout_marginTop="20dp" android:background="@drawable/bg_photo_viewer_frame" android:clipToOutline="true">
-        <ImageView android:id="@+id/photo" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:scaleType="fitCenter" android:contentDescription="@string/widget_title" />
+    <!-- Framed Cinema Showcase -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="18dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_photo_viewer_frame"
+        android:clipToOutline="true">
+
+        <ImageView
+            android:id="@+id/photo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/widget_title"
+            android:scaleType="fitCenter" />
     </FrameLayout>
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="22dp" android:orientation="vertical">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/photo_viewer_from" android:textColor="#C8DED2" android:textSize="11sp"
-            android:letterSpacing="0.12" android:textStyle="bold" />
-        <TextView android:id="@+id/photo_sender" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="5dp" android:textSize="25sp" android:fontFamily="serif"
-            android:maxLines="2" android:ellipsize="end" android:textColor="#FFFFFF" />
-        <TextView android:id="@+id/photo_time" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" android:textSize="13sp" android:textColor="#B8CEC1" />
-        <ScrollView android:id="@+id/photo_caption_scroll" android:layout_width="match_parent" android:layout_height="80dp"
-            android:layout_marginTop="10dp" android:fillViewport="false">
-            <TextView android:id="@+id/photo_caption" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:lineSpacingExtra="3dp" android:textSize="15sp" android:textColor="#E3EEE7" />
+    <!-- Editorial Attribution Card -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:background="@drawable/bg_orbit_conversation"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.16"
+            android:text="@string/photo_viewer_from"
+            android:textColor="@color/orbit_primary"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/photo_sender"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:ellipsize="end"
+            android:fontFamily="serif"
+            android:maxLines="2"
+            android:textColor="@color/orbit_ink"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/photo_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/orbit_muted"
+            android:textSize="13sp" />
+
+        <ScrollView
+            android:id="@+id/photo_caption_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="76dp"
+            android:layout_marginTop="10dp"
+            android:fillViewport="false">
+
+            <TextView
+                android:id="@+id/photo_caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="4dp"
+                android:textColor="@color/orbit_ink"
+                android:textSize="15sp" />
         </ScrollView>
     </LinearLayout>
 </LinearLayout>

@@ -1,12 +1,45 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
-    android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:background="@drawable/bg_orbit_input"
-    android:orientation="vertical" android:padding="16dp" android:clickable="true" android:focusable="true">
-    <TextView android:id="@+id/locationShareName" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textColor="@color/orbit_ink" android:textSize="16sp" android:fontFamily="sans-serif-medium" />
-    <TextView android:id="@+id/locationShareUpdated" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" android:textColor="@color/orbit_muted" android:textSize="13sp" />
-    <TextView android:id="@+id/locationShareExpires" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" android:textColor="@color/orbit_muted" android:textSize="13sp" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
-        android:text="@string/location_open_map" android:textColor="@color/orbit_primary" android:textSize="14sp" android:textStyle="bold" />
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_orbit_input"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/locationShareName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="@color/orbit_ink"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/locationShareUpdated"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/orbit_muted"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/locationShareExpires"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:textColor="@color/orbit_muted"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/location_open_map"
+        android:textColor="@color/orbit_primary"
+        android:textSize="14sp" />
 </LinearLayout>

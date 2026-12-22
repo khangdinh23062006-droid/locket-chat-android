@@ -93,7 +93,7 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
             fullUrl = serverHost + fullUrl;
         }
 
-        int radiusPx = (int) (20 * context.getResources().getDisplayMetrics().density);
+        int radiusPx = (int) (28 * context.getResources().getDisplayMetrics().density);
         Glide.with(context)
                 .load(fullUrl)
                 .transform(new CenterCrop(), new RoundedCorners(radiusPx))
@@ -178,20 +178,20 @@ public class MomentFeedAdapter extends RecyclerView.Adapter<MomentFeedAdapter.Mo
                 return false;
             });
 
-            // Bấm các icon cảm xúc nhanh (Thả react vào khoảnh khắc)
-            holder.btnReactHeart.setOnClickListener(v -> {
-                if (listener != null) listener.onSendReaction(moment, "❤️");
-            });
-            holder.btnReactFire.setOnClickListener(v -> {
-                if (listener != null) listener.onSendReaction(moment, "🔥");
-            });
-            holder.btnReactLaugh.setOnClickListener(v -> {
-                if (listener != null) listener.onSendReaction(moment, "😂");
-            });
-            holder.btnReactYellowHeart.setOnClickListener(v -> {
-                if (listener != null) listener.onSendReaction(moment, "💛");
-            });
+            // Bấm các icon cảm xúc nhanh với phản hồi spring bounce mượt
+            holder.btnReactHeart.setOnClickListener(v -> triggerReaction(v, moment, "❤️"));
+            holder.btnReactFire.setOnClickListener(v -> triggerReaction(v, moment, "🔥"));
+            holder.btnReactLaugh.setOnClickListener(v -> triggerReaction(v, moment, "😂"));
+            holder.btnReactYellowHeart.setOnClickListener(v -> triggerReaction(v, moment, "💛"));
         }
+    }
+
+    private void triggerReaction(View v, Moment moment, String emoji) {
+        v.animate().scaleX(1.32f).scaleY(1.32f).setDuration(110)
+                .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(180)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(2.2f)).start())
+                .start();
+        if (listener != null) listener.onSendReaction(moment, emoji);
     }
 
     private void sendComment(Moment moment, String text) {

@@ -96,7 +96,7 @@ final class LocationSharing {
                     .setText(active ? R.string.location_active : R.string.location_inactive);
             com.google.android.material.button.MaterialButton action = content.findViewById(R.id.locationDialogAction);
             action.setText(active ? R.string.location_stop : R.string.location_start);
-            AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setView(content).create();
+            AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_Orbit_Dialog).setView(content).create();
             action.setOnClickListener(v -> {
                 dialog.dismiss();
                 if (active) stop(); else consent();
@@ -111,7 +111,7 @@ final class LocationSharing {
     }
 
     private void consent() {
-        new MaterialAlertDialogBuilder(activity).setTitle(R.string.location_consent_title)
+        new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_Orbit_Dialog).setTitle(R.string.location_consent_title)
                 .setMessage(R.string.location_consent)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.location_start, (dialog, which) -> {
@@ -241,7 +241,7 @@ final class LocationSharing {
         View content = LayoutInflater.from(activity).inflate(R.layout.dialog_location_list, null);
         android.widget.LinearLayout list = content.findViewById(R.id.locationListContent);
         content.findViewById(R.id.locationListEmpty).setVisibility(shares.size() == 0 ? View.VISIBLE : View.GONE);
-        AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setView(content)
+        AlertDialog dialog = new MaterialAlertDialogBuilder(activity, R.style.ThemeOverlay_Orbit_Dialog).setView(content)
                 .setNegativeButton(android.R.string.cancel, null).create();
         for (com.google.gson.JsonElement item : shares) {
             JsonObject share = item.getAsJsonObject();

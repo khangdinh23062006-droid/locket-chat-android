@@ -1,25 +1,101 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:orientation="vertical" android:padding="16dp" android:layout_marginBottom="12dp"
-    android:background="@drawable/bg_orbit_conversation">
-    <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="180dp" app:cardCornerRadius="16dp" app:cardElevation="0dp">
-        <ImageView android:id="@+id/meetupCardImage" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:scaleType="centerCrop" android:contentDescription="@string/moment_photo" />
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="16dp"
+    android:background="@drawable/bg_orbit_conversation"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        app:cardBackgroundColor="@color/orbit_surface_elevated"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="0dp">
+
+        <ImageView
+            android:id="@+id/meetupCardImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/moment_photo"
+            android:scaleType="centerCrop" />
     </androidx.cardview.widget.CardView>
-    <TextView android:id="@+id/meetupCardTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="16dp" android:textSize="23sp" android:fontFamily="serif" android:textColor="@color/orbit_ink" />
-    <TextView android:id="@+id/meetupCardDetails" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:textSize="15sp" android:textColor="@color/orbit_ink" />
-    <TextView android:id="@+id/meetupCardCreator" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:textColor="@color/orbit_muted" />
-    <TextView android:id="@+id/meetupCardResponse" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:textColor="@color/orbit_primary" />
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-        <com.google.android.material.button.MaterialButton android:id="@+id/meetupGoing" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="52dp" android:text="@string/meetup_going" android:textAllCaps="false" app:cornerRadius="14dp" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/meetupArrived" style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="8dp"
-            android:layout_height="52dp" android:text="@string/meetup_arrived" android:textAllCaps="false"
-            android:textColor="@color/orbit_primary" app:strokeColor="@color/orbit_outline" app:cornerRadius="14dp" />
+
+    <TextView
+        android:id="@+id/meetupCardTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="serif"
+        android:textColor="@color/orbit_ink"
+        android:textSize="24sp" />
+
+    <TextView
+        android:id="@+id/meetupCardDetails"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:lineSpacingExtra="4dp"
+        android:textColor="@color/orbit_ink"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/meetupCardCreator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/orbit_muted"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/meetupCardResponse"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="sans-serif-medium"
+        android:textColor="@color/orbit_emerald"
+        android:textSize="13sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/meetupGoing"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/meetup_going"
+            android:textAllCaps="false"
+            android:textColor="@color/orbit_on_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/orbit_primary"
+            app:cornerRadius="16dp"
+            app:elevation="0dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/meetupArrived"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/meetup_arrived"
+            android:textAllCaps="false"
+            android:textColor="@color/orbit_ink"
+            android:textSize="14sp"
+            app:backgroundTint="@color/orbit_surface_elevated"
+            app:cornerRadius="16dp"
+            app:strokeColor="@color/orbit_outline"
+            app:strokeWidth="1dp" />
     </LinearLayout>
 </LinearLayout>

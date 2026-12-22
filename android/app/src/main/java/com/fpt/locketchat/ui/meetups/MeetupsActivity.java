@@ -175,7 +175,8 @@ public class MeetupsActivity extends AppCompatActivity {
                 }, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), true).show();
             }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
         });
-        com.google.android.material.dialog.MaterialAlertDialogBuilder builder = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this);
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder =
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Orbit_Dialog);
         androidx.appcompat.app.AlertDialog dialog = builder.setTitle(R.string.meetup_create).setView(form)
                 .setNegativeButton(android.R.string.cancel, null).setPositiveButton(R.string.meetup_save, null).create();
         dialog.setOnDismissListener(d -> { photoStatus = null; photoPreview = null; });

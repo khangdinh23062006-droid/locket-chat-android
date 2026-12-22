@@ -1,12 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-    android:paddingHorizontal="24dp" android:paddingTop="20dp">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/friend_find" android:textColor="@color/orbit_ink" android:fontFamily="serif" android:textSize="26sp" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-        android:text="@string/friend_search_caption" android:textColor="@color/orbit_muted" android:textSize="14sp" />
-    <EditText android:id="@+id/friendSearchPhone" android:layout_width="match_parent" android:layout_height="56dp"
-        android:layout_marginTop="20dp" android:background="@drawable/bg_orbit_input" android:paddingHorizontal="16dp"
-        android:hint="@string/orbit_phone_label" android:inputType="phone" android:singleLine="true"
-        android:textColor="@color/orbit_ink" android:textColorHint="@color/orbit_muted" />
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="22dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="serif"
+        android:text="@string/friend_find"
+        android:textColor="@color/orbit_ink"
+        android:textSize="25sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/friend_search_caption"
+        android:textColor="@color/orbit_muted"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/friendSearchPhone"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="18dp"
+        android:background="@drawable/bg_orbit_input"
+        android:hint="@string/orbit_phone_label"
+        android:inputType="phone"
+        android:paddingHorizontal="16dp"
+        android:singleLine="true"
+        android:textColor="@color/orbit_ink"
+        android:textColorHint="@color/orbit_muted"
+        android:textSize="15sp" />
 </LinearLayout>

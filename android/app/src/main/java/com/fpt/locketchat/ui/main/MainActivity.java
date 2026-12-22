@@ -233,23 +233,36 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupNavigationTabs() {
         findViewById(R.id.btnTabProfile).setOnClickListener(v -> openProfile());
+        View navProfile = findViewById(R.id.navItemProfile);
+        if (navProfile != null) navProfile.setOnClickListener(v -> openProfile());
 
         findViewById(R.id.btnTabHome).setOnClickListener(v -> showHomeMode());
+        View navHome = findViewById(R.id.navItemHome);
+        if (navHome != null) navHome.setOnClickListener(v -> showHomeMode());
+
         findViewById(R.id.homeCamera).setOnClickListener(v -> showCameraMode());
         findViewById(R.id.homeMoment).setOnClickListener(v -> showMomentsMode());
         findViewById(R.id.homeChats).setOnClickListener(v -> showChatMode());
         findViewById(R.id.homeMeetups).setOnClickListener(v ->
                 startActivity(new Intent(this, com.fpt.locketchat.ui.meetups.MeetupsActivity.class)));
+
         // Tab Camera (Chính)
         btnTabCamera.setOnClickListener(v -> showCameraMode());
+        View navCamera = findViewById(R.id.navItemCamera);
+        if (navCamera != null) navCamera.setOnClickListener(v -> showCameraMode());
 
         // Tab Chat (Nhắn tin - mục nhỏ phía dưới)
         btnTabChat.setOnClickListener(v -> showChatMode());
+        View navChat = findViewById(R.id.navItemChat);
+        if (navChat != null) navChat.setOnClickListener(v -> showChatMode());
 
         // Tab Lịch sử / Khoảnh khắc (Trái) & Viên thuốc Lịch sử
         if (btnTabHistory != null) {
             btnTabHistory.setOnClickListener(v -> showMomentsMode());
         }
+        View navHistory = findViewById(R.id.navItemHistory);
+        if (navHistory != null) navHistory.setOnClickListener(v -> showMomentsMode());
+
         if (layoutHistoryPill != null) {
             layoutHistoryPill.setOnClickListener(v -> showMomentsMode());
         }
@@ -267,14 +280,28 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private void animateModeReveal(View target) {
+        if (target == null) return;
+        target.animate().cancel();
+        target.setAlpha(0f);
+        target.setTranslationY(18f);
+        target.setVisibility(View.VISIBLE);
+        target.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(220)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                .start();
+    }
+
     private void showHomeMode() {
         if (cameraProvider != null) cameraProvider.unbindAll();
-        findViewById(R.id.layoutHomeMode).setVisibility(View.VISIBLE);
         layoutCameraMode.setVisibility(View.GONE);
         layoutMomentsMode.setVisibility(View.GONE);
         layoutChatMode.setVisibility(View.GONE);
-        btnTabCameraWrapper.setBackground(null);
+        animateModeReveal(findViewById(R.id.layoutHomeMode));
         updateNavigation(R.id.labelHome);
+        loadFriendsCount();
         String name = getSharedPreferences("locket_prefs", MODE_PRIVATE).getString("user_name", "");
         ((TextView) findViewById(R.id.homeGreeting)).setText(getString(R.string.home_greeting, name));
         loadHomeMoment();
@@ -325,12 +352,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void showCameraMode() {
         findViewById(R.id.layoutHomeMode).setVisibility(View.GONE);
-        layoutCameraMode.setVisibility(View.VISIBLE);
         layoutMomentsMode.setVisibility(View.GONE);
         layoutChatMode.setVisibility(View.GONE);
-        if (btnTabCameraWrapper != null) {
-            btnTabCameraWrapper.setBackgroundResource(R.drawable.bg_dock_active_circle);
-        }
+        animateModeReveal(layoutCameraMode);
         updateNavigation(R.id.labelCamera);
         loadFriendsCount();
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startCamera();
@@ -343,12 +367,9 @@ public class MainActivity extends AppCompatActivity {
             cameraProvider.unbindAll();
         }
         layoutCameraMode.setVisibility(View.GONE);
-        layoutMomentsMode.setVisibility(View.VISIBLE);
         layoutChatMode.setVisibility(View.GONE);
+        animateModeReveal(layoutMomentsMode);
         updateNavigation(R.id.labelHistory);
-        if (btnTabCameraWrapper != null) {
-            btnTabCameraWrapper.setBackground(null);
-        }
         // Hiển thị nhãn lọc "Mọi người ⌄"
         tvFriendsCount.setText(selectedFilterName + " ⌄");
 
@@ -362,25 +383,34 @@ public class MainActivity extends AppCompatActivity {
         }
         layoutCameraMode.setVisibility(View.GONE);
         layoutMomentsMode.setVisibility(View.GONE);
-        layoutChatMode.setVisibility(View.VISIBLE);
-        if (btnTabCameraWrapper != null) {
-            btnTabCameraWrapper.setBackground(null);
-        }
+        animateModeReveal(layoutChatMode);
         updateNavigation(R.id.labelChat);
+        loadFriendsCount();
         loadConversations();
     }
 
     private void updateNavigation(int selectedLabel) {
-        int active = getColor(R.color.orbit_surface);
-        int inactive = 0xFFB2C7BC;
+        int active = getColor(R.color.orbit_primary);
+        int inactive = getColor(R.color.orbit_muted);
         int[] labels = {R.id.labelHome, R.id.labelHistory, R.id.labelCamera, R.id.labelChat};
+        int[] wrappers = {R.id.btnTabHomeWrapper, R.id.btnTabHistoryWrapper, R.id.btnTabCameraWrapper, R.id.btnTabChatWrapper};
         ImageButton[] icons = {findViewById(R.id.btnTabHome), btnTabHistory, btnTabCamera, btnTabChat};
         for (int i = 0; i < labels.length; i++) {
             boolean selected = labels[i] == selectedLabel;
             TextView label = findViewById(labels[i]);
+            View wrapper = findViewById(wrappers[i]);
             label.setTextColor(selected ? active : inactive);
             label.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             icons[i].setColorFilter(selected ? active : inactive);
+            if (wrapper != null) {
+                wrapper.setBackgroundResource(selected ? R.drawable.bg_dock_active_circle : 0);
+                if (selected) {
+                    wrapper.setScaleX(0.88f);
+                    wrapper.setScaleY(0.88f);
+                    wrapper.animate().scaleX(1f).scaleY(1f).setDuration(200)
+                            .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f)).start();
+                }
+            }
         }
     }
 
@@ -584,7 +614,7 @@ public class MainActivity extends AppCompatActivity {
                         filterItems[i + 2] = "👤 " + name;
                     }
 
-                    new AlertDialog.Builder(MainActivity.this)
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(MainActivity.this, R.style.ThemeOverlay_Orbit_Dialog)
                             .setTitle("Lọc khoảnh khắc theo người")
                             .setItems(filterItems, (dialog, which) -> {
                                 if (which == 0) {
@@ -790,7 +820,8 @@ public class MainActivity extends AppCompatActivity {
     // Hiển thị danh sách hoạt động tương tác / thả biểu cảm cho khoảnh khắc này
     private void showMomentActivityDialog(Moment moment) {
         List<Moment.Reaction> reactions = moment.getReactions();
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder =
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Orbit_Dialog);
         builder.setTitle("✨ Hoạt động khoảnh khắc");
 
         if (reactions == null || reactions.isEmpty()) {
@@ -814,8 +845,10 @@ public class MainActivity extends AppCompatActivity {
     private void setupCamera() {
         findViewById(R.id.btnRetakeMoment).setOnClickListener(v -> clearCapturedPhoto());
 
-        // Chuyển đổi Camera Trước / Sau
+        // Chuyển đổi Camera Trước / Sau với hiệu ứng xoay mượt
         btnFlipCamera.setOnClickListener(v -> {
+            btnFlipCamera.animate().rotationBy(180f).setDuration(300)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
             isBackCamera = !isBackCamera;
             startCamera();
         });
@@ -823,8 +856,14 @@ public class MainActivity extends AppCompatActivity {
         // Chọn ảnh từ Thư viện (Hỗ trợ máy ảo không có Webcam hoặc muốn dùng ảnh có sẵn)
         btnGalleryPicker.setOnClickListener(v -> galleryPickerLauncher.launch("image/*"));
 
-        // Bấm nút chụp Locket to tròn viền vàng
-        btnShutter.setOnClickListener(v -> takePhoto());
+        // Bấm nút chụp Locket to tròn viền vàng với phản hồi nảy mượt
+        btnShutter.setOnClickListener(v -> {
+            btnShutter.animate().scaleX(0.88f).scaleY(0.88f).setDuration(90)
+                    .withEndAction(() -> btnShutter.animate().scaleX(1f).scaleY(1f).setDuration(180)
+                            .setInterpolator(new android.view.animation.OvershootInterpolator(2f)).start())
+                    .start();
+            takePhoto();
+        });
 
         // Gửi khoảnh khắc Locket
         btnSendMoment.setOnClickListener(v -> sendMoment());

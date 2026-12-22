@@ -3,39 +3,37 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="400dp"
-    android:layout_marginHorizontal="12dp"
+    android:layout_marginHorizontal="14dp"
     android:layout_marginVertical="10dp"
-    android:backgroundTint="#1A1A1A"
-    app:cardCornerRadius="28dp"
-    app:cardElevation="4dp">
+    app:cardBackgroundColor="@color/orbit_surface"
+    app:cardCornerRadius="30dp"
+    app:cardElevation="0dp">
 
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- Ảnh khoảnh khắc Locket -->
         <ImageView
             android:id="@+id/ivMomentImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
-            android:src="@drawable/ic_launcher_foreground" />
+            android:src="@drawable/ic_orbit" />
 
-        <!-- Lớp phủ thông tin người gửi ở góc trên -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
-            android:background="#66000000"
+            android:background="#B3090B0F"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="10dp">
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp">
 
             <androidx.cardview.widget.CardView
                 android:layout_width="36dp"
                 android:layout_height="36dp"
-                android:backgroundTint="#444444"
+                app:cardBackgroundColor="@color/orbit_surface_elevated"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="0dp">
 
@@ -44,7 +42,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/ic_launcher_foreground" />
+                    android:src="@drawable/ic_orbit" />
             </androidx.cardview.widget.CardView>
 
             <LinearLayout
@@ -58,22 +56,21 @@
                     android:id="@+id/tvSenderName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="serif"
                     android:text="Người bạn"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/orbit_ink"
+                    android:textSize="15sp" />
 
                 <TextView
                     android:id="@+id/tvMomentTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Vừa xong"
-                    android:textColor="#CCCCCC"
+                    android:textColor="@color/orbit_primary"
                     android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Chú thích (Caption) ở góc dưới -->
         <TextView
             android:id="@+id/tvMomentCaption"
             android:layout_width="wrap_content"
@@ -81,15 +78,14 @@
             android:layout_alignParentBottom="true"
             android:layout_centerHorizontal="true"
             android:layout_marginHorizontal="20dp"
-            android:layout_marginBottom="16dp"
-            android:background="@drawable/bg_pill_friends"
+            android:layout_marginBottom="18dp"
+            android:background="@drawable/bg_widget_chip"
             android:gravity="center"
             android:paddingHorizontal="16dp"
             android:paddingVertical="8dp"
-            android:text="Khoảnh khắc Locket"
-            android:textColor="#FFFFFF"
+            android:text="Khoảnh khắc Orbit"
+            android:textColor="@color/orbit_ink"
             android:textSize="14sp"
-            android:textStyle="bold"
             android:visibility="visible" />
     </RelativeLayout>
 </androidx.cardview.widget.CardView>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Deep Midnight Obsidian Base -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#0D1119"
+                android:centerColor="#090B0F"
+                android:endColor="#07090D" />
+        </shape>
+    </item>
+    <!-- Subtle Warm Champagne Aurora Glow (Top Right) -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="320dp"
+                android:centerX="0.88"
+                android:centerY="0.06"
+                android:startColor="#24E8C684"
+                android:endColor="#00E8C684" />
+        </shape>
+    </item>
+    <!-- Subtle Deep Sapphire Mist (Bottom Left) -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="360dp"
+                android:centerX="0.12"
+                android:centerY="0.88"
+                android:startColor="#261B3554"
+                android:endColor="#001B3554" />
+        </shape>
+    </item>
+</layer-list>
