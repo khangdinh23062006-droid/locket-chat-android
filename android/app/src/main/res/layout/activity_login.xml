@@ -83,7 +83,7 @@
             android:layout_width="match_parent" android:layout_height="60dp"
             android:layout_marginTop="20dp" android:insetTop="0dp" android:insetBottom="0dp"
             android:text="@string/btn_login" android:textAllCaps="false"
-            android:textColor="@color/orbit_surface" android:textSize="16sp"
+            android:textColor="@color/orbit_on_primary" android:textSize="16sp"
             app:backgroundTint="@color/orbit_primary" app:cornerRadius="16dp" />
         <ProgressBar
             android:id="@+id/progressBar"

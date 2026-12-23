@@ -4,14 +4,14 @@
     android:orientation="vertical" android:padding="24dp"
     android:background="@drawable/bg_friend_dialog">
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="ORBIT · BẠN BÈ" android:textColor="#D9BD88"
+        android:text="ORBIT · BẠN BÈ" android:textColor="@color/orbit_primary"
         android:textStyle="bold" android:textSize="11sp" android:letterSpacing="0.12" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="8dp" android:text="@string/friend_select"
         android:textColor="#FFFFFF" android:textSize="23sp" android:textStyle="bold" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="5dp" android:text="@string/friends_dialog_hint"
-        android:textColor="#C8DED2" android:textSize="13sp" />
+        android:textColor="@color/orbit_muted" android:textSize="13sp" />
     <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="20dp" android:fillViewport="true"
         android:scrollbars="none">
@@ -22,12 +22,12 @@
     <com.google.android.material.button.MaterialButton android:id="@+id/btnDialogFindFriend"
         android:layout_width="match_parent" android:layout_height="52dp"
         android:layout_marginTop="20dp" android:text="@string/friend_find"
-        android:textAllCaps="false" android:textColor="#16342E"
+        android:textAllCaps="false" android:textColor="@color/orbit_on_primary"
         android:insetTop="0dp" android:insetBottom="0dp"
-        android:backgroundTint="#D9BD88" />
+        android:backgroundTint="@color/orbit_primary" />
     <TextView android:id="@+id/btnDialogClose" android:layout_width="match_parent"
         android:layout_height="44dp" android:layout_marginTop="6dp"
         android:gravity="center" android:text="@string/chat_cancel"
-        android:textColor="#C8DED2" android:textSize="14sp"
+        android:textColor="@color/orbit_muted" android:textSize="14sp"
         android:clickable="true" android:focusable="true" />
 </LinearLayout>

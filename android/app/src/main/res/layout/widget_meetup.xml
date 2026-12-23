@@ -5,10 +5,10 @@
     <ImageView android:id="@+id/widgetMeetupImage" android:layout_width="48dp" android:layout_height="48dp"
         android:src="@drawable/ic_orbit" android:scaleType="centerCrop" android:contentDescription="@string/moment_photo" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/meetup_open" android:textColor="#D0E4D8" android:textSize="12sp" android:textStyle="bold" />
+        android:text="@string/meetup_open" android:textColor="@color/orbit_ink" android:textSize="12sp" android:textStyle="bold" />
     <TextView android:id="@+id/widgetMeetupTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="6dp" android:text="@string/meetup_empty" android:textColor="#FFFFFF"
         android:textSize="17sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" />
     <TextView android:id="@+id/widgetMeetupDetails" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" android:textColor="#D0E4D8" android:textSize="13sp" android:maxLines="2" android:ellipsize="end" />
+        android:layout_marginTop="4dp" android:textColor="@color/orbit_ink" android:textSize="13sp" android:maxLines="2" android:ellipsize="end" />
 </LinearLayout>
