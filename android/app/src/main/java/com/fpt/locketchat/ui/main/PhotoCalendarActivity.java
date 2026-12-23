@@ -34,7 +34,7 @@ public class PhotoCalendarActivity extends AppCompatActivity {
     @Override public void onResume() { super.onResume(); load(); }
     private void load() {
         YearMonth now = YearMonth.now();
-        if (month == null || month.isBefore(now.minusMonths(11)) || month.isAfter(now)) month = now;
+        if (month == null || month.isBefore(now) || month.isAfter(now)) month = now;
         final YearMonth requestedMonth = month;
         final int version = ++requestVersion;
         days.clear(); render();
@@ -43,7 +43,7 @@ public class PhotoCalendarActivity extends AppCompatActivity {
             public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                 if (isDestroyed() || version != requestVersion) return;
                 if (!response.isSuccessful() || response.body() == null) {
-                    root.addView(text("Không tải được ảnh. Chạm để thử lại.",14));
+                    root.addView(text(getString(R.string.calendar_retry),14));
                     root.getChildAt(root.getChildCount()-1).setOnClickListener(v -> load()); return;
                 }
                 Moment[] photos = new Gson().fromJson(response.body().get("data"), Moment[].class);
@@ -60,27 +60,27 @@ public class PhotoCalendarActivity extends AppCompatActivity {
                 render();
             }
             public void onFailure(Call<JsonObject> call, Throwable error) {
-                if (!isDestroyed() && version == requestVersion) root.addView(text("Không tải được ảnh. Mở lại lịch để thử lại.",14));
+                if (!isDestroyed() && version == requestVersion) root.addView(text(getString(R.string.calendar_retry),14));
             }
         });
     }
     private void render() {
         ScrollView scroll = new ScrollView(this); scroll.setBackgroundColor(0xFFF6F5EF);
         root = new LinearLayout(this); root.setOrientation(1); root.setPadding(dp(16),dp(16),dp(16),dp(24)); scroll.addView(root); setContentView(scroll);
-        TextView back = text("‹   Kỷ niệm",24); back.setOnClickListener(v -> finish()); root.addView(back);
-        LinearLayout navigation = new LinearLayout(this); root.addView(navigation);
-        TextView previous = text("‹",26); previous.setContentDescription("Tháng trước");
-        previous.setEnabled(month.isAfter(YearMonth.now().minusMonths(11)));
+        TextView back = text("‹   " + getString(R.string.calendar_memories),26); back.setTypeface(null,android.graphics.Typeface.BOLD); back.setOnClickListener(v -> finish()); root.addView(back);
+        LinearLayout navigation = new LinearLayout(this); navigation.setGravity(16); navigation.setPadding(dp(8),dp(4),dp(8),dp(4)); GradientDrawable card=new GradientDrawable(); card.setColor(0xFFE6EDE5); card.setCornerRadius(dp(20)); navigation.setBackground(card); root.addView(navigation);
+        TextView previous = text("‹",26); previous.setContentDescription(getString(R.string.calendar_previous));
+        previous.setEnabled(month.isAfter(YearMonth.now()));
         previous.setAlpha(previous.isEnabled() ? 1f : 0.3f);
         previous.setOnClickListener(v -> { month = month.minusMonths(1); load(); });
         navigation.addView(previous);
-        TextView title = text("Tháng " + month.getMonthValue() + " · " + month.getYear(),22);
+        TextView title = text(month.format(java.time.format.DateTimeFormatter.ofPattern("MMMM · yyyy", getResources().getConfiguration().getLocales().get(0))),22);
         title.setGravity(17); navigation.addView(title,new LinearLayout.LayoutParams(0,-2,1));
-        TextView next = text("›",26); next.setContentDescription("Tháng sau");
+        TextView next = text("›",26); next.setContentDescription(getString(R.string.calendar_next));
         next.setEnabled(month.isBefore(YearMonth.now())); next.setAlpha(next.isEnabled() ? 1f : 0.3f);
         next.setOnClickListener(v -> { month = month.plusMonths(1); load(); }); navigation.addView(next);
         LinearLayout headings = new LinearLayout(this); root.addView(headings);
-        for (String name : new String[]{"T2","T3","T4","T5","T6","T7","CN"}) {
+        for (String name : getResources().getStringArray(R.array.calendar_weekdays)) {
             TextView label = text(name,12); label.setGravity(17); headings.addView(label,new LinearLayout.LayoutParams(0,dp(40),1));
         }
         int offset = month.atDay(1).getDayOfWeek().getValue()-1;
@@ -92,7 +92,7 @@ public class PhotoCalendarActivity extends AppCompatActivity {
                 FrameLayout cell = new FrameLayout(this);
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,dp(66),1); params.setMargins(dp(2),dp(3),dp(2),dp(3)); row.addView(cell,params);
                 if(day<1 || day>month.lengthOfMonth()) continue;
-                cell.setBackgroundResource(R.drawable.bg_orbit_conversation);
+                cell.setBackgroundResource(R.drawable.bg_orbit_conversation); cell.setClipToOutline(true);
                 List<Moment> photos=days.get(day);
                 if(photos!=null) {
                     ImageView image=new ImageView(this); cell.addView(image,new FrameLayout.LayoutParams(-1,-1));
@@ -101,23 +101,23 @@ public class PhotoCalendarActivity extends AppCompatActivity {
                 }
                 TextView label=text(String.valueOf(day),12); label.setPadding(dp(5),dp(2),dp(5),dp(2));
                 if(photos!=null) { label.setTextColor(0xFFFFFFFF); label.setBackgroundColor(0xAA16342E); }
-                cell.addView(label);
+                cell.addView(label,new FrameLayout.LayoutParams(-2,-2));
             }
         }
     }
     private void showPhotos(int day,List<Moment> photos) {
         int selectedId = photos.get(0).getId();
         List<Moment> history = new ArrayList<>();
-        int[] pending = {12}; boolean[] failed = {false};
-        android.app.ProgressDialog loading = android.app.ProgressDialog.show(this,"","Đang tải lịch sử ảnh…",true,true);
+        int[] pending = {1}; boolean[] failed = {false};
+        android.app.ProgressDialog loading = android.app.ProgressDialog.show(this,"",getString(R.string.calendar_loading),true,true);
         YearMonth latest = YearMonth.now();
-        for (int i=0;i<12;i++) {
+        for (int i=0;i<1;i++) {
             ApiClient.getService().getCalendarMoments(latest.minusMonths(i).toString()).enqueue(new Callback<JsonObject>() {
                 private void complete() {
                     if (--pending[0] != 0 || isDestroyed()) return;
                     boolean open = loading.isShowing(); loading.dismiss();
                     if (!open) return;
-                    if (failed[0]) { Toast.makeText(PhotoCalendarActivity.this,"Không tải đủ lịch sử. Vui lòng thử lại.",Toast.LENGTH_LONG).show(); return; }
+                    if (failed[0]) { Toast.makeText(PhotoCalendarActivity.this,getString(R.string.calendar_failed),Toast.LENGTH_LONG).show(); return; }
                     history.sort((a,b) -> Integer.compare(a.getId(),b.getId()));
                     int start=0;
                     for(int index=0;index<history.size();index++) if(history.get(index).getId()==selectedId) {start=index;break;}
@@ -140,7 +140,7 @@ public class PhotoCalendarActivity extends AppCompatActivity {
             try { date=Instant.parse(value).atZone(ZoneId.systemDefault()).toLocalDate(); }
             catch(Exception ignored) {date=LocalDateTime.parse(value).toLocalDate();}
             return date.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-        } catch(Exception ignored) {return "Kỷ niệm";}
+        } catch(Exception ignored) {return getString(R.string.calendar_memories);}
     }
     private void showHistory(List<Moment> photos,int start) {
         Dialog dialog = new Dialog(this);
@@ -150,7 +150,7 @@ public class PhotoCalendarActivity extends AppCompatActivity {
         LinearLayout header = new LinearLayout(this); header.setGravity(16); panel.addView(header);
         TextView date = text(photoDate(photos.get(start)),20); date.setTextColor(Color.WHITE);
         header.addView(date,new LinearLayout.LayoutParams(0,-2,1));
-        TextView close = text("✕",24); close.setTextColor(0xFFD9BD88); close.setContentDescription("Đóng ảnh");
+        TextView close = text("✕",24); close.setTextColor(0xFFD9BD88); close.setContentDescription(getString(R.string.calendar_close));
         header.addView(close); close.setOnClickListener(v -> dialog.dismiss());
         TextView counter = text("1 / " + photos.size(),14); counter.setTextColor(0xFFD9BD88); counter.setGravity(17);
         ViewPager2 pager = new ViewPager2(this);
@@ -165,7 +165,7 @@ public class PhotoCalendarActivity extends AppCompatActivity {
             public void onBindViewHolder(@NonNull PhotoHolder holder,int position) {
                 Glide.with(holder.image).load(ApiClient.resolveUrl(photos.get(position).getImageUrl()))
                         .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit).fitCenter().into(holder.image);
-                holder.image.setContentDescription("Ảnh " + (position+1) + " ngày " + photoDate(photos.get(position)));
+                holder.image.setContentDescription(getString(R.string.calendar_photo_description, position+1, photoDate(photos.get(position))));
             }
             public int getItemCount() { return photos.size(); }
         });

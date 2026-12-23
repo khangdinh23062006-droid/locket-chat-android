@@ -82,14 +82,20 @@ public class ProfileActivity extends AppCompatActivity {
         SharedPreferences prefs = getSharedPreferences("locket_prefs", MODE_PRIVATE);
         tvProfileName.setText(prefs.getString("user_name", "Locket User"));
         tvProfilePhone.setText(prefs.getString("user_phone", ""));
+        etProfileName.setText(prefs.getString("user_name", ""));
+        etProfilePhone.setText(prefs.getString("user_phone", ""));
+        tvProfileStatus.setVisibility(View.GONE);
+        ApiClient.setAuthToken(prefs.getString("token", null));
 
         setFieldsEnabled(false);
         btnSaveProfile.setEnabled(false);
         ApiClient.getService().getMe().enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (isFinishing() || isDestroyed()) return;
                 if (response.isSuccessful() && response.body() != null) {
                     JsonObject data = response.body().getAsJsonObject("data");
+                    if (data == null) { showProfileError(R.string.profile_load_error); return; }
                     if (data != null) {
                         tvProfileName.setText(data.get("full_name").getAsString());
                         tvProfilePhone.setText(data.get("phone_number").getAsString());
@@ -124,7 +130,8 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void showProfileError(int message) {
         if (isFinishing() || isDestroyed()) return;
-        tvProfileStatus.setText(message);
+        tvProfileStatus.setText(getString(message) + "\n" + getString(R.string.profile_retry));
+        tvProfileStatus.setOnClickListener(v -> loadProfileData());
         tvProfileStatus.setVisibility(View.VISIBLE);
     }
 
@@ -284,12 +291,7 @@ public class ProfileActivity extends AppCompatActivity {
 
         prefs.edit().putString("app_lang", nextLang).apply();
 
-        Locale locale = new Locale(nextLang);
-        Locale.setDefault(locale);
-        Resources resources = getResources();
-        Configuration config = resources.getConfiguration();
-        config.setLocale(locale);
-        resources.updateConfiguration(config, resources.getDisplayMetrics());
+        androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(androidx.core.os.LocaleListCompat.forLanguageTags(nextLang));
 
         Toast.makeText(this, "vi".equals(nextLang) ? "Đã chuyển sang Tiếng Việt" : "Switched to English", Toast.LENGTH_SHORT).show();
 

@@ -1,0 +1,122 @@
+<!doctype html><html lang="vi"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#15372f;color:white;font:14px sans-serif;height:100dvh;overflow:hidden}
+#status{position:fixed;z-index:3;top:0;left:0;right:0;padding:22px 50px;text-align:center;background:linear-gradient(#15372faa,transparent);text-shadow:0 1px 4px #000}
+#grid{position:absolute;inset:0 0 150px;display:grid;grid-template-columns:1fr;gap:6px}
+#grid video{width:100%;height:100%;min-height:0;object-fit:cover;background:#21483e}
+#grid.group{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:3px}
+#grid.group video{min-width:0;min-height:0;border-radius:0}
+#grid.group.odd video:last-child{grid-column:1 / -1}
+#grid #local{position:fixed;z-index:4;right:16px;top:66px;width:100px;height:150px;border-radius:18px;box-shadow:0 3px 14px #0005;object-fit:cover;transform:scaleX(-1)}
+#grid.group #local{position:static;z-index:auto;width:100%;height:100%;border-radius:0;box-shadow:none}
+nav{position:fixed;bottom:0;left:0;right:0;border-radius:28px 28px 0 0;background:#203d35;padding:22px 14px 26px;display:flex;align-items:center;justify-content:space-evenly;gap:10px;box-shadow:0 -4px 20px #0002}
+button{border:0;border-radius:50%;width:58px;height:58px;background:#466057;color:white;font-size:12px;padding:6px;cursor:pointer}
+button:active{background:#687e74}#end{background:#cf4949}select{position:fixed;right:16px;bottom:116px;border:0;border-radius:20px;padding:8px 12px;background:#d9bd88;color:#15372f;font-size:12px}
+button[aria-pressed=true]{background:#d9bd88;color:#15372f}
+#back{position:fixed;left:10px;top:8px;z-index:5;background:transparent;font-size:28px;width:40px;height:48px}
+nav button{display:flex;align-items:center;justify-content:center}
+nav svg{width:26px;height:26px;fill:currentColor}
+nav .slash{display:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+nav button[aria-pressed=true] .slash{display:block}
+#voices{position:absolute;inset:90px 16px 160px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:28px;pointer-events:none}
+.voice{text-align:center;width:150px}.portrait{width:120px;height:120px;margin:auto auto 16px;border-radius:50%;background:#355f51;border:4px solid #d9bd88;box-shadow:0 0 0 12px #ffffff08;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:38px;color:#fff}
+.portrait img{width:100%;height:100%;object-fit:cover}.voice strong{font-size:18px;color:#fff}
+[hidden]{display:none!important}
+</style>
+<button id="back" aria-label="Kết thúc và quay lại" onclick="Native.hangup()">‹</button><div id="status">Đang kết nối…</div><div id="grid"><video id="local" muted autoplay playsinline></video></div>
+<nav><button onclick="mute(this)" aria-label="Tắt micro" title="Tắt micro" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10h2v2a5 5 0 0 0 10 0v-2h2v2a7 7 0 0 1-6 6.93V21h3v2H8v-2h3v-2.07A7 7 0 0 1 5 12Z"/><path class="slash" d="M3 3L21 21"/></svg></button><button id="cam" onclick="camera(this)" aria-label="Tắt camera" title="Tắt camera" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M17 10l5-4v12l-5-4Z"/><path class="slash" d="M3 3L21 21"/></svg></button><select id="quality" onchange="quality(this.value)"><option value="360">360p · Tiết kiệm</option><option value="240">240p · Mạng yếu</option></select><button id="end" onclick="Native.hangup()" aria-label="Kết thúc cuộc gọi" title="Kết thúc cuộc gọi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5C8.5 5 15.5 5 21 9.5c.7.6 1 1.3.7 2.1l-1 3c-.2.7-1 1-1.7.8l-4-1.4v-3a13 13 0 0 0-6 0v3l-4 1.4c-.7.2-1.5-.1-1.7-.8l-1-3c-.3-.8 0-1.5.7-2.1Z"/></svg></button></nav>
+<div id="voices"></div><script>
+let stream, videoMode=false, peers={}, queues={}, ending=false;
+let relayOnly=false;
+let iceServers=[{urls:'stun:stun.l.google.com:19302'}];
+function configure(servers,relay){relayOnly=!!relay;if(Array.isArray(servers)&&servers.length)iceServers=servers;}
+function send(to,payload){Native.signal(JSON.stringify({to,payload}));}
+function status(s){document.getElementById('status').textContent=s;}
+async function start(video){
+ videoMode=video;
+ try {
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:video?{width:{ideal:640,max:640},height:{ideal:360,max:360},frameRate:{ideal:15,max:15},facingMode:'user'}:false});
+  document.getElementById('local').srcObject=stream;document.getElementById('local').hidden=!video;
+  document.getElementById('cam').hidden=!video;document.getElementById('quality').hidden=!video;
+  status('Đang chờ người tham gia…'); Native.ready();
+ }catch(e){status('Không mở được micro/camera. Hãy kiểm tra quyền và thiết bị.');}
+}
+function layoutParticipants(){
+ const grid=document.getElementById('grid');
+ const count=[...grid.querySelectorAll('video')].filter(v=>!v.hidden).length;
+ const group=videoMode&&count>=3;
+ grid.classList.toggle('group',group);
+ grid.classList.toggle('odd',group&&count%2===1);
+ grid.style.gridTemplateRows=group?'repeat('+Math.ceil(count/2)+',minmax(0,1fr))':'';
+}
+let people={};
+function profiles(list){for(const p of list||[])people[p.id]=p;}
+function voiceAvatar(id){
+ if(videoMode||document.getElementById('voice'+id))return;
+ const p=people[id]||{name:'Orbit',avatar:''},card=document.createElement('div');card.className='voice';card.id='voice'+id;
+ const portrait=document.createElement('div');portrait.className='portrait';portrait.textContent=(p.name||'O').slice(0,1).toUpperCase();
+ if(p.avatar&&p.avatar.startsWith('/uploads/')){
+  const img=document.createElement('img');img.alt=p.name||'Avatar';img.src='https://appassets.androidplatform.net/avatar?path='+encodeURIComponent(p.avatar);
+  img.onerror=()=>img.remove();portrait.appendChild(img);
+ }
+ const name=document.createElement('strong');name.textContent=p.name||'Orbit';card.append(portrait,name);document.getElementById('voices').appendChild(card);
+}
+function peer(id){
+ if(peers[id])return peers[id];voiceAvatar(id);
+ const pc=new RTCPeerConnection({iceServers,iceTransportPolicy:relayOnly?'relay':'all'});peers[id]=pc;
+ stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+ pc.onicecandidate=e=>{if(e.candidate)send(id,{candidate:e.candidate});};
+ pc.ontrack=e=>{
+  let el=document.getElementById('p'+id);
+  if(!el){el=document.createElement(videoMode?'video':'audio');el.id='p'+id;el.autoplay=true;el.playsInline=true;document.getElementById('grid').appendChild(el);}
+  el.srcObject=e.streams[0];layoutParticipants();
+ };
+ pc.retryCount=0;
+ pc.onconnectionstatechange=()=>{
+  console.info('OrbitCall connection='+pc.connectionState+' ice='+pc.iceConnectionState);
+  if(pc.connectionState==='connected'){clearTimeout(pc.retryTimer);status('Đang gọi');}
+  if(pc.connectionState==='disconnected'){
+   status('Mạng chập chờn, đang khôi phục…');
+   clearTimeout(pc.retryTimer);pc.retryTimer=setTimeout(()=>recover(id),5000);
+  }
+  if(pc.connectionState==='failed'){clearTimeout(pc.retryTimer);recover(id);}
+ };
+ pc.onicecandidateerror=e=>console.info('OrbitCall ICE server error='+e.errorCode);
+ return pc;
+}
+async function recover(id){
+ const pc=peers[id];if(!pc||ending||pc.connectionState==='closed'||pc.connectionState==='connected')return;
+ if(pc.retryCount>=2){status('Mất kết nối âm thanh/video sau 2 lần thử lại. Hãy gọi lại.');return;}
+ pc.retryCount++;status('Đang kết nối lại ('+pc.retryCount+'/2)…');
+ try{
+  if(pc.offerOwner){
+   if(pc.signalingState!=='stable'){pc.retryTimer=setTimeout(()=>recover(id),4000);return;}
+   await pc.setLocalDescription(await pc.createOffer({iceRestart:true}));send(id,{description:pc.localDescription});
+  }else send(id,{restart:true});
+  clearTimeout(pc.retryTimer);pc.retryTimer=setTimeout(()=>recover(id),12000);
+ }catch(e){console.info('OrbitCall restart='+e.name);status('Không khôi phục được kết nối. Hãy gọi lại.');}
+}
+async function bitrate(pc){
+ for(const s of pc.getSenders())if(s.track&&s.track.kind==='video'){
+  const p=s.getParameters();if(!p.encodings)p.encodings=[{}];p.encodings.forEach(e=>{e.maxBitrate=250000;e.maxFramerate=15;});
+  try{await s.setParameters(p);}catch(e){}
+ }
+}
+async function joined(ids){for(const id of ids){const pc=peer(id);pc.offerOwner=true;await pc.setLocalDescription(await pc.createOffer());await bitrate(pc);send(id,{description:pc.localDescription});}}
+async function signal(id,data){
+ try{
+  const pc=peer(id);
+  if(data.restart){if(pc.offerOwner)recover(id);return;}
+  if(data.description){
+   await pc.setRemoteDescription(data.description);
+   for(const c of queues[id]||[])await pc.addIceCandidate(c);queues[id]=[];
+   if(data.description.type==='offer'){await pc.setLocalDescription(await pc.createAnswer());await bitrate(pc);send(id,{description:pc.localDescription});}
+  }else if(data.candidate){if(pc.remoteDescription)await pc.addIceCandidate(data.candidate);else(queues[id]??=[]).push(data.candidate);}
+ }catch(e){status('Không thể kết nối cuộc gọi. Hãy thử lại.');}
+}
+function left(id){if(peers[id]){clearTimeout(peers[id].retryTimer);peers[id].close();}delete peers[id];delete queues[id];document.getElementById('p'+id)?.remove();document.getElementById('voice'+id)?.remove();layoutParticipants();if(!Object.keys(peers).length)status('Người kia đã rời cuộc gọi');}
+function mute(b){const t=stream?.getAudioTracks()[0];if(t){t.enabled=!t.enabled;b.setAttribute('aria-pressed',String(!t.enabled));b.setAttribute('aria-label',t.enabled?'Tắt micro':'Bật micro');b.title=b.getAttribute('aria-label');}}
+function camera(b){const t=stream?.getVideoTracks()[0];if(t){t.enabled=!t.enabled;b.setAttribute('aria-pressed',String(!t.enabled));b.setAttribute('aria-label',t.enabled?'Tắt camera':'Bật camera');b.title=b.getAttribute('aria-label');}}
+async function quality(v){const t=stream?.getVideoTracks()[0];if(t)try{await t.applyConstraints({width:{ideal:v==='240'?320:640,max:v==='240'?320:640},height:{ideal:Number(v),max:Number(v)},frameRate:{ideal:15,max:15}});}catch(e){status('Camera không hỗ trợ mức này');}}
+function stop(){ending=true;stream?.getTracks().forEach(t=>t.stop());Object.values(peers).forEach(p=>{clearTimeout(p.retryTimer);p.close();});}
+</script></html>

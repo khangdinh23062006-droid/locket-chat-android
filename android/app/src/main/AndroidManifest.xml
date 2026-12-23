@@ -21,7 +21,10 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
-    <application
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
+    <application android:name=".calls.CallManager"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -30,6 +33,9 @@
         android:theme="@style/Theme.LocketChat"
         android:usesCleartextTraffic="true">
 
+        <activity android:name=".calls.CallActivity" android:exported="false" android:configChanges="orientation|screenSize" />
+        <receiver android:name=".calls.DeclineReceiver" android:exported="false" />
+        <service android:name=".calls.CallWaitingService" android:exported="false" android:foregroundServiceType="remoteMessaging" android:stopWithTask="false" />
         <service android:name=".push.OrbitMessaging" android:exported="false">
             <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
         </service>

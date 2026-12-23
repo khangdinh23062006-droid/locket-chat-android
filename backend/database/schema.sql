@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS friendships (
 -- 3. Bảng phòng trò chuyện (Conversations)
 CREATE TABLE IF NOT EXISTS conversations (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    theme_key VARCHAR(20) NOT NULL DEFAULT 'forest',
     type ENUM('DIRECT', 'GROUP') NOT NULL DEFAULT 'DIRECT',
     title VARCHAR(100) NULL,
     avatar_url VARCHAR(255) NULL,

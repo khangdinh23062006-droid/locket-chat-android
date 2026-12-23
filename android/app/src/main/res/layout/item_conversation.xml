@@ -26,6 +26,6 @@
     <com.google.android.material.button.MaterialButton android:id="@+id/btnQuickCall"
         style="@style/Widget.MaterialComponents.Button.TextButton"
         android:layout_width="wrap_content" android:layout_height="48dp"
-        android:text="@string/btn_call" android:textAllCaps="false" android:textColor="@color/orbit_primary"
+        android:text="" android:contentDescription="@string/btn_call" app:icon="@drawable/ic_chat_call" app:iconTint="@color/orbit_primary" app:iconPadding="0dp" app:iconGravity="textStart" android:textAllCaps="false" android:textColor="@color/orbit_primary"
         android:minWidth="48dp" app:cornerRadius="12dp"/>
 </LinearLayout>

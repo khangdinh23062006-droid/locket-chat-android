@@ -85,6 +85,16 @@ public class OrbitMessaging extends FirebaseMessagingService {
         int owner = session(this).getInt("user_id", -1);
         if (owner <= 0 || !String.valueOf(owner).equals(data.get("owner")) || !session(this).contains("token")) return;
         String type = data.get("type");
+        if ("call".equals(type)) {
+            try { if (Long.parseLong(data.get("expires")) < System.currentTimeMillis()) return; }
+            catch (Exception e) { return; }
+            com.fpt.locketchat.calls.CallManager.incoming(this,data.getOrDefault("callId",""),"true".equals(data.get("video")));
+            return;
+        }
+        if ("call_end".equals(type)) {
+            getSystemService(NotificationManager.class).cancel(data.getOrDefault("callId",""),7);
+            return;
+        }
         String id = data.get("id");
         if (id == null || !id.matches("[1-9][0-9]*")) return;
         String sender = data.get("sender");

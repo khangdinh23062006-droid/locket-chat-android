@@ -35,7 +35,7 @@ function configure(app) {
             const batch = devices.slice(i, i + 500);
             const results = await messaging.sendEach(batch.map(device => ({
                 token: device.token, data: { ...payload, owner: String(device.user_id) },
-                android: { priority: 'high', ttl: 3600000 }
+                android: { priority: 'high', ttl: payload.type === 'call' ? 60000 : 3600000 }
             })));
             for (const [index, result] of results.responses.entries()) {
                 if (result.error?.code === 'messaging/registration-token-not-registered') {
@@ -51,6 +51,7 @@ function configure(app) {
             sender: moment.sender_name, caption: Array.from(moment.caption || '').slice(0, 120).join('')
         });
     };
+    app.locals.pushCall = (recipients, payload) => deliver(recipients, payload);
     app.locals.pushChat = (recipients, msg) => deliver(recipients, {
         type: 'chat', id: String(msg.id), conversation: String(msg.conversation_id), sender: msg.sender_name
     });

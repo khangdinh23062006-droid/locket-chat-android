@@ -76,6 +76,10 @@ public interface ApiService {
             @Part("bio") RequestBody bio
     );
 
+    @GET("chat/conversations/{id}/theme")
+    Call<JsonObject> getChatTheme(@Path("id") int id);
+    @PUT("chat/conversations/{id}/theme")
+    Call<JsonObject> setChatTheme(@Path("id") int id, @Body JsonObject body);
     // Chat
     @GET("chat/conversations")
     Call<JsonObject> getConversations();

@@ -10,7 +10,9 @@ import java.util.concurrent.TimeUnit;
 public class ApiClient {
     // Với Android Emulator, localhost của máy tính được map thành 10.0.2.2
     // Nếu chạy trên điện thoại thật cắm cáp/WiFi, thay bằng địa chỉ IP LAN của máy tính (vd: 192.168.1.x)
-    public static final String BASE_URL = "http://10.0.2.2:5000/api/";
+        public static final String BASE_URL = android.os.Build.FINGERPRINT.contains("generic")
+            || android.os.Build.MODEL.contains("sdk_gphone") || android.os.Build.HARDWARE.contains("ranchu")
+            ? "http://10.0.2.2:5000/api/" : "http://127.0.0.1:5000/api/";
 
     public static String getBaseHost() {
         return BASE_URL.endsWith("/api/") ? BASE_URL.substring(0, BASE_URL.length() - 5) : BASE_URL;

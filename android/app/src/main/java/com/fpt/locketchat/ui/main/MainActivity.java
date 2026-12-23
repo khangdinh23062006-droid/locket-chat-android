@@ -97,7 +97,7 @@ public class MainActivity extends AppCompatActivity {
     private int unseenTouchPosition;
     private LinearLayout layoutEmptyMoments;
     private Integer selectedFilterUserId = null;
-    private String selectedFilterName = "Mọi người";
+    private String selectedFilterName;
 
     // Chat Views
 
@@ -155,6 +155,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        selectedFilterName = getString(R.string.calendar_everyone);
         setContentView(R.layout.activity_main);
 
         initViews();
@@ -169,7 +170,7 @@ public class MainActivity extends AppCompatActivity {
         setupNavigationTabs();
         findViewById(R.id.tvUnseenMoments).setOnClickListener(v -> {
             selectedFilterUserId = null;
-            selectedFilterName = "Mọi người";
+            selectedFilterName = getString(R.string.calendar_everyone);
             openUnseenOnLoad = true;
             loadFeedMoments(true);
         });
@@ -312,14 +313,14 @@ public class MainActivity extends AppCompatActivity {
         int iconSize = (int) (24 * getResources().getDisplayMetrics().density);
         calendarTab.addView(icon, new LinearLayout.LayoutParams(iconSize,iconSize));
         TextView label = new TextView(this);
-        label.setText("Lịch ảnh"); label.setTextColor(0xFFB2C7BC); label.setTextSize(11);
-        calendarTab.setContentDescription("Lịch ảnh");
+        label.setText(getString(R.string.calendar_tab)); label.setTextColor(0xFFB2C7BC); label.setTextSize(11);
+        calendarTab.setContentDescription(getString(R.string.calendar_tab));
         dock.addView(calendarTab, 0, new LinearLayout.LayoutParams(0,-1,1));
         calendarTab.setOnClickListener(v -> startActivity(new Intent(this, PhotoCalendarActivity.class)));
         findViewById(R.id.labelCamera).setVisibility(View.GONE);
         findViewById(R.id.labelChat).setVisibility(View.GONE);
         btnTabCamera.setImageResource(R.drawable.ic_home);
-        btnTabCamera.setContentDescription("Trang chụp ảnh");
+        btnTabCamera.setContentDescription(getString(R.string.calendar_camera));
         RelativeLayout.LayoutParams dockParams = (RelativeLayout.LayoutParams) dock.getLayoutParams();
         dockParams.width = (int) (210 * getResources().getDisplayMetrics().density);
         dockParams.height = (int) (62 * getResources().getDisplayMetrics().density);
@@ -439,7 +440,7 @@ public class MainActivity extends AppCompatActivity {
         if (btnTabCameraWrapper != null) {
             btnTabCameraWrapper.setBackground(null);
         }
-        // Hiển thị nhãn lọc "Mọi người ⌄"
+        // Hiển thị nhãn lọc getString(R.string.calendar_everyone) + " ⌄"
         tvFriendsCount.setText(selectedFilterName + " ⌄");
 
         loadFeedMoments(true);
@@ -684,7 +685,7 @@ public class MainActivity extends AppCompatActivity {
 
                     // Danh sách lựa chọn lọc: 1. Mọi người, 2. Bạn, 3..N: Từng người bạn
                     String[] filterItems = new String[2 + friendCount];
-                    filterItems[0] = "👥 Mọi người";
+                    filterItems[0] = "👥 " + getString(R.string.calendar_everyone);
                     filterItems[1] = "👤 Bạn (Chỉ khoảnh khắc của tôi)";
 
                     for (int i = 0; i < friendCount; i++) {
@@ -701,7 +702,7 @@ public class MainActivity extends AppCompatActivity {
                         View row = LayoutInflater.from(MainActivity.this).inflate(R.layout.item_friend_picker, list, false);
                         row.setBackgroundResource(R.drawable.bg_friend_row);
                         TextView name = row.findViewById(R.id.tvFriendPickerName);
-                        name.setText(i == 0 ? "Mọi người" : i == 1 ? "Bạn (Chỉ khoảnh khắc của tôi)" : filterItems[i].substring(3));
+                        name.setText(i == 0 ? getString(R.string.calendar_everyone) : i == 1 ? getString(R.string.calendar_only_me) : filterItems[i].substring(3));
                         name.setTextColor(0xFFFFFFFF);
                         String avatar = null;
                         if (i >= 2) {
@@ -730,7 +731,7 @@ public class MainActivity extends AppCompatActivity {
                                 filterDialog.dismiss();
                                 if (which == 0) {
                                     selectedFilterUserId = null;
-                                    selectedFilterName = "Mọi người";
+                                    selectedFilterName = getString(R.string.calendar_everyone);
                                 } else if (which == 1) {
                                     int myId = getSharedPreferences("locket_prefs", MODE_PRIVATE).getInt("user_id", -1);
                                     selectedFilterUserId = myId;
@@ -792,7 +793,7 @@ public class MainActivity extends AppCompatActivity {
                                     layoutChatMode.setVisibility(View.GONE);
                                     layoutMomentsMode.setVisibility(View.VISIBLE);
                                     layoutEmptyMoments.setVisibility(View.GONE);
-                                    tvFriendsCount.setText("Mọi người ⌄");
+                                    tvFriendsCount.setText(getString(R.string.calendar_everyone) + " ⌄");
                                     updateNavigation(R.id.labelCamera);
                                     vpMomentsFeed.setCurrentItem(i, false);
                                     return;
