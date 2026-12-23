@@ -308,11 +308,11 @@ public class MainActivity extends AppCompatActivity {
         calendarTab.setGravity(android.view.Gravity.CENTER);
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.drawable.ic_calendar_dots);
-        icon.setColorFilter(0xFFB2C7BC);
+        icon.setColorFilter(0xFF8F99AB);
         int iconSize = (int) (24 * getResources().getDisplayMetrics().density);
         calendarTab.addView(icon, new LinearLayout.LayoutParams(iconSize,iconSize));
         TextView label = new TextView(this);
-        label.setText("Lịch ảnh"); label.setTextColor(0xFFB2C7BC); label.setTextSize(11);
+        label.setText("Lịch ảnh"); label.setTextColor(0xFF8F99AB); label.setTextSize(11);
         calendarTab.setContentDescription("Lịch ảnh");
         dock.addView(calendarTab, 0, new LinearLayout.LayoutParams(0,-1,1));
         calendarTab.setOnClickListener(v -> startActivity(new Intent(this, PhotoCalendarActivity.class)));
@@ -461,8 +461,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateNavigation(int selectedLabel) {
-        int active = getColor(R.color.orbit_surface);
-        int inactive = 0xFFB2C7BC;
+        int active = getColor(R.color.orbit_primary);
+        int inactive = 0xFF8F99AB;
         int[] labels = {R.id.labelHome, R.id.labelHistory, R.id.labelCamera, R.id.labelChat};
         ImageButton[] icons = {findViewById(R.id.btnTabHome), btnTabHistory, btnTabCamera, btnTabChat};
         for (int i = 0; i < labels.length; i++) {

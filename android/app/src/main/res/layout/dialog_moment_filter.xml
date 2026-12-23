@@ -8,5 +8,5 @@
             android:layout_height="wrap_content" android:orientation="vertical" />
     </ScrollView>
     <TextView android:id="@+id/btnFilterCancel" android:layout_width="match_parent" android:layout_height="44dp"
-        android:gravity="center" android:text="@string/chat_cancel" android:textColor="#C8DED2" android:clickable="true" />
+        android:gravity="center" android:text="@string/chat_cancel" android:textColor="@color/orbit_muted" android:clickable="true" />
 </LinearLayout>

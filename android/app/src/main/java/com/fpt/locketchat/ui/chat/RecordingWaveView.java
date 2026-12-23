@@ -18,7 +18,7 @@ public class RecordingWaveView extends View {
     }
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        paint.setColor(0xFF24594E);
+        paint.setColor(0xFFC49A4E);
         float spacing = getWidth() / (float) levels.length;
         for (int i = 0; i < levels.length; i++) {
             float height = Math.max(3 * getResources().getDisplayMetrics().density, levels[i] * getHeight() * 0.85f);

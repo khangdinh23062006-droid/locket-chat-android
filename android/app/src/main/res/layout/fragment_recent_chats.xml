@@ -13,7 +13,7 @@
             android:paddingStart="16dp" android:paddingEnd="16dp" android:gravity="center_vertical">
             <com.google.android.material.button.MaterialButton android:id="@+id/btnNewDirect"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/chat_new" android:textAllCaps="false" android:textColor="@color/orbit_surface"
+                android:text="@string/chat_new" android:textAllCaps="false" android:textColor="@color/orbit_on_primary"
                 app:backgroundTint="@color/orbit_primary" app:cornerRadius="16dp" />
             <com.google.android.material.button.MaterialButton android:id="@+id/btnNewGroup"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"

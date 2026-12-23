@@ -22,7 +22,7 @@
             android:layout_marginTop="24dp" android:background="@drawable/bg_home_feature"
             android:orientation="vertical" android:padding="24dp">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/profile_card_eyebrow" android:textColor="#C8DED2"
+                android:text="@string/profile_card_eyebrow" android:textColor="@color/orbit_muted"
                 android:textSize="11sp" android:letterSpacing="0.12" android:textStyle="bold" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="24dp" android:gravity="center_vertical" android:orientation="horizontal">
@@ -32,14 +32,14 @@
                         android:layout_width="76dp" android:layout_height="76dp"
                         android:clickable="true" android:focusable="true"
                         android:contentDescription="@string/profile_choose_avatar"
-                        app:cardCornerRadius="38dp" app:cardElevation="0dp" app:cardBackgroundColor="#E1EDE4">
+                        app:cardCornerRadius="38dp" app:cardElevation="0dp" app:cardBackgroundColor="@color/orbit_surface_elevated">
                         <ImageView android:id="@+id/ivProfileAvatar" android:layout_width="match_parent"
                             android:layout_height="match_parent" android:src="@drawable/ic_orbit"
                             android:scaleType="centerCrop" android:contentDescription="@string/chat_avatar" />
                     </androidx.cardview.widget.CardView>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:layout_marginTop="6dp" android:text="@string/profile_choose_avatar"
-                        android:textColor="#D1E2D9" android:textSize="11sp" />
+                        android:textColor="@color/orbit_muted" android:textSize="11sp" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_weight="1" android:layout_marginStart="16dp" android:orientation="vertical">
@@ -48,12 +48,12 @@
                         android:fontFamily="serif" android:maxLines="2" android:ellipsize="end" />
                     <TextView android:id="@+id/tvProfilePhone" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="6dp"
-                        android:textColor="#D1E2D9" android:textSize="14sp" />
+                        android:textColor="@color/orbit_muted" android:textSize="14sp" />
                 </LinearLayout>
             </LinearLayout>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="24dp" android:text="@string/profile_card_caption"
-                android:textColor="#D1E2D9" android:textSize="13sp" />
+                android:textColor="@color/orbit_muted" android:textSize="13sp" />
         </LinearLayout>
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -87,7 +87,7 @@
         <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveProfile"
             android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="14dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:text="@string/profile_save"
-            android:textAllCaps="false" android:textSize="15sp" android:textColor="@color/orbit_surface"
+            android:textAllCaps="false" android:textSize="15sp" android:textColor="@color/orbit_on_primary"
             app:backgroundTint="@color/orbit_primary" app:cornerRadius="16dp" />
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"

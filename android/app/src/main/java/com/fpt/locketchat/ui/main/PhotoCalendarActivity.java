@@ -28,7 +28,7 @@ public class PhotoCalendarActivity extends AppCompatActivity {
     private int dp(int n) { return (int)(n * getResources().getDisplayMetrics().density); }
     private TextView text(String value, int size) {
         TextView view = new TextView(this); view.setText(value); view.setTextSize(size);
-        view.setTextColor(0xFF203C34); view.setPadding(dp(8),dp(10),dp(8),dp(10)); return view;
+        view.setTextColor(0xFFF5F7FA); view.setPadding(dp(8),dp(10),dp(8),dp(10)); return view;
     }
     @Override public void onCreate(Bundle state) { super.onCreate(state); }
     @Override public void onResume() { super.onResume(); load(); }
@@ -65,7 +65,7 @@ public class PhotoCalendarActivity extends AppCompatActivity {
         });
     }
     private void render() {
-        ScrollView scroll = new ScrollView(this); scroll.setBackgroundColor(0xFFF6F5EF);
+        ScrollView scroll = new ScrollView(this); scroll.setBackgroundColor(0xFF090B0F);
         root = new LinearLayout(this); root.setOrientation(1); root.setPadding(dp(16),dp(16),dp(16),dp(24)); scroll.addView(root); setContentView(scroll);
         TextView back = text("‹   Kỷ niệm",24); back.setOnClickListener(v -> finish()); root.addView(back);
         LinearLayout navigation = new LinearLayout(this); root.addView(navigation);
@@ -100,7 +100,7 @@ public class PhotoCalendarActivity extends AppCompatActivity {
                     cell.setOnClickListener(v -> showPhotos(day,photos));
                 }
                 TextView label=text(String.valueOf(day),12); label.setPadding(dp(5),dp(2),dp(5),dp(2));
-                if(photos!=null) { label.setTextColor(0xFFFFFFFF); label.setBackgroundColor(0xAA16342E); }
+                if(photos!=null) { label.setTextColor(0xFFFFFFFF); label.setBackgroundColor(0xCC12161E); }
                 cell.addView(label);
             }
         }
@@ -145,14 +145,14 @@ public class PhotoCalendarActivity extends AppCompatActivity {
     private void showHistory(List<Moment> photos,int start) {
         Dialog dialog = new Dialog(this);
         LinearLayout panel = new LinearLayout(this); panel.setOrientation(1); panel.setPadding(dp(16),dp(12),dp(16),dp(16));
-        GradientDrawable background = new GradientDrawable(); background.setColor(0xFF16342E); background.setCornerRadius(dp(24));
+        GradientDrawable background = new GradientDrawable(); background.setColor(0xFF191F2B); background.setCornerRadius(dp(24));
         panel.setBackground(background);
         LinearLayout header = new LinearLayout(this); header.setGravity(16); panel.addView(header);
         TextView date = text(photoDate(photos.get(start)),20); date.setTextColor(Color.WHITE);
         header.addView(date,new LinearLayout.LayoutParams(0,-2,1));
-        TextView close = text("✕",24); close.setTextColor(0xFFD9BD88); close.setContentDescription("Đóng ảnh");
+        TextView close = text("✕",24); close.setTextColor(0xFFE8C684); close.setContentDescription("Đóng ảnh");
         header.addView(close); close.setOnClickListener(v -> dialog.dismiss());
-        TextView counter = text("1 / " + photos.size(),14); counter.setTextColor(0xFFD9BD88); counter.setGravity(17);
+        TextView counter = text("1 / " + photos.size(),14); counter.setTextColor(0xFFE8C684); counter.setGravity(17);
         ViewPager2 pager = new ViewPager2(this);
         panel.addView(pager,new LinearLayout.LayoutParams(-1,0,1));
         TextView caption = text("",15); caption.setTextColor(Color.WHITE); caption.setMaxLines(3); panel.addView(caption);

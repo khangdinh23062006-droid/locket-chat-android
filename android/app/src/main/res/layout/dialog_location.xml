@@ -16,7 +16,7 @@
     <com.google.android.material.button.MaterialButton android:id="@+id/locationDialogAction"
         android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="22dp"
         android:insetTop="0dp" android:insetBottom="0dp" android:textAllCaps="false"
-        android:textColor="@color/orbit_surface" app:backgroundTint="@color/orbit_primary" app:cornerRadius="14dp" />
+        android:textColor="@color/orbit_on_primary" app:backgroundTint="@color/orbit_primary" app:cornerRadius="14dp" />
     <com.google.android.material.button.MaterialButton android:id="@+id/locationDialogView"
         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="8dp"

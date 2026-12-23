@@ -80,7 +80,7 @@
         <com.google.android.material.button.MaterialButton android:id="@+id/btnSend"
             android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="48dp"
             android:insetTop="0dp" android:insetBottom="0dp" android:text="@string/btn_send"
-            android:textAllCaps="false" android:textColor="@color/orbit_surface"
+            android:textAllCaps="false" android:textColor="@color/orbit_on_primary"
             app:backgroundTint="@color/orbit_primary" app:cornerRadius="14dp"/>
     </LinearLayout>
 </LinearLayout>

@@ -1,17 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Outer Golden Ring -->
+    <!-- Subtle Outer Halo -->
     <item>
         <shape android:shape="oval">
-            <size android:width="84dp" android:height="84dp" />
-            <stroke android:width="5dp" android:color="#E6C894" />
+            <size android:width="86dp" android:height="86dp" />
+            <solid android:color="#1FE8C684" />
+        </shape>
+    </item>
+    <!-- Precision Champagne Gold Outer Ring -->
+    <item android:top="3dp" android:bottom="3dp" android:left="3dp" android:right="3dp">
+        <shape android:shape="oval">
+            <stroke android:width="3.5dp" android:color="#E8C684" />
             <solid android:color="#00000000" />
         </shape>
     </item>
-    <!-- Inner White Shutter -->
-    <item android:top="8dp" android:bottom="8dp" android:left="8dp" android:right="8dp">
+    <!-- Inner Pearl Shutter Disc -->
+    <item android:top="10dp" android:bottom="10dp" android:left="10dp" android:right="10dp">
         <shape android:shape="oval">
-            <solid android:color="#FFFFFF" />
+            <gradient
+                android:angle="270"
+                android:startColor="#FFFFFF"
+                android:endColor="#E7E1D5" />
         </shape>
     </item>
 </layer-list>

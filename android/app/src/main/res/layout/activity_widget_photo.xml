@@ -1,6 +1,6 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="#142D29" android:padding="16dp">
+    android:orientation="vertical" android:background="@color/orbit_background" android:padding="16dp">
     <Button android:id="@+id/close_photo" android:layout_width="wrap_content"
         android:layout_height="wrap_content" android:text="@android:string/cancel" />
     <ImageView android:id="@+id/photo" android:layout_width="match_parent"
@@ -9,5 +9,5 @@
     <TextView android:id="@+id/photo_sender" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:textStyle="bold" android:textSize="20sp" android:textColor="#FFFFFF" />
     <TextView android:id="@+id/photo_caption" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:textSize="16sp" android:textColor="#E3EEE7" />
+        android:layout_height="wrap_content" android:textSize="16sp" android:textColor="@color/orbit_ink" />
 </LinearLayout>

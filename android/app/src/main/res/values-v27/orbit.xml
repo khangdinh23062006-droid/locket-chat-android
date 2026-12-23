@@ -2,6 +2,6 @@
 <resources>
     <style name="Theme.Orbit.Auth" parent="Theme.Orbit.Auth.Base">
         <item name="android:navigationBarColor">@color/orbit_background</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

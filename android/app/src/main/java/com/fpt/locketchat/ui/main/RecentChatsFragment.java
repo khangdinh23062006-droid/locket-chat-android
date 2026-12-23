@@ -159,7 +159,7 @@ public class RecentChatsFragment extends Fragment {
                             .placeholder(R.drawable.ic_orbit).error(R.drawable.ic_orbit)
                             .circleCrop().into((ImageView) row.findViewById(R.id.ivFriendPickerAvatar));
                     CheckBox check = new CheckBox(requireContext());
-                    check.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFD9BD88));
+                    check.setButtonTintList(android.content.res.ColorStateList.valueOf(0xFFE8C684));
                     check.setClickable(false);
                     ((LinearLayout) row).addView(check);
                     row.setOnClickListener(v -> { selected[index] = !selected[index]; check.setChecked(selected[index]); });

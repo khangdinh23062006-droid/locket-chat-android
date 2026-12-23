@@ -21,7 +21,7 @@
     </LinearLayout>
     <TextView android:id="@+id/tvUnread" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:minWidth="26dp" android:minHeight="26dp" android:gravity="center"
-        android:background="@drawable/bg_orbit_unread" android:textColor="@color/orbit_surface"
+        android:background="@drawable/bg_orbit_unread" android:textColor="@color/orbit_on_primary"
         android:paddingStart="6dp" android:paddingEnd="6dp" android:textSize="12sp" />
     <com.google.android.material.button.MaterialButton android:id="@+id/btnQuickCall"
         style="@style/Widget.MaterialComponents.Button.TextButton"
