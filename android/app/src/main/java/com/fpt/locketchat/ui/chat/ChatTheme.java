@@ -42,19 +42,20 @@ public final class ChatTheme {
  };}
  private void error(){Toast.makeText(activity,english()?"Could not save color. Try again.":"Không lưu được màu. Hãy thử lại.",Toast.LENGTH_SHORT).show();}
  private void choose(){
-  LinearLayout panel=new LinearLayout(activity);panel.setOrientation(1);panel.setPadding(24,20,24,12);
-  TextView title=new TextView(activity);title.setText(english()?"Conversation color":"Màu cuộc trò chuyện");title.setTextSize(22);title.setTextColor(0xFF205B50);panel.addView(title);
-  TextView note=new TextView(activity);note.setText(english()?"Changes apply to everyone in this chat":"Màu sẽ thay đổi cho mọi người trong cuộc trò chuyện");note.setPadding(0,12,0,18);panel.addView(note);
-  android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(activity).setView(panel).setNegativeButton(android.R.string.cancel,null).create();
+  com.fpt.locketchat.ui.OrbitChoices dialog=new com.fpt.locketchat.ui.OrbitChoices(activity,
+    english()?"Conversation color":"Màu cuộc trò chuyện",
+    english()?"Changes apply to everyone in this chat":"Màu được đồng bộ cho mọi người trong cuộc trò chuyện");
   String[] names=english()?new String[]{"Forest","Ocean","Lavender","Rose","Amber","Slate"}:new String[]{"Xanh rừng","Đại dương","Oải hương","Hồng","Hổ phách","Xám xanh"};
+  String[] dots={"#8FC9AF","#83B6EC","#B7A2DF","#E79DBA","#E6C17F","#AABBC9"};
   for(int i=0;i<keys.length;i++){
-   final int index=i;Button swatch=new Button(activity);swatch.setText("●   "+names[i]);swatch.setTextColor(Color.parseColor(accent[i]));swatch.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor(bg[i])));
-   panel.addView(swatch,new LinearLayout.LayoutParams(-1,Math.round(48*activity.getResources().getDisplayMetrics().density)));
-   swatch.setOnClickListener(v->{dialog.dismiss();JsonObject body=new JsonObject();body.addProperty("theme",keys[index]);ApiClient.getService().setChatTheme(id,body).enqueue(callback(true));});
+   final int index=i;
+   dialog.add(names[i],Color.parseColor(dots[i]),()->{
+    JsonObject body=new JsonObject();body.addProperty("theme",keys[index]);
+    ApiClient.getService().setChatTheme(id,body).enqueue(callback(true));
+   });
   }
   dialog.show();
- }
- private void apply(String key){
+ } private void apply(String key){
   if(closed)return;int index=0;for(int i=0;i<keys.length;i++)if(keys[i].equals(key))index=i;
   int color=Color.parseColor(accent[index]);
   ((View)activity.findViewById(R.id.rvMessages).getParent()).setBackgroundColor(Color.parseColor(bg[index]));

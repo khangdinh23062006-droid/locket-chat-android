@@ -160,14 +160,12 @@ public class ChatActivity extends AppCompatActivity {
         send.setOnClickListener(v -> model.sendText());
         attach.setOnClickListener(v -> {
             boolean en="en".equals(getResources().getConfiguration().getLocales().get(0).getLanguage());
-            android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this)
-                .setTitle(en?"Attachments":"Đính kèm")
-                .setItems(en?new String[]{"▧   Photos","▷   Video","▤   Documents (PDF, DOCX, ZIP)"}
-                    :new String[]{"▧   Hình ảnh","▷   Video","▤   Tài liệu (PDF, DOCX, ZIP)"},(d,which)->
-                    picker.launch(which==0?new String[]{"image/*"}:which==1?new String[]{"video/*"}:
-                        new String[]{"application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/zip","application/octet-stream"}))
-                .setNegativeButton(android.R.string.cancel,null).create();
-            dialog.show();com.fpt.locketchat.ui.OrbitDialogs.style(dialog,this);
+            com.fpt.locketchat.ui.OrbitChoices dialog=new com.fpt.locketchat.ui.OrbitChoices(this,
+                en?"Attachments":"Đính kèm",en?"Share something with your conversation":"Chọn nội dung bạn muốn chia sẻ");
+            dialog.add(en?"Photos":"Hình ảnh",0xFFD9BD88,()->picker.launch(new String[]{"image/*"}));
+            dialog.add("Video",0xFFA5D6C7,()->picker.launch(new String[]{"video/*"}));
+            dialog.add(en?"Documents · PDF, DOCX, ZIP":"Tài liệu · PDF, DOCX, ZIP",0xFFB9B0DF,()->picker.launch(new String[]{"application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/zip","application/octet-stream"}));
+            dialog.show();
         });
         findViewById(R.id.btnRetry).setOnClickListener(v -> model.retry());
         mic.setOnTouchListener((v, event) -> {
