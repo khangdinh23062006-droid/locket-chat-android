@@ -172,4 +172,19 @@
     <string name="group_no_friends">No friends available to add</string>
     <string name="group_admin_only">Only the group admin can make changes</string>
     <string name="group_update_error">Could not update group</string>
+    <string name="profile_retry">Tap to reload your profile</string>
+    <string name="calendar_history">History</string>
+    <string name="calendar_memories">Memories</string>
+    <string name="calendar_previous">Previous month</string>
+    <string name="calendar_next">Next month</string>
+    <string name="calendar_retry">Could not load photos. Tap to retry.</string>
+    <string name="calendar_loading">Loading photo history…</string>
+    <string name="calendar_failed">Could not load all photos. Please try again.</string>
+    <string name="calendar_close">Close photo</string>
+    <string name="calendar_photo_description">Photo %1$d on %2$s</string>
+    <string name="calendar_tab">Photo calendar</string>
+    <string name="calendar_camera">Camera</string>
+    <string name="calendar_everyone">Everyone</string>
+    <string name="calendar_only_me">You (Only my photos)</string>
+    <string-array name="calendar_weekdays"><item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item></string-array>
 </resources>

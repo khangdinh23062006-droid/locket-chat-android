@@ -35,14 +35,79 @@ final class GroupSettings {
                 String title = data.get("title").getAsString();
                 HashSet<Integer> members = new HashSet<>();
                 for (JsonElement member : data.getAsJsonArray("memberIds")) members.add(member.getAsInt());
-                String[] options = { activity.getString(R.string.group_rename), activity.getString(R.string.group_add_member) };
-                new AlertDialog.Builder(activity).setTitle(R.string.group_settings)
-                        .setItems(options, (dialog, which) -> { if (which == 0) rename(title); else chooseMember(members); }).show();
+                showMenu(title, members);
             }
             public void onFailure(Call<JsonObject> call, Throwable e) { error(); }
         });
     }
 
+    private void showMenu(String title, HashSet<Integer> members) {
+        android.widget.LinearLayout panel = new android.widget.LinearLayout(activity);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+        panel.setPadding(dp(24), dp(24), dp(24), dp(16));
+        android.graphics.drawable.GradientDrawable background = new android.graphics.drawable.GradientDrawable();
+        background.setColor(0xFF183D35);
+        background.setCornerRadius(dp(28));
+        panel.setBackground(background);
+        TextView heading = new TextView(activity);
+        heading.setText(R.string.group_settings);
+        heading.setTextSize(23);
+        heading.setTextColor(0xFFFFFFFF);
+        heading.setTypeface(null, android.graphics.Typeface.BOLD);
+        panel.addView(heading);
+        TextView subtitle = new TextView(activity);
+        subtitle.setText(title);
+        subtitle.setTextSize(14);
+        subtitle.setTextColor(0xFFC8DED2);
+        subtitle.setPadding(0, dp(8), 0, dp(20));
+        panel.addView(subtitle);
+        AlertDialog dialog = new AlertDialog.Builder(activity).setView(panel).create();
+        TextView renameRow = menuRow("✎", R.string.group_rename);
+        TextView memberRow = menuRow("+", R.string.group_add_member);
+        panel.addView(renameRow);
+        panel.addView(memberRow);
+        renameRow.setOnClickListener(v -> { dialog.dismiss(); rename(title); });
+        memberRow.setOnClickListener(v -> { dialog.dismiss(); chooseMember(members); });
+        TextView close = new TextView(activity);
+        close.setText(android.R.string.cancel);
+        close.setTextColor(0xFFC8DED2);
+        close.setTextSize(14);
+        close.setGravity(android.view.Gravity.CENTER);
+        close.setMinHeight(dp(48));
+        close.setOnClickListener(v -> dialog.dismiss());
+        panel.addView(close);
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            dialog.getWindow().setLayout(Math.min(activity.getResources().getDisplayMetrics().widthPixels - dp(40), dp(400)),
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+    }
+
+    private TextView menuRow(String icon, int label) {
+        TextView row = new TextView(activity);
+        row.setText(icon + "   " + activity.getString(label) + "   ›");
+        row.setTextSize(16);
+        row.setTextColor(0xFFFFFFFF);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(18), dp(16), dp(18), dp(16));
+        row.setMinHeight(dp(60));
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setColor(0xFF2B5147);
+        shape.setCornerRadius(dp(16));
+        android.util.TypedValue value = new android.util.TypedValue();
+        activity.getTheme().resolveAttribute(android.R.attr.colorControlHighlight, value, true);
+        row.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(value.data), shape, null));
+        android.widget.LinearLayout.LayoutParams params = new android.widget.LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(10);
+        row.setLayoutParams(params);
+        return row;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * activity.getResources().getDisplayMetrics().density);
+    }
     private void rename(String title) {
         EditText input = new EditText(activity);
         input.setText(title);

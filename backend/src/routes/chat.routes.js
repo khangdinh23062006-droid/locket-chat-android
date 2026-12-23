@@ -15,4 +15,7 @@ router.get('/conversations/:conversationId/messages', verifyToken, chatControlle
 router.post('/conversations/:conversationId/read', verifyToken, chatController.markRead);
 router.post('/messages', verifyToken, upload.single('file'), chatController.sendMessage);
 
+const theme=require('../controllers/chat-theme.controller');
+router.get('/conversations/:conversationId/theme',verifyToken,theme.get);
+router.put('/conversations/:conversationId/theme',verifyToken,theme.set);
 module.exports = router;

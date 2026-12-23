@@ -28,6 +28,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ChatActivity extends AppCompatActivity {
+    private ChatTheme chatTheme;
     private ChatViewModel model;
     private LocationSharing locationSharing;
     private EditText input;
@@ -67,6 +68,26 @@ public class ChatActivity extends AppCompatActivity {
         findViewById(R.id.btnChatBack).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         int conversationId = getIntent().getIntExtra("conversation_id", 0);
         if (conversationId <= 0) { finish(); return; }
+        android.widget.LinearLayout callBar = new android.widget.LinearLayout(this);
+        callBar.setGravity(android.view.Gravity.END);
+        for (boolean videoCall : new boolean[]{false, true}) {
+            android.widget.ImageButton callButton = new android.widget.ImageButton(this);
+            callButton.setImageResource(videoCall ? R.drawable.ic_chat_video : R.drawable.ic_chat_call);
+            boolean english="en".equals(getResources().getConfiguration().getLocales().get(0).getLanguage());
+            callButton.setContentDescription(videoCall ? (english?"Video call":"Gọi video") : (english?"Voice call":"Gọi thoại"));
+            callButton.setTooltipText(callButton.getContentDescription());
+            int size=Math.round(48*getResources().getDisplayMetrics().density);
+            callButton.setLayoutParams(new android.widget.LinearLayout.LayoutParams(size,size));
+            int padding=Math.round(12*getResources().getDisplayMetrics().density);
+            callButton.setPadding(padding,padding,padding,padding);
+            callButton.setBackgroundResource(R.drawable.bg_chat_action);
+
+            callButton.setOnClickListener(v -> startActivity(new android.content.Intent(this,
+                com.fpt.locketchat.calls.CallActivity.class).putExtra("conversation_id", conversationId).putExtra("video",videoCall)));
+            callBar.addView(callButton);
+        }
+        android.view.ViewGroup chatHeader = findViewById(R.id.chatHeader);
+        chatHeader.addView(callBar, chatHeader.indexOfChild(findViewById(R.id.btnGroupSettings)));
         int userId = getSharedPreferences("locket_prefs", MODE_PRIVATE).getInt("user_id", 0);
         if (getIntent().hasExtra("push_owner")) {
             String token = getSharedPreferences("locket_prefs", MODE_PRIVATE).getString("token", null);
@@ -109,6 +130,7 @@ public class ChatActivity extends AppCompatActivity {
         error = findViewById(R.id.tvChatError);
         recycler = findViewById(R.id.rvMessages);
         adapter = new MessageAdapter(this, userId);
+        chatTheme = new ChatTheme(this, conversationId, adapter);
         LinearLayoutManager layout = new LinearLayoutManager(this);
         layout.setStackFromEnd(true);
         recycler.setLayoutManager(layout);
@@ -136,12 +158,17 @@ public class ChatActivity extends AppCompatActivity {
             error.setVisibility(message == null || message.isEmpty() ? View.GONE : View.VISIBLE);
         });
         send.setOnClickListener(v -> model.sendText());
-        attach.setOnClickListener(v -> new com.google.android.material.dialog.MaterialAlertDialogBuilder(this).setTitle("Đính kèm")
-                .setItems(new String[]{"Hình ảnh", "Video", "Tài liệu (PDF, DOCX, ZIP)"}, (dialog, which) ->
-                        picker.launch(which == 0 ? new String[]{"image/*"} : which == 1 ? new String[]{"video/*"}
-                                : new String[]{"application/pdf", "application/msword",
-                                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                                "application/zip", "application/x-zip-compressed", "application/octet-stream"})).show());
+        attach.setOnClickListener(v -> {
+            boolean en="en".equals(getResources().getConfiguration().getLocales().get(0).getLanguage());
+            android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this)
+                .setTitle(en?"Attachments":"Đính kèm")
+                .setItems(en?new String[]{"▧   Photos","▷   Video","▤   Documents (PDF, DOCX, ZIP)"}
+                    :new String[]{"▧   Hình ảnh","▷   Video","▤   Tài liệu (PDF, DOCX, ZIP)"},(d,which)->
+                    picker.launch(which==0?new String[]{"image/*"}:which==1?new String[]{"video/*"}:
+                        new String[]{"application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/zip","application/octet-stream"}))
+                .setNegativeButton(android.R.string.cancel,null).create();
+            dialog.show();com.fpt.locketchat.ui.OrbitDialogs.style(dialog,this);
+        });
         findViewById(R.id.btnRetry).setOnClickListener(v -> model.retry());
         mic.setOnTouchListener((v, event) -> {
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
@@ -235,6 +262,7 @@ public class ChatActivity extends AppCompatActivity {
         super.onPause();
     }
     @Override protected void onDestroy() {
+        if(chatTheme!=null)chatTheme.close();
         files.shutdown();
         if (adapter != null) adapter.releasePlayer();
         super.onDestroy();

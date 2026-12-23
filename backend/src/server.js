@@ -10,6 +10,7 @@ dotenv.config();
 const app = express();
 const server = http.createServer(app);
 
+require('./local-turn')();
 // Setup Socket.io
 const io = new Server(server, {
     cors: {
@@ -19,6 +20,7 @@ const io = new Server(server, {
 });
 app.set('io', io);
 require('./sockets/chat.socket')(io);
+require('./sockets/call.socket')(io, app);
 
 // Middlewares
 app.use(cors());
@@ -37,6 +39,7 @@ app.use('/api/location', require('./location.routes'));
 app.use('/api/meetups', require('./meetups.routes'));
 
 require('./push')(app);
+require('./moment-retention')();
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

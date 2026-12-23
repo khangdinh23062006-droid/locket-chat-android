@@ -25,6 +25,8 @@ import java.util.List;
 
 public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
+    private int themeColor=0xFF205B50;
+    public void setThemeColor(int color){themeColor=color;notifyDataSetChanged();}
     private static final int TYPE_SENT = 1;
     private static final int TYPE_RECEIVED = 2;
 
@@ -105,6 +107,8 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        View bubble=holder.itemView.findViewById(R.id.tvSentMessage);
+        if(bubble!=null)bubble.setBackgroundTintList(android.content.res.ColorStateList.valueOf(themeColor));
         Message msg = messages.get(position);
         TextView metadata = holder.itemView.findViewWithTag("message_metadata");
         metadata.setText((msg.getSenderId() != currentUserId && msg.getSenderName() != null ? msg.getSenderName() + " • " : "")

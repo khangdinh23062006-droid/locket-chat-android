@@ -172,4 +172,19 @@
     <string name="group_no_friends">Không có bạn bè nào để thêm</string>
     <string name="group_admin_only">Chỉ trưởng nhóm có thể thay đổi</string>
     <string name="group_update_error">Không thể cập nhật nhóm</string>
+    <string name="profile_retry">Chạm để thử tải lại hồ sơ</string>
+    <string name="calendar_history">Lịch sử</string>
+    <string name="calendar_memories">Kỷ niệm</string>
+    <string name="calendar_previous">Tháng trước</string>
+    <string name="calendar_next">Tháng sau</string>
+    <string name="calendar_retry">Không tải được ảnh. Chạm để thử lại.</string>
+    <string name="calendar_loading">Đang tải lịch sử ảnh…</string>
+    <string name="calendar_failed">Không tải đủ lịch sử. Vui lòng thử lại.</string>
+    <string name="calendar_close">Đóng ảnh</string>
+    <string name="calendar_photo_description">Ảnh %1$d ngày %2$s</string>
+    <string name="calendar_tab">Lịch ảnh</string>
+    <string name="calendar_camera">Trang chụp ảnh</string>
+    <string name="calendar_everyone">Mọi người</string>
+    <string name="calendar_only_me">Bạn (Chỉ khoảnh khắc của tôi)</string>
+    <string-array name="calendar_weekdays"><item>T2</item><item>T3</item><item>T4</item><item>T5</item><item>T6</item><item>T7</item><item>CN</item></string-array>
 </resources>
