@@ -29,3 +29,16 @@ Tài liệu AG Kit được giữ trong docs/tools/ theo nguồn gốc ban đầ
 Chạy npm test trong backend/ và tác vụ :app:testDebugUnitTest trong Android.
 Các chức năng gọi điện, thông báo nền và truy cập backend cần kiểm thử trên thiết bị thực tế với cấu hình mạng tương ứng.
 Việc có mã nguồn hoặc unit test đạt chưa chứng minh mọi chức năng đã hoạt động đầy đủ khi demo.
+
+## Backend setup (Windows)
+
+1. Install Node.js and MySQL. Create the `locket_chat_db` database using the SQL setup files in `backend/database` if the project includes them.
+2. Open PowerShell in the `backend` folder and install dependencies with `npm install`.
+3. Copy the example environment file with `Copy-Item .env.example .env`.
+4. Edit `.env` for the local MySQL account and use a private random value for `JWT_SECRET`. The `.env` file is ignored by Git and must remain on the developer machine.
+5. Start the API with `npm start`. The API uses port 5000 by default.
+
+### Optional TURN for local call testing
+
+The backend can start a local TURN relay for testing devices on the same trusted Wi-Fi network. In `backend/.env`, set `LOCAL_TURN_ENABLED=true` and replace `LOCAL_TURN_RELAY_IP` with the computer's current LAN IPv4 address. Do not commit the actual `.env` file, passwords, or machine-specific IP address. Leave TURN disabled when not testing locally. This local relay is for development only and is not configured as an internet-facing production TURN service. Allow UDP port 3478 and the relay port range configured in `backend/src/local-turn.js` through the local firewall if needed.
+
