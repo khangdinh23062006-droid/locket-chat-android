@@ -85,4 +85,13 @@ Kiểm thử cuộc gọi thoại/video, thông báo nền, quyền camera/micro
 
 ## Tài liệu và ghi nhận
 
-Các hướng dẫn chi tiết, migration và quy trình dự án được lưu trong `docs/` cùng các tài liệu Markdown ở thư mục gốc. Nhóm cần rà soát thay đổi, kiểm thử và nắm rõ phần mã được tích hợp trước khi bàn giao.
+### Tài liệu tham khảo
+
+- `KIEN_TRUC_CHAT.md` mô tả kiến trúc chat.
+- `KE_HOACH_DU_AN.md` trình bày kế hoạch dự án.
+- `QUY_TRINH_PHAT_TRIEN.md` ghi lại quy trình phát triển.
+- `backend/database/schema.sql` định nghĩa cấu trúc cơ sở dữ liệu ban đầu.
+- `backend/database/migrations/` chứa các migration cơ sở dữ liệu.
+- `docs/` chứa tài liệu chi tiết cho các chức năng.
+
+Trước khi bàn giao, chạy các lệnh kiểm thử ở mục [Kiểm thử](#kiểm-thử) và kiểm tra các luồng chính trên thiết bị phù hợp. Kết quả kiểm thử cần được xem xét cùng với cấu hình backend và mạng thực tế.
